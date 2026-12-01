@@ -86,7 +86,7 @@
     "@types/sanitize-html": "^2.16.1",
     "@vitejs/plugin-react": "^6.1.2",
     "eslint": "^9",
-    "eslint-config-next": "16.4.0",
+    "eslint-config-next": "16.4.6",
     "jsdom": "^24.0.0",
     "oslllo-potrace": "^5.0.0",
     "p-limit": "^7.3.3",
