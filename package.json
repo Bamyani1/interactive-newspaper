@@ -72,11 +72,11 @@
     "sanitize-html": "2.18.1"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.13.0",
-    "@electric-sql/pglite": "0.5.8",
-    "@electric-sql/pglite-pgvector": "0.0.9",
-    "@playwright/test": "1.63.0",
-    "@tailwindcss/postcss": "4.3.3",
+    "@axe-core/playwright": "4.14.1",
+    "@electric-sql/pglite": "0.6.1",
+    "@electric-sql/pglite-pgvector": "0.1.1",
+    "@playwright/test": "1.65.1",
+    "@tailwindcss/postcss": "4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
@@ -84,18 +84,18 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/sanitize-html": "^2.16.1",
-    "@vitejs/plugin-react": "^6.1.2",
+    "@vitejs/plugin-react": "^6.3.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.0",
     "jsdom": "^24.0.0",
     "oslllo-potrace": "^5.0.0",
     "p-limit": "^7.3.3",
-    "pg": "^8.23.0",
-    "sharp": "^0.35.5",
-    "tailwindcss": "4.3.3",
+    "pg": "^8.23.1",
+    "sharp": "^0.35.6",
+    "tailwindcss": "4.3.5",
     "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "4.1.12",
-    "youtubei.js": "^18.0.0"
+    "youtubei.js": "^18.3.0"
   }
 }
