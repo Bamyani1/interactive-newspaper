@@ -69,7 +69,7 @@ describe("thread list", () => {
   it("opens a thread by its display name", () => {
     const { onSwitchThread } = renderList([makeThread({ title: "Editors" })]);
 
-    fireEvent.click(screen.getByRole("button", { name: "Open thread: Editors" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Open thread: Editors/ }));
     expect(onSwitchThread).toHaveBeenCalledWith("s-1");
   });
 

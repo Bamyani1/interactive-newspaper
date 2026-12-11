@@ -74,7 +74,7 @@ test("edition picker has valid tabpanels and 44px targets", async ({ page }) => 
   await page.goto("/");
   await waitForSettledUi(page);
 
-  await page.getByRole("button", { name: /selected edition:.*activate to change/i }).click();
+  await page.getByRole("button", { name: /selected edition.*change/i }).click();
   const activeTab = page.getByRole("tab", { selected: true });
   const panel = page.getByRole("tabpanel");
   await expect(activeTab).toBeVisible();

@@ -149,7 +149,7 @@ export const PRIMARY_TRANSITIONS: TransitionCase[] = [
     name: "edition-to-landing",
     from: "/edition/1960-01-13",
     to: "/",
-    linkName: /return to landing page/i,
+    linkName: /the transcript archive, home/i,
     fromFirstPaint: FIRST_PAINT.edition,
     toFirstPaint: FIRST_PAINT.landing,
   },

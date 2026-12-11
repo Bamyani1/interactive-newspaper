@@ -28,7 +28,7 @@ async function installFirstPaintStabilityRecorder(page: Page) {
         state.samples.push({
           mode: document.documentElement.getAttribute("data-mode"),
           dateText: normalize(
-            document.querySelector<HTMLButtonElement>('button[aria-label="Select edition date"]')
+            document.querySelector<HTMLButtonElement>('button[aria-label$=", select edition date"]')
               ?.textContent
           ),
         });
@@ -58,7 +58,7 @@ async function readStabilitySamples(page: Page): Promise<StabilitySample[]> {
     };
     const samples = auditWindow.__auditFirstPaintStability?.samples ?? [];
     const dateText = (
-      document.querySelector<HTMLButtonElement>('button[aria-label="Select edition date"]')
+      document.querySelector<HTMLButtonElement>('button[aria-label$=", select edition date"]')
         ?.textContent ?? ""
     )
       .replace(/\s+/g, " ")
@@ -335,7 +335,7 @@ test("landing picker removes its entry animation for reduced motion", async ({
   await page.goto("/");
   await waitForSettledUi(page);
   const trigger = page.getByRole("button", {
-    name: /Selected edition:.*Activate to change/i,
+    name: /Selected edition.*Change/i,
   });
   await expectMinimumTarget(trigger, "edition-picker trigger");
   await trigger.click();
@@ -356,7 +356,7 @@ test("gold edition keeps mobile targets, metadata, and approved nav radii", asyn
   await waitForSettledUi(page);
 
   await expectMinimumTarget(
-    page.getByRole("link", { name: "Return to landing page" }),
+    page.getByRole("link", { name: "The Transcript Archive, home" }),
     "return-to-landing link"
   );
   await expectMinimumTarget(

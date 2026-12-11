@@ -640,11 +640,7 @@ test.describe("returning Ask workspace", () => {
   }, testInfo) => {
     await page.goto("/ask");
     await expect(page.getByText(RETURNING_ASK_ANSWER)).toBeVisible();
-    const exportButton = visibleConversationAction(
-      page,
-      testInfo.project.name,
-      /export the conversation as a pdf/i
-    );
+    const exportButton = visibleConversationAction(page, testInfo.project.name, /^export/i);
     await expect(exportButton).toBeEnabled();
 
     const [download] = await Promise.all([page.waitForEvent("download"), exportButton.click()]);

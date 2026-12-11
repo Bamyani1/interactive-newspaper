@@ -170,13 +170,7 @@ export function EditionPicker({
   if (!isOpen) {
     return (
       <div className="ep-container ep-container--closed">
-        <button
-          ref={triggerRef}
-          type="button"
-          className="ep-closed-btn"
-          onClick={openPicker}
-          aria-label={`Selected edition: ${selectedEdition ? formatEditionDate(selectedEdition) : "none"}. Activate to change.`}
-        >
+        <button ref={triggerRef} type="button" className="ep-closed-btn" onClick={openPicker}>
           <span className="ep-closed-label">Selected Edition</span>
           <span className="ep-closed-rule" aria-hidden="true" />
           <span className="ep-closed-date">

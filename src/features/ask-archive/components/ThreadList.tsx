@@ -44,7 +44,7 @@ export function formatRelativeTime(ts: number): string {
  *
  * Shared by the desktop sidebar and the mobile drawer so a thread offers
  * the same three actions wherever it is listed. Opening stays a plain
- * button whose accessible name is "Open thread: <title>"; rename and
+ * button whose accessible name starts "Open thread: <title>"; rename and
  * delete sit beside it rather than inside it, because a control nested
  * in a button is not reachable.
  */
@@ -144,9 +144,9 @@ export const ThreadList: React.FC<ThreadListProps> = ({
               data-active={isActive ? "true" : undefined}
               onClick={() => onSwitchThread(thread.id)}
               aria-current={isActive ? "true" : undefined}
-              aria-label={`Open thread: ${label}`}
               title={label}
             >
+              <span className="sr-only">Open thread: </span>
               <span className="ask-sidebar-thread-title">{truncateAtWord(label)}</span>
               <span className="ask-sidebar-thread-meta">
                 {thread.turnCount === 1 ? "1 turn" : `${thread.turnCount} turns`}
