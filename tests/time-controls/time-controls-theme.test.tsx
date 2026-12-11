@@ -63,12 +63,12 @@ describe("TimeControls theme tokens", () => {
     // Border token is applied via .time-controls-header CSS class, not inline style
     expect(headerClass).toContain("time-controls-header");
 
-    const homeLink = screen.getByRole("link", { name: "Return to landing page" });
+    const homeLink = screen.getByRole("link", { name: "The Transcript Archive, home" });
     const homeLinkClass = homeLink.getAttribute("class") ?? "";
     expect(homeLinkClass).toContain("min-h-[44px]");
     expect(homeLinkClass).toContain("hover:text-[var(--color-accent-text)]");
 
-    const dateButton = screen.getByRole("button", { name: "Select edition date" });
+    const dateButton = screen.getByRole("button", { name: /select edition date$/i });
     const dateButtonClass = dateButton.getAttribute("class") ?? "";
     expect(dateButtonClass).toContain("hover:bg-[var(--color-accent)]/8");
     expect(dateButtonClass).toContain("focus-visible:outline-[var(--color-focus-ring)]");
@@ -78,7 +78,7 @@ describe("TimeControls theme tokens", () => {
   it("keeps dropdown behavior intact with edition selection", () => {
     render(<TimeControls currentDate="1988-10-12" />);
 
-    const dateButton = screen.getByRole("button", { name: "Select edition date" });
+    const dateButton = screen.getByRole("button", { name: /select edition date$/i });
     fireEvent.click(dateButton);
 
     const listbox = screen.getByRole("listbox", { name: "Available editions" });
@@ -96,7 +96,7 @@ describe("TimeControls theme tokens", () => {
 
     expect(screen.getByText("Oct 12, 1988")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Select edition date" }));
+    fireEvent.click(screen.getByRole("button", { name: /select edition date$/i }));
     const listbox = screen.getByRole("listbox", { name: "Available editions" });
     fireEvent.click(within(listbox).getAllByRole("option")[1]);
 
@@ -106,7 +106,7 @@ describe("TimeControls theme tokens", () => {
   it("supports roving listbox focus and restores the trigger on Escape", async () => {
     render(<TimeControls currentDate="1988-10-12" />);
     const trigger = screen.getByRole("button", {
-      name: "Select edition date",
+      name: /select edition date$/i,
     });
     trigger.focus();
     fireEvent.keyDown(trigger, { key: "ArrowDown" });
@@ -131,7 +131,7 @@ describe("TimeControls theme tokens", () => {
         <button type="button">After header</button>
       </>
     );
-    fireEvent.click(screen.getByRole("button", { name: "Select edition date" }));
+    fireEvent.click(screen.getByRole("button", { name: /select edition date$/i }));
     const option = within(screen.getByRole("listbox", { name: "Available editions" })).getAllByRole(
       "option"
     )[1];

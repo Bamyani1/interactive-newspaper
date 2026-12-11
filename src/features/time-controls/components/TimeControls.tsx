@@ -200,6 +200,14 @@ export const TimeControls: React.FC<TimeControlsProps> = ({ currentDate: routeDa
     return () => document.removeEventListener("keydown", handleEscape);
   }, [closeDropdown, isDropdownOpen]);
 
+  // Shown on the date button and leading its accessible name (WCAG 2.5.3).
+  const dateButtonText =
+    isNavigationPending && pendingDate
+      ? `Opening ${formatDisplayDate(pendingDate)}…`
+      : currentDate
+        ? formatDisplayDate(currentDate)
+        : "No editions loaded";
+
   return (
     <header className="h-[var(--header-height)] w-full flex items-center justify-between px-6 text-[var(--color-text-header)] time-controls-header transition-colors duration-300 z-[var(--z-header)] fixed top-0 left-0">
       <div className="time-controls-title-group min-w-0 flex-1 overflow-hidden">
@@ -207,7 +215,7 @@ export const TimeControls: React.FC<TimeControlsProps> = ({ currentDate: routeDa
           <Link
             href="/"
             className="inline-flex min-h-[44px] items-center hover:text-[var(--color-accent-text)] transition-colors focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]"
-            aria-label="Return to landing page"
+            aria-label="The Transcript Archive, home"
           >
             <span className="hidden sm:inline">The Transcript Archive</span>
             <span className="sm:hidden">The Transcript</span>
@@ -280,17 +288,13 @@ export const TimeControls: React.FC<TimeControlsProps> = ({ currentDate: routeDa
             }`}
             aria-expanded={isDropdownOpen}
             aria-haspopup="listbox"
-            aria-label="Select edition date"
+            aria-label={`${dateButtonText}, select edition date`}
             aria-busy={isNavigationPending}
             aria-controls={isDropdownOpen ? listboxId : undefined}
           >
             <Calendar className="w-4 h-4 opacity-60" />
             <span className="hidden sm:inline font-mono tracking-wider uppercase text-xs whitespace-nowrap">
-              {isNavigationPending && pendingDate
-                ? `Opening ${formatDisplayDate(pendingDate)}…`
-                : currentDate
-                  ? formatDisplayDate(currentDate)
-                  : "No editions loaded"}
+              {dateButtonText}
             </span>
             <ChevronDown
               className={`w-3 h-3 transition-transform duration-200 ${

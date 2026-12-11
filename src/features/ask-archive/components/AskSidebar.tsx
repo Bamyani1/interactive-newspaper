@@ -61,7 +61,6 @@ export const AskSidebar: React.FC<AskSidebarProps> = ({
           className="ask-sidebar-newbtn"
           onClick={onExportConversation}
           disabled={!canExportConversation}
-          aria-label="Export the conversation as a PDF"
         >
           <span className="ask-sidebar-newbtn-label">
             <Download size={12} aria-hidden="true" />

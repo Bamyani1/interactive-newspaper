@@ -170,7 +170,7 @@ describe("AskPage — render decisions", () => {
       .forEach((btn) => expect(btn).toBeDisabled());
     screen
       .getAllByRole("button", {
-        name: /export the conversation as a pdf/i,
+        name: /^export/i,
       })
       .forEach((btn) => expect(btn).toBeDisabled());
     // New-conversation stays enabled: starting over is a valid
@@ -195,7 +195,7 @@ describe("AskPage — render decisions", () => {
       .forEach((btn) => expect(btn).not.toBeDisabled());
     screen
       .getAllByRole("button", {
-        name: /export the conversation as a pdf/i,
+        name: /^export/i,
       })
       .forEach((btn) => expect(btn).not.toBeDisabled());
   });
@@ -215,7 +215,7 @@ describe("AskPage — render decisions", () => {
 
     fireEvent.click(
       screen.getAllByRole("button", {
-        name: /export the conversation as a pdf/i,
+        name: /^export/i,
       })[0]
     );
 
@@ -361,7 +361,7 @@ describe("AskPage — render decisions", () => {
     const { rerender } = render(<AskPage />);
 
     const liveThreadRows = () =>
-      screen.queryAllByRole("button", { name: /^open thread: who edited it\?$/i });
+      screen.queryAllByRole("button", { name: /^open thread: who edited it\?/i });
     const expectThreadsAtStake = (copy: RegExp) => {
       fireEvent.click(screen.getAllByRole("button", { name: /clear all threads/i })[0]);
       expect(screen.getByRole("alertdialog", { name: /clear all threads/i })).toHaveTextContent(
