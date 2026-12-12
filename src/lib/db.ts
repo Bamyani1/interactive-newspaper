@@ -877,7 +877,7 @@ export async function searchArticlesForRag(
                    ) AS chunk_text,
                    NULL::text AS matched_caption,
                    NULL::text AS matched_image_url,
-                   ts_rank(a.search_vector, q.value) AS evidence_score,
+                   ts_rank_cd(a.search_vector, q.value, 1) AS evidence_score,
                    0 AS evidence_position,
                    1 AS evidence_type
             FROM articles a
@@ -898,7 +898,7 @@ export async function searchArticlesForRag(
                    c.chunk_text,
                    NULL::text AS matched_caption,
                    NULL::text AS matched_image_url,
-                   ts_rank(c.search_vector, q.value) AS evidence_score,
+                   ts_rank_cd(c.search_vector, q.value, 1) AS evidence_score,
                    c.chunk_index AS evidence_position,
                    2 AS evidence_type
             FROM article_chunks c
@@ -916,9 +916,10 @@ export async function searchArticlesForRag(
                    NULL::text AS chunk_text,
                    i.caption AS matched_caption,
                    i.image_url AS matched_image_url,
-                   ts_rank(
+                   ts_rank_cd(
                      to_tsvector('english', coalesce(i.caption, '')),
-                     q.value
+                     q.value,
+                     1
                    ) AS evidence_score,
                    i.image_index AS evidence_position,
                    3 AS evidence_type
@@ -1068,6 +1069,365 @@ export async function fetchArticlesByIds(
       return map;
     },
     options.timeoutMs ?? SESSION_ARTICLES_TIMEOUT_MS,
+    options.signal
+  );
+}
+
+// ─── Structured archive lookups ──────────────────────────────────
+// Similarity search is the wrong instrument for "what was in this issue",
+// "what happened that year" and "how often": these answer from the edition
+// table's own columns (date, page, position) instead.
+
+/** An article with where it sat in its issue. */
+export interface PlacedArticle extends RetrievedArticle {
+  page: number;
+  position: number;
+  isHero: boolean;
+}
+
+interface PlacedRow extends RagResultRow {
+  page?: number | string | null;
+  position?: number | string | null;
+  is_hero?: boolean | null;
+}
+
+function placedFromRow(row: PlacedRow): PlacedArticle {
+  return {
+    ...retrievedFromRow(row, "fts"),
+    page: Number(row.page ?? 0),
+    position: Number(row.position ?? 0),
+    isHero: row.is_hero === true,
+  };
+}
+
+/** How far from a named date an issue may be and still count as that issue. */
+const EDITION_LOOKUP_WINDOW_DAYS = 14;
+
+/**
+ * The issue a question names, or the nearest one within two weeks, with
+ * every article in page order (the lead story first on each page). Null when
+ * no issue is that close.
+ */
+export async function fetchEditionArticles(
+  date: string,
+  options: { signal?: AbortSignal; timeoutMs?: number } = {}
+): Promise<{ editionDate: string; articles: PlacedArticle[] } | null> {
+  return runWithDbTimeout(
+    "fetchEditionArticles",
+    async (signal) => {
+      const rows = (await sql.query(
+        `WITH target AS (
+           SELECT edition_date
+             FROM articles
+            WHERE edition_date BETWEEN ($1::date - $2::int)::text AND ($1::date + $2::int)::text
+            GROUP BY edition_date
+            ORDER BY abs(edition_date::date - $1::date), edition_date
+            LIMIT 1
+         )
+         SELECT a.id, a.edition_date, a.category, a.headline, a.summary, a.byline,
+                a.body_plain, a.image_urls, a.image_captions, a.page, a.position, a.is_hero
+           FROM articles a
+           JOIN target t ON t.edition_date = a.edition_date
+          ORDER BY a.page, a.is_hero DESC, a.position, a.id`,
+        [date, EDITION_LOOKUP_WINDOW_DAYS],
+        { fetchOptions: { signal } }
+      )) as PlacedRow[];
+      if (rows.length === 0) return null;
+      return { editionDate: rows[0].edition_date ?? date, articles: rows.map(placedFromRow) };
+    },
+    options.timeoutMs ?? HYBRID_SEARCH_TIMEOUT_MS,
+    options.signal
+  );
+}
+
+/**
+ * Front-page articles of every issue in a span, lead story first, at most
+ * `perEdition` from each issue. What a year actually led with is a better
+ * overview than whatever happens to sit nearest a vague query.
+ */
+export async function fetchFrontPageArticles(
+  options: {
+    startDate: string;
+    endDate: string;
+    perEdition: number;
+    category?: string;
+    signal?: AbortSignal;
+    timeoutMs?: number;
+  }
+): Promise<PlacedArticle[]> {
+  return runWithDbTimeout(
+    "fetchFrontPageArticles",
+    async (signal) => {
+      const rows = (await sql.query(
+        `WITH ranked AS (
+           SELECT a.id, a.edition_date, a.category, a.headline, a.summary, a.byline,
+                  a.body_plain, a.image_urls, a.image_captions, a.page, a.position, a.is_hero,
+                  ROW_NUMBER() OVER (
+                    PARTITION BY a.edition_date ORDER BY a.is_hero DESC, a.position, a.id
+                  ) AS edition_rank
+             FROM articles a
+            WHERE a.page = 1
+              AND a.edition_date >= $1 AND a.edition_date <= $2
+              AND ($4::text IS NULL OR a.category = $4)
+         )
+         SELECT * FROM ranked
+          WHERE edition_rank <= $3
+          ORDER BY edition_date, edition_rank`,
+        [options.startDate, options.endDate, options.perEdition, options.category ?? null],
+        { fetchOptions: { signal } }
+      )) as PlacedRow[];
+      return rows.map(placedFromRow);
+    },
+    options.timeoutMs ?? HYBRID_SEARCH_TIMEOUT_MS,
+    options.signal
+  );
+}
+
+export interface YearMentionCount {
+  year: string;
+  /** Articles whose text matches the keyword query. */
+  matchingArticles: number;
+  /** Every article that year, so a count can be read against how much survives. */
+  articles: number;
+  editions: number;
+}
+
+/**
+ * Whole-word patterns a counted article must also match. The English stemmer
+ * folds "parking" into "park" and "housing" into "hous", so a stemmed match
+ * alone counted every park and house. Each keyword must appear as itself or
+ * its plural; a query with OR keeps the stemmed match only.
+ */
+export function countWordPatterns(ftsQuery: string): string[] {
+  const words = ftsQuery
+    .toLowerCase()
+    .replace(/["()]/g, " ")
+    .split(/\s+/)
+    .filter((word) => word && !word.startsWith("-"));
+  if (words.includes("or")) return [];
+  const keywords = words
+    .map((word) => word.replace(/'s$/, "").replace(/[^a-z0-9']/g, ""))
+    .filter((word) => word.length > 1);
+  return [...new Set(keywords)].map((word) => {
+    const forms = new Set([word]);
+    if (word.endsWith("ies")) forms.add(`${word.slice(0, -3)}y`);
+    else if (/[^aeiou]y$/.test(word)) forms.add(`${word.slice(0, -1)}ies`);
+    else if (/[^siu]s$/.test(word)) forms.add(word.slice(0, -1));
+    else if (!word.endsWith("s")) forms.add(`${word}s`);
+    return `\\m(${[...forms].join("|")})\\M`;
+  });
+}
+
+/**
+ * How many articles each year match a keyword query: a computed answer to
+ * "how often" and "when most" questions that a sample of ten retrieved
+ * articles cannot give. Years with no issue at all are absent.
+ */
+export async function countMentionsByYear(
+  ftsQuery: string,
+  options: {
+    startDate?: string;
+    endDate?: string;
+    category?: string;
+    signal?: AbortSignal;
+    timeoutMs?: number;
+  } = {}
+): Promise<YearMentionCount[]> {
+  return runWithDbTimeout(
+    "countMentionsByYear",
+    async (signal) => {
+      const rows = (await sql.query(
+        `WITH q AS (SELECT websearch_to_tsquery('english', $1) AS value)
+         SELECT left(a.edition_date, 4) AS year,
+                COUNT(*) FILTER (
+                  WHERE a.search_vector @@ q.value
+                    AND NOT EXISTS (
+                      SELECT 1 FROM unnest($5::text[]) AS p(pattern)
+                       WHERE concat_ws(' ', a.headline, a.body_plain) !~* p.pattern
+                    )
+                )::int AS matching_articles,
+                COUNT(*)::int AS articles,
+                COUNT(DISTINCT a.edition_date)::int AS editions
+           FROM articles a CROSS JOIN q
+          WHERE ($2::text IS NULL OR a.edition_date >= $2)
+            AND ($3::text IS NULL OR a.edition_date <= $3)
+            AND ($4::text IS NULL OR a.category = $4)
+          GROUP BY 1
+          ORDER BY 1`,
+        [
+          ftsQuery,
+          options.startDate ?? null,
+          options.endDate ?? null,
+          options.category ?? null,
+          countWordPatterns(ftsQuery),
+        ],
+        { fetchOptions: { signal } }
+      )) as Array<{
+        year: string;
+        matching_articles: number;
+        articles: number;
+        editions: number;
+      }>;
+      return rows.map((row) => ({
+        year: row.year,
+        matchingArticles: Number(row.matching_articles),
+        articles: Number(row.articles),
+        editions: Number(row.editions),
+      }));
+    },
+    options.timeoutMs ?? HYBRID_SEARCH_TIMEOUT_MS,
+    options.signal
+  );
+}
+
+export interface PeriodHoldings {
+  startDate: string;
+  endDate: string;
+  editionCount: number;
+  articleCount: number;
+  /** Every issue date in the period, when there are few enough to name. */
+  editionDates?: string[];
+}
+
+/** At or below this many issues, a period's holdings are named date by date. */
+const NAMEABLE_EDITIONS = 6;
+
+/**
+ * What the served index holds for each period: the facts behind "the archive
+ * has two 1969 issues, January and April". Counted the same way as
+ * `queryArchiveCoverage`, so the answer and the coverage note agree.
+ */
+export async function queryPeriodHoldings(
+  periods: ReadonlyArray<{ startDate: string; endDate: string }>,
+  options: { category?: string; signal?: AbortSignal; timeoutMs?: number } = {}
+): Promise<PeriodHoldings[]> {
+  if (periods.length === 0) return [];
+  return runWithDbTimeout(
+    "queryPeriodHoldings",
+    async (signal) => {
+      await loadServingPointer();
+      const indexBuildId = await assertConfiguredIndexBuildReady(signal);
+      const rows = (await sql.query(
+        `WITH periods AS (
+           SELECT p.start_date, p.end_date, p.idx
+             FROM unnest($1::text[], $2::text[]) WITH ORDINALITY AS p(start_date, end_date, idx)
+         ), indexed AS (
+           SELECT a.id, a.edition_date
+             FROM articles a
+            WHERE ($3::text IS NULL OR a.category = $3)
+              AND (
+                EXISTS (SELECT 1 FROM article_chunks c
+                         WHERE c.article_id = a.id AND c.index_build_id = $4)
+                OR EXISTS (SELECT 1 FROM article_images i
+                            WHERE i.article_id = a.id AND i.index_build_id = $4)
+              )
+         )
+         SELECT p.idx,
+                COUNT(DISTINCT i.edition_date)::int AS edition_count,
+                COUNT(i.id)::int AS article_count,
+                array_agg(DISTINCT i.edition_date ORDER BY i.edition_date)
+                  FILTER (WHERE i.edition_date IS NOT NULL) AS edition_dates
+           FROM periods p
+           LEFT JOIN indexed i ON i.edition_date >= p.start_date AND i.edition_date <= p.end_date
+          GROUP BY p.idx
+          ORDER BY p.idx`,
+        [
+          periods.map((period) => period.startDate),
+          periods.map((period) => period.endDate),
+          options.category ?? null,
+          indexBuildId,
+        ],
+        { fetchOptions: { signal } }
+      )) as Array<{
+        idx: number | string;
+        edition_count: number;
+        article_count: number;
+        edition_dates: string[] | null;
+      }>;
+      return periods.map((period, index) => {
+        const row = rows.find((candidate) => Number(candidate.idx) === index + 1);
+        const editionCount = Number(row?.edition_count ?? 0);
+        const dates = row?.edition_dates ?? [];
+        return {
+          startDate: period.startDate,
+          endDate: period.endDate,
+          editionCount,
+          articleCount: Number(row?.article_count ?? 0),
+          ...(editionCount > 0 && editionCount <= NAMEABLE_EDITIONS
+            ? { editionDates: dates }
+            : {}),
+        };
+      });
+    },
+    options.timeoutMs ?? HYBRID_SEARCH_TIMEOUT_MS,
+    options.signal
+  );
+}
+
+let trigramIndexAvailable: { value: boolean; checkedAt: number } | null = null;
+
+async function hasTrigramIndex(signal: AbortSignal): Promise<boolean> {
+  if (
+    trigramIndexAvailable !== null &&
+    Date.now() - trigramIndexAvailable.checkedAt < RAG_SCHEMA_PROBE_TTL_MS
+  ) {
+    return trigramIndexAvailable.value;
+  }
+  const rows = await sql.query(
+    "SELECT to_regclass('public.articles_body_trgm_idx') IS NOT NULL AS ready",
+    [],
+    { fetchOptions: { signal } }
+  );
+  const value = Boolean(rows[0]?.ready);
+  trigramIndexAvailable = { value, checkedAt: Date.now() };
+  return value;
+}
+
+/**
+ * Typo-tolerant keyword search for when exact matching finds almost nothing:
+ * OCR spells names and places wrong often enough ("Wes1eyan", "Flernming")
+ * that an exact term can miss the one article about it. Uses pg_trgm word
+ * similarity over the article body; returns nothing until migration 0017 has
+ * built its index, so it is safe to call before that.
+ */
+export async function searchArticlesFuzzy(
+  query: string,
+  options: SearchArticlesForRagOptions = {}
+): Promise<RetrievedArticle[]> {
+  const limit = options.limit ?? 10;
+  const timeoutMs = options.timeoutMs ?? HYBRID_SEARCH_TIMEOUT_MS;
+  return runWithDbTimeout(
+    "searchArticlesFuzzy",
+    async (signal) => {
+      if (!(await hasTrigramIndex(signal))) return [];
+      await loadServingPointer();
+      const indexBuildId = await assertConfiguredIndexBuildReady(signal);
+      const [, rows] = await sql.transaction(
+        [
+          sql`SET LOCAL pg_trgm.word_similarity_threshold = 0.55`,
+          sql`
+          SELECT a.id, a.edition_date, a.category, a.headline, a.summary, a.byline,
+                 a.body_plain, a.image_urls, a.image_captions,
+                 word_similarity(${query}, a.body_plain) AS rank
+            FROM articles a
+           WHERE ${query} <% a.body_plain
+             AND EXISTS (
+               SELECT 1 FROM article_chunks indexed
+                WHERE indexed.article_id = a.id AND indexed.index_build_id = ${indexBuildId}
+             )
+             AND (${options.category ?? null}::text IS NULL OR a.category = ${options.category ?? null})
+             AND (${options.startDate ?? null}::text IS NULL OR a.edition_date >= ${options.startDate ?? null})
+             AND (${options.endDate ?? null}::text IS NULL OR a.edition_date <= ${options.endDate ?? null})
+             AND (${options.onlyWithImages ?? false}::boolean = false OR jsonb_array_length(a.image_urls) > 0)
+           ORDER BY rank DESC, a.id
+           LIMIT ${limit}
+        `,
+        ],
+        { readOnly: true, fetchOptions: { signal } }
+      );
+      return (rows as RagResultRow[]).map((row) => retrievedFromRow(row, "fts"));
+    },
+    timeoutMs,
     options.signal
   );
 }

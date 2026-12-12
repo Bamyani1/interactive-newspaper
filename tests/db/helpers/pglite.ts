@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { PGlite } from "@electric-sql/pglite";
 import { vector } from "@electric-sql/pglite-pgvector";
+import { pg_trgm } from "@electric-sql/pglite/contrib/pg_trgm";
 import type { QueryExecutor, SqlStatement } from "../../../scripts/db/lib/migration-runner";
 import { splitSqlStatements } from "../../../scripts/db/lib/sql-statements";
 
@@ -36,7 +37,7 @@ export function createPgliteExecutor(pg: PGlite): QueryExecutor {
 }
 
 export async function createTestDb(): Promise<TestDb> {
-  const pg = new PGlite({ extensions: { vector } });
+  const pg = new PGlite({ extensions: { vector, pg_trgm } });
   await pg.waitReady;
   return {
     pg,

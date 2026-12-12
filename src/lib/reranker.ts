@@ -149,10 +149,11 @@ const RERANKER_SCHEMA = {
 };
 
 function articleDocument(a: RetrievedArticle, index: number | null, bodyChars: number): string {
-  const relevantText =
-    a.matchedPassages && a.matchedPassages.length > 0
-      ? a.matchedPassages.join("\n\n")
-      : a.bodyPlain || "";
+  const body = a.bodyPlain || "";
+  const passages = a.matchedPassages?.length ? a.matchedPassages.join("\n\n") : "";
+  // The whole article when it fits: a passage judged alone can miss what the
+  // rest of the article makes plain. Otherwise the passages that matched.
+  const relevantText = body && body.length <= bodyChars ? body : passages || body;
   const bodyExcerpt = relevantText.slice(0, bodyChars);
   const imageCaptions = (a.imageCaptions ?? [])
     .filter((caption): caption is string => Boolean(caption?.trim()))
@@ -206,11 +207,40 @@ async function voyageRerank(
   articles: RetrievedArticle[],
   options: RerankOptions
 ): Promise<RankedArticle[] | null> {
+  const scores = await voyageRelevanceScores(query, articles, options);
+  if (scores === null) return null;
+  return articles
+    .map((article, index) => ({
+      ...article,
+      relevanceScore: Math.max(0, Math.min(10, scores[index] * 10)),
+    }))
+    .sort((a, b) => b.relevanceScore - a.relevanceScore);
+}
+
+/**
+ * rerank-3's relevance score (0..1) for every article, in input order, or
+ * null on any failure. A cross-encoder scores each article on its own, so
+ * one call over a pool spanning several decades can still be split per
+ * decade afterwards without any decade's scores depending on another's.
+ */
+export async function voyageRelevanceScores(
+  query: string,
+  articles: RetrievedArticle[],
+  options: {
+    signal?: AbortSignal;
+    requestId?: string;
+    /** Article text per document; rerank-3 reads up to 32K tokens of each. */
+    bodyChars?: number;
+    /** A pool of a hundred long documents needs longer than the default. */
+    timeoutMs?: number;
+  }
+): Promise<number[] | null> {
   const apiKey = process.env.VOYAGE_API_KEY?.trim();
-  if (!apiKey) return null;
+  if (!apiKey || articles.length === 0) return null;
+  const bodyChars = options.bodyChars ?? VOYAGE_DOCUMENT_BODY_CHARS;
   const started = Date.now();
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), VOYAGE_TIMEOUT_MS);
+  const timeout = setTimeout(() => controller.abort(), options.timeoutMs ?? VOYAGE_TIMEOUT_MS);
   const combinedSignal = options.signal
     ? AbortSignal.any([options.signal, controller.signal])
     : controller.signal;
@@ -229,7 +259,7 @@ async function voyageRerank(
           body: JSON.stringify({
             model: RAG_RERANK_MODEL,
             query,
-            documents: articles.map((a) => articleDocument(a, null, VOYAGE_DOCUMENT_BODY_CHARS)),
+            documents: articles.map((a) => articleDocument(a, null, bodyChars)),
           }),
           signal: combinedSignal,
         });
@@ -244,13 +274,11 @@ async function voyageRerank(
     if (!Array.isArray(data) || data.length === 0) {
       throw new Error("Voyage rerank returned no results");
     }
-    const ranked = data
-      .filter((r) => Number.isInteger(r.index) && articles[r.index] !== undefined)
-      .map((r) => ({
-        ...articles[r.index],
-        relevanceScore: Math.max(0, Math.min(10, r.relevance_score * 10)),
-      }))
-      .sort((a, b) => b.relevanceScore - a.relevanceScore);
+    const scores = articles.map(() => 0);
+    for (const result of data) {
+      if (!Number.isInteger(result.index) || articles[result.index] === undefined) continue;
+      scores[result.index] = Math.max(0, Math.min(1, Number(result.relevance_score) || 0));
+    }
     console.warn(
       JSON.stringify({
         level: "info",
@@ -263,7 +291,7 @@ async function voyageRerank(
         latencyMs: Date.now() - started,
       })
     );
-    return ranked;
+    return scores;
   } catch (err) {
     console.warn(
       JSON.stringify({
@@ -375,7 +403,8 @@ export async function rerankArticles(
   let candidates = articles;
   if (mode === "voyage+gate") {
     const voyageRanked = await voyageRerank(withDateRange(question, options), articles, options);
-    if (voyageRanked !== null) return gateRanked(question, voyageRanked, minScore, maxArticles, options);
+    if (voyageRanked !== null)
+      return gateRanked(question, voyageRanked, minScore, maxArticles, options);
   } else if (mode !== "claude") {
     const voyageRanked = await voyageRerank(question, articles, options);
     if (voyageRanked !== null && mode === "voyage") {

@@ -71,7 +71,7 @@ Per project CLAUDE.md: "Pipeline changes: bug fixes are fine; new behavior needs
 
 This refresh is UI/design only. It does NOT touch:
 - `src/app/api/ask/` (RAG endpoint)
-- `src/lib/` RAG services (agent-loop, agent-tools, query-reformulator, embeddings, reranker, answer-generator, etc.)
+- `src/lib/` RAG services (ask-pipeline, query-reformulator, evidence, answer-writer, embeddings, reranker, etc.)
 - `src/server/ocr-adapter/`
 - `scripts/db/` seed/embed/migration scripts
 - `scripts/ocr/` OCR shell wrappers

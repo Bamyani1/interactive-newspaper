@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "rag-answer-eval-v1",
+  "purpose": "Answer quality and speed across question types, graded with scripts/rag/answer-eval-rubric.md. Six are landing-page prompts; the rest cover counts, single issues, year overviews, lookups with known sources, a follow-up, questions the archive cannot answer, and photo requests.",
+  "questions": [
+    { "id": "broad-cost", "type": "broad", "question": "How did students describe the cost of college in the 1950s compared with the 2000s?" },
+    { "id": "broad-title-ix", "type": "broad", "question": "How did coverage of women’s athletics change after Title IX?" },
+    { "id": "broad-race", "type": "broad", "question": "How did campus debates over race and equality change from the 1960s to the 1990s?" },
+    { "id": "broad-1970s", "type": "broad", "question": "What did students praise—and criticize—about campus life in the 1970s?" },
+    { "id": "broad-traditions", "type": "broad", "question": "Which campus traditions survived from 1950 to 2006—and which disappeared?" },
+    { "id": "broad-vietnam", "type": "broad", "question": "What arguments did students make for and against the Vietnam War?" },
+    { "id": "broad-greek", "type": "broad", "question": "How did students' views of fraternities and sororities change over the decades?" },
+    { "id": "count-parking", "type": "count", "question": "How often did The Transcript write about parking problems, and when did it peak?" },
+    { "id": "count-tuition", "type": "count", "question": "In which years did the paper cover tuition increases most?" },
+    { "id": "edition-1960", "type": "edition", "question": "What was on the front page of the January 13, 1960 issue?" },
+    { "id": "edition-nearest", "type": "edition", "question": "What did The Transcript report in its February 6, 1985 issue?" },
+    { "id": "overview-1985", "type": "overview", "question": "What were the biggest campus stories in 1985?" },
+    { "id": "overview-class-1970", "type": "overview", "question": "What was going on at Ohio Wesleyan for the class of 1970?" },
+    { "id": "lookup-night-football", "type": "lookup", "question": "Did the Transcript in fall 1950 consider installing lights for night football games?", "expectedSourceIdsAny": ["1950-10-18-24"] },
+    { "id": "lookup-typo-flemming", "type": "lookup", "question": "What did Nation's Business say about president Arthur Fleming's government work in 1956?", "expectedSourceIdsAny": ["1957-01-09-33"] },
+    { "id": "followup-race", "type": "follow-up", "followUpOf": "broad-race", "question": "Which of those debates drew letters to the editor?" },
+    { "id": "unanswerable-2008", "type": "unanswerable", "question": "What did students think of the 2008 presidential election?" },
+    { "id": "false-premise-1962", "type": "unanswerable", "question": "How did students celebrate Ohio Wesleyan's 1962 national football championship?" },
+    { "id": "photo-protests", "type": "photo", "question": "Show me photographs of student protests and explain what was happening." },
+    { "id": "photo-winter", "type": "photo", "question": "Find photographs of the campus in winter." }
+  ]
+}

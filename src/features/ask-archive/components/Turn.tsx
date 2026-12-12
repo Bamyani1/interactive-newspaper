@@ -20,7 +20,7 @@ import { AnswerImageContext, type AnswerImageContextValue } from "./AnswerImageC
 import { PhotosPanel } from "./PhotosPanel";
 import { Lightbox } from "@/src/components/ui/lightbox";
 import { TurnActions } from "./TurnActions";
-import { flattenCitations } from "../lib/citations";
+import { flattenCitations, orderSourcesByCitation } from "../lib/citations";
 
 interface TurnProps {
   turn: TurnData;
@@ -56,12 +56,13 @@ export const Turn: React.FC<TurnProps> = ({
   onFeedback,
   exportMode = false,
 }) => {
-  const articleIdIndex = useMemo(
-    () => buildArticleIdIndex(turn.sourceArticles),
-    [turn.sourceArticles]
+  const sources = useMemo(
+    () => orderSourcesByCitation(turn.sourceArticles, turn.answer),
+    [turn.sourceArticles, turn.answer]
   );
+  const articleIdIndex = useMemo(() => buildArticleIdIndex(sources), [sources]);
 
-  const turnImages = useMemo(() => dedupSourceImages(turn.sourceArticles), [turn.sourceArticles]);
+  const turnImages = useMemo(() => dedupSourceImages(sources), [sources]);
   const imageIndex = useMemo(() => indexImagesByUrl(turnImages), [turnImages]);
 
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -103,7 +104,7 @@ export const Turn: React.FC<TurnProps> = ({
   // Sources arrive with the metadata event, several seconds before the
   // first answer token — show them immediately so the wait is spent
   // reading evidence, not watching dots.
-  const showSources = turn.sourceArticles.length > 0;
+  const showSources = sources.length > 0;
 
   // Photos the LLM already embedded inline shouldn't re-appear in
   // the "More pictures" grid, otherwise the reader sees the same
@@ -294,7 +295,7 @@ export const Turn: React.FC<TurnProps> = ({
 
             {showSources ? (
               <SourceList
-                sources={turn.sourceArticles}
+                sources={sources}
                 turnId={turn.id}
                 defaultExpanded={exportMode}
                 interactive={!exportMode}

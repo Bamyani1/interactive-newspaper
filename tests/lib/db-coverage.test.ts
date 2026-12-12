@@ -18,10 +18,28 @@ vi.mock("@neondatabase/serverless", () => ({
 
 import {
   DbTimeoutError,
+  countWordPatterns,
   queryArchiveCoverage,
   _setRagIndexBuildReadyForTests,
   _setRagV2TablesAvailableForTests,
 } from "@/src/lib/db";
+
+// The stemmer folded "parking" into "park", so 1950 counted 22 articles, not 7.
+describe("countWordPatterns", () => {
+  it("requires each keyword as a whole word, singular or plural", () => {
+    expect(countWordPatterns("parking")).toEqual(["\\m(parking|parkings)\\M"]);
+    expect(countWordPatterns("fraternities")).toEqual(["\\m(fraternities|fraternity)\\M"]);
+    expect(countWordPatterns('"Nation\'s Business" campus')).toEqual([
+      "\\m(nation|nations)\\M",
+      "\\m(business)\\M",
+      "\\m(campus)\\M",
+    ]);
+  });
+
+  it("keeps the stemmed match alone for an OR query", () => {
+    expect(countWordPatterns("dorm OR dormitory")).toEqual([]);
+  });
+});
 
 describe("queryArchiveCoverage", () => {
   beforeEach(() => {

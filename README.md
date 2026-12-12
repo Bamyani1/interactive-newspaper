@@ -63,7 +63,7 @@ Ohio Wesleyan University's student newspaper, _The Transcript_, has been publish
 2. **OCR** each page through a Python pipeline combining Claude page reading (each page read in strips), a hybrid visual detector (the American Stories newspaper-layout model for photos, cartoons and ads, plus DocLayout-YOLO for tables), and Claude structuring (articles, headlines, bylines and ads, and deciding what each detected visual is).
 3. **Merge** articles that span multiple pages, review every page seam, enrich ads with structured metadata, then validate and atomically publish the edition with its images on Cloudflare R2.
 4. **Store** the structured output in Neon Postgres with `tsvector` full-text search, then build an immutable index of 1024-dim `pgvector` embeddings from Voyage AI: sentence-aware text chunks plus one multimodal vector per photo.
-5. **Serve** a Next.js 16 application with a period-accurate reading UI, keyword search, and an "Ask the Archive" research workspace powered by a full RAG pipeline that routes complex questions to a function-calling agent.
+5. **Serve** a Next.js 16 application with a period-accurate reading UI, keyword search, and an "Ask the Archive" research workspace powered by a full RAG pipeline that plans each question, searches every period it covers, and writes a cited answer.
 6. **Search multimodally** — text queries match text chunks; visual queries (e.g., "show me protest photos") match per-photo vectors (caption plus pixels) and captions.
 
 **Scale today:** 366 editions (3,230 pages, 1950-01-11 through 2006-04-20); 12,153 articles indexed as 13,615 sentence-aware text chunks (`voyage-context-4`) plus 2,967 photo vectors (`voyage-multimodal-3.5`), 1024-dim each; 7,124 ads, 7,063 of them enriched with structured metadata; 57 year digests for survey questions; an offline Ohio weather archive covering 1950–2000 (18,628 daily entries); and a monthly US top-10 music archive for 1958–2010 (6,290 chart entries across 629 months).
@@ -75,7 +75,7 @@ Ohio Wesleyan University's student newspaper, _The Transcript_, has been publish
 - **Browse the archive.** Read digitized editions with period-accurate typography, section navigation, an edition picker, and date controls; `/edition` opens the latest issue.
 - **Search.** `/search` runs full-text search with category and date-range filters and highlighted snippets.
 - **Ask the Archive.** Natural-language research over the archive with a full RAG pipeline: query reformulation, hybrid vector + full-text retrieval, Claude reranking with a corrective retry, cited answer generation, and streaming SSE responses.
-- **Complex questions get an agent.** Multi-era, comparative, or multi-hop questions go to a Claude tool-use agent with `search_archive`, `read_article`, and `list_editions` tools instead of the linear pipeline.
+- **Questions spanning decades are searched decade by decade.** A planner sorts each question by type; broad ones are searched in every period they cover, so the answer reads both ends of the archive, and the writer cites passages through the Claude Citations API.
 - **Answers you can check.** Each answer carries source cards with an in-page article reader, a coverage note on what was searchable, a low-confidence caveat when evidence is thin, follow-up suggestions, and copy / rate / re-run controls.
 - **Multi-thread conversations.** Turns persist to Neon (5 turns of prompt context; rows kept `ASK_SESSION_TTL_DAYS`, default 7). Past threads are kept in the browser and can be renamed or deleted; on phones the archive opens as a bottom sheet. Follow-up questions carry context.
 - **Export a conversation.** Any Ask thread exports to a formatted PDF client-side (`jspdf` + `html2canvas`).
@@ -165,7 +165,7 @@ For production-level deep-dives on each subsystem — intended for contributors 
 
 - **[docs/architecture/README.md](./docs/architecture/README.md)** — reading order, glossary, and troubleshooting shortcuts
 - **[docs/architecture/ocr-pipeline.md](./docs/architecture/ocr-pipeline.md)** — stage-by-stage OCR design, manifest accounting, Claude request policy, asset publication, failure logging
-- **[docs/architecture/rag-pipeline.md](./docs/architecture/rag-pipeline.md)** — `/api/ask` end-to-end: simple pipeline, agent loop, streaming, dedup, budget, error taxonomy
+- **[docs/architecture/rag-pipeline.md](./docs/architecture/rag-pipeline.md)** — `/api/ask` end-to-end: planning, per-period evidence, cited writing, prepared answers, streaming, dedup, budget, error taxonomy
 - **[docs/architecture/data-model.md](./docs/architecture/data-model.md)** — schema, `edition.json` contract, embeddings and index builds, HNSW, migrations, the ocr-adapter boundary
 
 The three deep-dives cross-reference each other and share a glossary. Read them in order if you're new.
@@ -191,7 +191,7 @@ The three deep-dives cross-reference each other and share a glossary. Read them 
 
 **AI / Machine Learning**
 
-- **Anthropic Claude** (`@anthropic-ai/sdk`) — answers and the agent on `claude-sonnet-5-5` at medium effort (`RAG_ANSWER_PROFILE=haiku-xhigh` moves them to Haiku), query reformulation and the relevance judge on `claude-haiku-5-5`, plus the OCR stages.
+- **Anthropic Claude** (`@anthropic-ai/sdk`) — answers on `claude-sonnet-5-5` at medium effort (`RAG_ANSWER_PROFILE` picks `sonnet-low` or `haiku-high` instead), planning, follow-ups and the fallback relevance judge on `claude-haiku-5-5`, prepared answers on `claude-opus-5-5` through the Batch API, plus the OCR stages.
 - **Voyage AI** — 1024-dimensional vectors: `voyage-context-4` for text chunks, each embedded in the context of its whole article, and `voyage-multimodal-3.5` for photos (caption plus pixels). The `rerank-3` cross-encoder is an optional reranker.
 - **American Stories layout model + DocLayout-YOLO** — hybrid visual detector: the American Stories ONNX checkpoint finds photos, cartoons, and ads; DocLayout-YOLO adds tables it missed
 
@@ -205,40 +205,39 @@ The three deep-dives cross-reference each other and share a glossary. Read them 
 
 ## The RAG Pipeline
 
-`POST /api/ask` is the single endpoint that runs retrieval-augmented generation. Two paths share the same guards:
+`POST /api/ask` is the single endpoint that runs retrieval-augmented generation. Every question takes the same path (`src/lib/ask-pipeline.ts`):
 
 ```
-Simple pipeline:  reformulate → retrieve (vector ∥ FTS → RRF) → rerank (+ CRAG retry) → generate
-Agent loop:       reformulate → agent[search/read/list] → synthesize
+plan (Haiku) → search each period (vector ∥ FTS → RRF) → rank (Voyage rerank-3) → write with citations (Sonnet, Claude Citations API)
 ```
 
-The reformulator classifies the question as `simple` or `complex`; simple questions run the linear pipeline, complex questions go straight to the agent. Questions about absence, counts, or exhaustive coverage add a coverage step to either path. Both paths stream SSE (`?stream=1`) or return plain JSON.
+The landing page's suggested questions skip all of it when a prepared answer exists, and play back an answer written offline. Every turn streams SSE (`?stream=1`) or returns plain JSON.
 
-For the full end-to-end deep-dive — error taxonomy, dedup, agent tool interface, confidence thresholds, and the operator runbook — see **[docs/architecture/rag-pipeline.md](./docs/architecture/rag-pipeline.md)**. What follows here is a summary.
+For the full end-to-end deep-dive — error taxonomy, dedup, confidence, prepared answers, and the operator runbook — see **[docs/architecture/rag-pipeline.md](./docs/architecture/rag-pipeline.md)**. What follows here is a summary.
 
-### Query reformulation
+### Planning
 
 Modern user queries don't match 1960s newspaper language. "What did students think about the Vietnam War?" against text that uses "the war in Indochina" or "the conflict in Southeast Asia" hurts both vector and FTS retrieval.
 
-`query-reformulator.ts` uses Claude Haiku to rewrite the question into period-appropriate vocabulary, detect text-vs-visual intent, produce separate `embeddingQuery` and `ftsQuery` outputs, infer database date filters only from explicit years/decades/ranges, and classify complexity. Semantic expansion stays in `embeddingQuery`; `ftsQuery` is deliberately limited to 1–3 essential names/nouns with no generated `OR` chain. Broad one-topic synthesis remains on the simple path. It also tags coverage intent (absence/count/exhaustive) and, for explicit comparisons, each period. If the rewrite fails or exceeds 8 s, the original question drives the vector leg, FTS gets a locally derived keyword set, the question stays simple, and the response carries `meta.reformulationDegraded`.
+`query-reformulator.ts` uses Claude Haiku to plan the search. It rewrites the question into period vocabulary (separate `embeddingQuery` and `ftsQuery`), detects text-vs-visual intent, and sorts the question into one of five types: `lookup` (one fact), `broad` (a theme across time), `count` (how often), `edition` (one named issue, with its date), or `overview` (a year or a class's years). It also returns up to three sub-topic searches, the periods of an explicit comparison, filter dates only for years the question states, and, separately, a span the question implies ("after Title IX") that steers which decades are searched without filtering. While Haiku plans, the reader's own words are already being searched. If planning fails, the original question drives the search and the response carries `meta.reformulationDegraded`.
 
-### Embedding & retrieval
+### Evidence
 
-`embeddings.ts` embeds the question with Voyage once per model it searches (`voyage-context-4` for text chunks, `voyage-multimodal-3.5` for photos), with a five-minute per-instance LRU. Ask searches only the build the serving pointer names: deterministic overlapping text chunks in `article_chunks` and one vector per photo in `article_images`. `retrieval.ts :: retrieveCandidates` runs HNSW vector and chunk-aware FTS retrieval as two independent legs, then merges them with Reciprocal Rank Fusion (k = 40) using mode-specific weights (0.7/0.3 for visual, 0.6/0.4 for text). The judge chooses from 40 fused candidates (50 visual); up to 12 sources (15 visual) reach the answer. Date ranges of 90 days or more use month-stratified vector selection so a survey covers the whole range. Each leg's raw result stays inspectable, so `meta.method` reports what actually produced the candidates — `hybrid`, `fts`, `vector`, or `none` when both legs succeeded and returned nothing.
+`evidence.ts` turns the plan into a set of articles for the writer. A broad, count or overview question spanning more than three years is searched decade by decade, each period in parallel with the shared query embedding, so a 1950s-to-2000s question reads both ends instead of whichever decade matches best. An `edition` question reads that issue's articles in page order; an `overview` of five years or fewer reads each issue's front-page lead stories; a `count` question also gets exact per-year counts of articles containing its keywords. A lookup with few keyword hits retries with trigram matching (`pg_trgm`), so a misspelled name still finds its article.
+
+Retrieval itself is `retrieval.ts :: retrieveCandidates`: HNSW vector search over the served build's `article_chunks` (text, `voyage-context-4`) or `article_images` (photos, `voyage-multimodal-3.5`) and chunk-aware FTS ranked with `ts_rank_cd`, merged with Reciprocal Rank Fusion (k = 40). `meta.method` reports what actually produced the candidates — `hybrid`, `fts`, `vector`, or `none`.
+
+The whole candidate pool (up to 120 for a broad question) is scored once by Voyage `rerank-3` reading whole articles; the Claude Haiku judge is the fallback when Voyage fails. Each period keeps its best articles up to its share of the target (12 for a lookup, 24 for a broad question, 15 photos), and a well-stocked period with nothing passing gets one wider search. Candidate ids and scores per period are logged for calibration.
 
 `npm run rag:health` is the read-only check for the retrieval identity itself: it reports the index-build readiness predicates individually, the embedding stamps actually present on the served tables, and the serving `WHERE` clause run as a `COUNT`. A count of zero there means the serving filter matches no rows — the vector leg goes dark without raising an error.
 
-### Reranking with CRAG
+### Writing the answer
 
-Retrieved articles go to a Claude Haiku judge with explicit score anchors (0–10). Scores ≥4 (text) / ≥3 (visual) survive. The judge receives matched passages and image captions; it treats evidence that corrects a false premise as relevant, and in visual mode distinguishes a relevant pictured subject from an article that merely mentions that subject beside an unrelated image. On zero-result ranking, **one corrective retrieval retry** runs with broader search terms — a single-pass CRAG — and re-ranks at ≥3 (text) / ≥2 (visual). If a text search is still vetoed, the top fused candidates go forward at the neutral score 5; a vetoed photo search returns no images. The judge has 12 s and re-judges the top half of the pool once on timeout. `RAG_RERANKER=voyage` ranks with Voyage `rerank-3` alone, and `voyage+claude` lets `rerank-3` narrow the pool to 20 for the judge; either falls back to the judge on any failure.
+`answer-writer.ts` sends each article as a `search_result` block with citations enabled, then a brief: what the archive holds for each period, keyword counts, the question and the length (about 350 words for broad questions, a few sentences for lookups). Claude cites the passages it uses, and the server turns those citations into article-id markers as the text streams. The model is set by `RAG_ANSWER_PROFILE`: `sonnet-medium` (default), `sonnet-low` or `haiku-high`. Follow-up suggestions come from a separate Haiku call in parallel. When nothing clears the bar, or an answer cites nothing, the reply says what the archive holds for those years instead of guessing. Confidence is low when nothing scored the evidence, the answer was cut off or cites nothing; high with three or more citations spread across the periods asked about.
 
-### Answer generation
+### Prepared answers
 
-The answer generator receives the **original** user question plus the matched passages from reranked articles. A skip-the-model guard fires when the mean of the three best reranker scores is below 5, so a tally across many partial sources is not refused. The output ceiling leaves room for the thinking budget plus the structured JSON answer, and malformed structured envelopes are never shown as raw UI text. Confidence is based on verified visible citations and the model-independent 0–10 reranker rubric, not embedding-distance constants.
-
-### Agent loop for complex questions
-
-`agent-loop.ts` — constrained Claude tool-use loop with three tools (`search_archive`, `read_article`, `list_editions`). It permits at most three tool rounds, then makes one mandatory synthesis call under a dedicated final-answer instruction with no tools offered. The final call starts fresh from a deduplicated packet of returned article evidence, avoiding prior tool-call turns that can condition the model to keep searching. It is AbortSignal-aware and backed by the same canonical retrieval/reranking/CRAG service as the simple path. Research stops before a new round when fewer than 20 s remain before the deadline, so synthesis always has time to write; every round streams.
+`npm run rag:prepare` writes the landing-page questions' answers offline: the same plan and evidence as a live question, Claude Opus 5.5 through the Message Batches API, then a second Opus pass that checks every claim against its articles. Answers that pass are stored in `prepared_answers` for the served index build and play back at once; the rest stay live. Re-run it after each index build switch.
 
 ### Conversation threading
 
@@ -250,8 +249,8 @@ The answer generator receives the **original** user question plus the matched pa
 - **Daily budget**: `RAG_DAILY_BUDGET_USD` (default $2, clamped to $50) per environment (`VERCEL_ENV`, else `local`) via the `ai_spend_by_scope` table (`cost-tracker.ts`), so local testing never spends production's budget. If Neon can't be read, requests continue until estimated blind spend reaches $0.50.
 - **Concurrent dedup**: identical in-flight (ip, question, filters, sessionId) requests share one pipeline run (JSON path only)
 - **Global deadline**: `GLOBAL_DEADLINE_MS = 55_000`; all stages race against it
-- **No answer cache**: every question runs the full pipeline; only query embeddings are cached (5 min, 100 entries, per instance)
-- **Prompt-injection defense**: user questions are encoded as JSON strings, model outputs use schemas, and citations are accepted only for evidence actually returned by retrieval/tools
+- **No answer cache**: every question runs the full pipeline except the suggested questions' prepared answers; only query embeddings are cached (5 min, 100 entries, per instance)
+- **Prompt-injection defense**: user questions are encoded as JSON strings, model outputs use schemas, and citations are accepted only for articles the writer was given
 
 ---
 
@@ -409,7 +408,7 @@ A representative sample of commits that each address a real failure mode discove
 | `9a3a3c1` | Scan safety             | The OCR wrapper deleted inbox scans even when a run failed before publishing. Scans are now removed only after the edition is promoted.                       |
 | `e28f60e` | Index-build safety      | A full seed or backfill deleted chunk and image rows that belonged to the active index build. Both now touch only rows outside any build.                     |
 
-Every pipeline step has a timeout and a typed error envelope with a `kind` discriminator. Answers and the agent run on Claude Sonnet 5.5, reformulation and reranking on Claude Haiku 5.5, and retries never change the stage model.
+Every pipeline step has a timeout and a typed error envelope with a `kind` discriminator. Answers run on Claude Sonnet 5.5, planning and the fallback judge on Claude Haiku 5.5, ranking on Voyage `rerank-3`, and retries never change the stage model.
 
 ---
 
@@ -419,7 +418,7 @@ Every pipeline step has a timeout and a typed error envelope with a `kind` discr
 
 About 125 Vitest files:
 
-- **Lib tests** (`tests/lib/`) — one suite per `src/lib` service: retrieval, reranker, agent loop/tools, answer generation and grounding, cost tracker, rate limit, retention, SSE protocol
+- **Lib tests** (`tests/lib/`) — one suite per `src/lib` service: planner, evidence, pipeline, answer writing and grounding, prepared answers, retrieval, reranker, cost tracker, rate limit, retention, SSE protocol
 - **API tests** (`tests/api/`) — `ask-route.test.ts` (100+ cases) covers the full `/api/ask` pipeline, streaming, dedup, regenerate, and the error taxonomy with mocked Claude and Voyage; plus session, feedback, editions, search, weather, and retention routes
 - **Golden RAG regression** — opt-in (`RUN_RAG_GOLDEN=1`) `rag-golden-questions.test.ts` against the real DB, Claude, and Voyage; frozen source/fact and security assertions decide correctness, while citation-count/confidence drift is reported as telemetry
 - **Database tests** (`tests/db/`) — migrations, seed, publisher state machine, index builds, and backups on in-memory PGlite
@@ -536,9 +535,9 @@ Create `.env.local` from `.env.example`:
 | Variable                                                                      | Required          | Purpose                                                                                                                       |
 | ----------------------------------------------------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `DATABASE_URL`                                                                | Yes               | Neon Postgres connection string                                                                                               |
-| `ANTHROPIC_API_KEY`                                                           | Yes               | Claude for Ask (reformulation, ranking, answers, agent) and the OCR stages                                                    |
+| `ANTHROPIC_API_KEY`                                                           | Yes               | Claude for Ask (planning, answers, follow-ups, prepared answers) and the OCR stages                                                    |
 | `VOYAGE_API_KEY`                                                              | Yes               | Voyage query and index embeddings; also the optional `rerank-3` reranker                                                      |
-| `RAG_ANSWER_PROFILE`                                                          | Optional          | `sonnet-medium` (default) or `haiku-xhigh` for answers and the agent                                                          |
+| `RAG_ANSWER_PROFILE`                                                          | Optional          | `sonnet-medium` (default), `sonnet-low` or `haiku-high` for answers                                                          |
 | `RAG_RERANKER`                                                                | Optional          | `claude` (default, Haiku judge), `voyage` (`rerank-3` alone), or `voyage+claude`                                              |
 | `RAG_RETRIEVAL_MODE`                                                          | Optional          | `versioned`, the only mode and the default; the removed `legacy` and `shadow` refuse to start                                 |
 | `RAG_ACTIVE_INDEX_BUILD_ID`, `RAG_CORPUS_VERSION`                             | Optional          | Emergency override of the serving pointer, set as a pair; the corpus must equal the build's `corpus_version`                  |
@@ -636,14 +635,12 @@ The OCR pipeline reads several more of its own (`OCR_ENVIRONMENT`, `OCR_FORCE_PL
 │   └── types/                    # Shared TypeScript types
 │
 ├── src/lib/
-│   ├── agent-loop.ts             # Claude tool-use agent (3 tool rounds + synthesis)
-│   ├── agent-tools.ts            # search_archive, read_article, list_editions
-│   ├── answer-generator.ts       # Cited answer generation (JSON + streaming)
 │   ├── answer-grounding.ts       # Binds answers to cited sources and images
-│   ├── answer-stream-extractor.ts# Streams the answer field out of partial JSON
+│   ├── answer-writer.ts          # Cited answer writing (Citations API) + follow-ups
 │   ├── article-chunking.ts       # Sentence-aware chunk records
 │   ├── ask-dedup.ts              # Coalesces identical concurrent requests
 │   ├── ask-limits.ts             # Question limits shared by composer and route
+│   ├── ask-pipeline.ts           # Plan → evidence → write, as one event stream
 │   ├── ask-stream-events.ts      # /api/ask SSE protocol types
 │   ├── citation-snapshot.ts      # Bounded source snapshots stored per turn
 │   ├── claude-client.ts          # Lazy Anthropic client
@@ -653,16 +650,18 @@ The OCR pipeline reads several more of its own (`OCR_ENVIRONMENT`, `OCR_FORCE_PL
 │   ├── db.ts                     # FTS, vector search, RRF fusion, edition queries
 │   ├── editions-server.ts        # Cached edition list + prod DB-outage guard
 │   ├── embeddings.ts             # Voyage text/photo vectors + LRU
+│   ├── evidence.ts               # Per-period search, ranking and quotas; issue reads
 │   ├── model-errors.ts           # Quota-exhaustion and abort detection, messaging
-│   ├── query-reformulator.ts     # Era-aware expansion + intent classification
-│   ├── rag-coverage.ts           # Coverage notes for absence/count/exhaustive questions
+│   ├── prepared-answers.ts       # Lookup + playback of offline-written answers
+│   ├── query-reformulator.ts     # The planner: question type, periods, era vocabulary
+│   ├── rag-coverage.ts           # Coverage types for the coverage note
 │   ├── rag-index-config.ts       # Serving build: pointer or env override
 │   ├── rag-model-config.ts       # Per-stage model + effort routing
 │   ├── rag-serving-pointer.ts    # Cached read of the serving pointer
 │   ├── rate-limit.ts             # Neon + in-memory sliding window
-│   ├── reranker.ts               # LLM reranker + graceful fallback
+│   ├── reranker.ts               # Voyage rerank-3 scores + Claude judge fallback
 │   ├── retention.ts              # Retention sweep for runtime tables
-│   ├── retrieval.ts              # Canonical retrieve/rerank/CRAG service
+│   ├── retrieval.ts              # Hybrid vector + FTS retrieval with RRF
 │   ├── weather.ts                # NOAA/ACIS/Open-Meteo live lookup
 │   └── …                         # image URLs, masthead parsing, gold fallback, evaluation, telemetry
 │
@@ -755,12 +754,12 @@ The OCR pipeline reads several more of its own (`OCR_ENVIRONMENT`, `OCR_FORCE_PL
 <details>
 <summary><strong>AI / Machine learning engineering</strong></summary>
 
-- Retrieval-augmented generation end-to-end: query reformulation, hybrid search with RRF, LLM reranking with CRAG, cited generation
-- Constrained Claude tool-use agent for complex multi-hop queries (bounded rounds, deadline-aware, AbortSignal-aware)
+- Retrieval-augmented generation end-to-end: a planner that types each question, per-period hybrid search with RRF, cross-encoder ranking, answers cited through the Claude Citations API
+- Offline answers for suggested questions through the Message Batches API, each claim-checked by a second model pass
 - Separate text-chunk (`voyage-context-4`) and per-image multimodal (`voyage-multimodal-3.5`) embeddings, served from immutable, versioned index builds
 - Citation-verified confidence based on reranker evidence, with golden source/fact regression checks
-- Prompt engineering for extraction, structuring, classification, reranking, generation, and tool-calling — each prompt tuned for its task
-- Hardening against real production failure modes: rate limiting, prompt injection, token truncation, bounded corrective retrieval, and cancellable database work
+- Prompt engineering for extraction, structuring, classification, planning, ranking, and cited writing — each prompt tuned for its task
+- Hardening against real production failure modes: rate limiting, prompt injection, token truncation, honest no-evidence replies, and cancellable database work
 
 </details>
 

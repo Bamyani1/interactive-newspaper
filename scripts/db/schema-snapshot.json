@@ -1190,6 +1190,87 @@
         "music_pkey PRIMARY KEY (year, month, rank)"
       ]
     },
+    "prepared_answers": {
+      "columns": [
+        {
+          "name": "answer",
+          "dataType": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "citations",
+          "dataType": "jsonb",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "claim_check",
+          "dataType": "jsonb",
+          "nullable": false,
+          "default": "'{}'::jsonb"
+        },
+        {
+          "name": "confidence",
+          "dataType": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "created_at",
+          "dataType": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "follow_ups",
+          "dataType": "jsonb",
+          "nullable": false,
+          "default": "'[]'::jsonb"
+        },
+        {
+          "name": "index_build_id",
+          "dataType": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "mode",
+          "dataType": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "model",
+          "dataType": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "question",
+          "dataType": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "question_key",
+          "dataType": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "source_articles",
+          "dataType": "jsonb",
+          "nullable": false,
+          "default": null
+        }
+      ],
+      "constraints": [
+        "prepared_answers_confidence_check CHECK ((confidence = ANY (ARRAY['low'::text, 'medium'::text, 'high'::text])))",
+        "prepared_answers_mode_check CHECK ((mode = ANY (ARRAY['text'::text, 'visual'::text])))",
+        "prepared_answers_pkey PRIMARY KEY (question_key, index_build_id)"
+      ]
+    },
     "publication_run_events": {
       "columns": [
         {
@@ -1605,6 +1686,7 @@
     "api_rate_bucket_pkey": "CREATE UNIQUE INDEX api_rate_bucket_pkey ON public.api_rate_bucket USING btree (key)",
     "article_chunks_pkey": "CREATE UNIQUE INDEX article_chunks_pkey ON public.article_chunks USING btree (id)",
     "article_images_pkey": "CREATE UNIQUE INDEX article_images_pkey ON public.article_images USING btree (id)",
+    "articles_body_trgm_idx": "CREATE INDEX articles_body_trgm_idx ON public.articles USING gin (body_plain gin_trgm_ops)",
     "articles_pkey": "CREATE UNIQUE INDEX articles_pkey ON public.articles USING btree (id)",
     "ask_feedback_pkey": "CREATE UNIQUE INDEX ask_feedback_pkey ON public.ask_feedback USING btree (id)",
     "ask_session_turns_pkey": "CREATE UNIQUE INDEX ask_session_turns_pkey ON public.ask_session_turns USING btree (id)",
@@ -1648,6 +1730,7 @@
     "legacy_content_aliases_pkey": "CREATE UNIQUE INDEX legacy_content_aliases_pkey ON public.legacy_content_aliases USING btree (legacy_id)",
     "legacy_edition_aliases_pkey": "CREATE UNIQUE INDEX legacy_edition_aliases_pkey ON public.legacy_edition_aliases USING btree (date)",
     "music_pkey": "CREATE UNIQUE INDEX music_pkey ON public.music USING btree (year, month, rank)",
+    "prepared_answers_pkey": "CREATE UNIQUE INDEX prepared_answers_pkey ON public.prepared_answers USING btree (question_key, index_build_id)",
     "publication_run_events_pkey": "CREATE UNIQUE INDEX publication_run_events_pkey ON public.publication_run_events USING btree (id)",
     "publication_runs_pkey": "CREATE UNIQUE INDEX publication_runs_pkey ON public.publication_runs USING btree (id)",
     "rag_index_builds_pkey": "CREATE UNIQUE INDEX rag_index_builds_pkey ON public.rag_index_builds USING btree (id)",
@@ -1673,6 +1756,7 @@
     "content_revisions_immutable": "CREATE OR REPLACE FUNCTION public.content_revisions_immutable()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\nBEGIN\n  RAISE EXCEPTION 'content_revisions rows are immutable; write a new revision instead';\nEND $function$\n"
   },
   "extensions": [
+    "pg_trgm",
     "plpgsql",
     "vector"
   ]

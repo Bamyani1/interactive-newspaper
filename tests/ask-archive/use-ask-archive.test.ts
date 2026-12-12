@@ -775,57 +775,26 @@ describe("stream progress reporting", () => {
     vi.unstubAllGlobals();
   });
 
-  it("labels every stage the server actually emits, including coverage", async () => {
+  it("labels every step the server announces", async () => {
     const stages = [
-      { name: "reformulate", label: "Understanding your question…" },
-      { name: "coverage", label: "Checking archive coverage…" },
+      { name: "reformulate", label: "Reading your question…" },
       { name: "retrieve", label: "Searching the archive…" },
-      { name: "rerank", label: "Ranking sources…" },
-      { name: "generate", label: "Writing answer…" },
-      { name: "agent", label: "Researching…" },
+      { name: "rerank", label: "Weighing the articles found…" },
+      { name: "rerank", detail: "64 articles, 1950s to 2000s", label: "Weighing 64 articles, 1950s to 2000s…" },
+      { name: "generate", label: "Writing the answer…" },
     ];
 
     for (const stage of stages) {
       const sse = makeSseResponse();
       const view = await mountWithOpenStream(sse, `stage ${stage.name}`);
       await act(async () => {
-        sse.emit({ type: "stage", name: stage.name, elapsedMs: 1 });
+        sse.emit({ type: "stage", name: stage.name, elapsedMs: 1, detail: stage.detail });
       });
       await waitFor(() => {
         expect(view.result.current.turns.at(-1)?.stage).toBe(stage.label);
       });
       view.unmount();
     }
-  });
-
-  it("names the archive lookups an agent turn is making", async () => {
-    const sse = makeSseResponse();
-    const view = await mountWithOpenStream(sse, "what did students say about curfews?");
-
-    await act(async () => {
-      sse.emit({ type: "stage", name: "agent", elapsedMs: 1 });
-      sse.emit({ type: "tool_call", tool: "search_archive", round: 1, args: { query: "dorm curfew" } });
-    });
-
-    await waitFor(() => {
-      expect(view.result.current.turns.at(-1)?.stage).toBe("Searching for “dorm curfew”…");
-    });
-    view.unmount();
-  });
-
-  it("shows what each archive lookup came back with", async () => {
-    const sse = makeSseResponse();
-    const view = await mountWithOpenStream(sse, "how many editions mention the fire?");
-
-    await act(async () => {
-      sse.emit({ type: "tool_call", tool: "search_archive", round: 1, args: { query: "fire" } });
-      sse.emit({ type: "tool_result", tool: "search_archive", round: 1, summary: "Found 4 articles" });
-    });
-
-    await waitFor(() => {
-      expect(view.result.current.turns.at(-1)?.stage).toBe("Found 4 articles");
-    });
-    view.unmount();
   });
 
   it("carries a mid-stream rate limit and its wait to the turn", async () => {

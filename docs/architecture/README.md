@@ -16,7 +16,7 @@ Each doc is written to be readable standalone, but the three share vocabulary an
 Terms that appear across multiple docs:
 
 - **adapter** — `src/server/ocr-adapter/`, the only code path that writes `edition.json` content to DB rows. Owns normalization, filtering, dedup, and idempotent re-seeds.
-- **agent loop** — The function-calling path for complex queries in `src/lib/agent-loop.ts`. Uses three tools: `search_archive`, `read_article`, `list_editions`.
+- **ask pipeline** — The one path every question takes, in `src/lib/ask-pipeline.ts`: plan (`query-reformulator.ts`), gather evidence per period (`evidence.ts`), write with citations (`answer-writer.ts`), or play back a prepared answer (`prepared-answers.ts`).
 - **CRAG** — Corrective RAG. A single retry with broader search terms when the reranker returns zero results.
 - **edition** — One day's newspaper, identified by `YYYY-MM-DD`. Contains articles, ads, and images.
 - **`edition.json`** — The canonical OCR output. Shape defined in `ocr/src/transcript_ocr/contracts/content_models.py`.

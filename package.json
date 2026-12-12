@@ -43,6 +43,8 @@
     "rag:index:build": "node --import tsx scripts/db/build-rag-index.mjs",
     "rag:health": "node --import tsx scripts/db/check-rag-health.mjs",
     "rag:smoke": "node --import tsx scripts/rag/smoke-questions.mjs",
+    "rag:prepare": "node --import tsx scripts/rag/build-prepared-answers.ts",
+    "rag:answer-eval": "node --import tsx scripts/rag/run-answer-eval.ts",
     "test:invariants": "vitest run tests/ocr/pipeline-invariants.test.ts",
     "images:upload": "node scripts/db/upload-images.mjs",
     "images:gc": "node scripts/db/gc-r2-assets.mjs",

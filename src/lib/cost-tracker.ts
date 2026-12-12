@@ -23,6 +23,7 @@ import {
   RAG_EMBEDDING_MODEL,
   RAG_GENERATION_MODEL,
   RAG_IMAGE_EMBEDDING_MODEL,
+  RAG_PREPARED_ANSWER_MODEL,
   RAG_RERANK_MODEL,
 } from "@/src/lib/rag-model-config";
 import { getRagEvaluationConfig } from "@/src/lib/rag-evaluation";
@@ -39,6 +40,7 @@ interface TokenPrice {
 const PRICE_PER_MTOKEN: Record<string, TokenPrice & { longPrompt?: TokenPrice }> = {
   [RAG_GENERATION_MODEL]: { input: 0.1, output: 0.5, longPrompt: { input: 0.5, output: 2.5 } },
   [RAG_ANSWER_PROFILES["sonnet-medium"].model]: { input: 2, output: 10 },
+  [RAG_PREPARED_ANSWER_MODEL]: { input: 4, output: 20 },
   [RAG_EMBEDDING_MODEL]: { input: 0.12, output: 0 },
   [RAG_IMAGE_EMBEDDING_MODEL]: { input: 0.12, output: 0 },
   [RAG_RERANK_MODEL]: { input: 0.05, output: 0 },

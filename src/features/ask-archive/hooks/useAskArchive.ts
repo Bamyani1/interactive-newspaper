@@ -2,11 +2,7 @@
 
 import { useReducer, useRef, useCallback, useEffect } from "react";
 import type { AskResponse, AskErrorKind } from "@/src/types";
-import {
-  parseAskStreamFrame,
-  type AskStage,
-  type AskStreamEvent,
-} from "@/src/lib/ask-stream-events";
+import { parseAskStreamFrame, type AskStage } from "@/src/lib/ask-stream-events";
 import {
   askReducer,
   INITIAL_STATE,
@@ -398,45 +394,23 @@ function errorKindFromStatus(status: number): AskErrorKind {
   return "server";
 }
 
-interface StageDisplay {
-  label: string;
-}
-function stageDisplay(name?: AskStage): StageDisplay | null {
-  if (!name) return null;
+/**
+ * What the reader sees while an answer is on its way. Each stage event names
+ * the step now running; the rerank step's detail says how much is being
+ * weighed ("96 articles, 1950s to 2000s").
+ */
+function stageLabel(name: AskStage, detail?: string): string | null {
   switch (name) {
     case "reformulate":
-      return { label: "Understanding your question…" };
-    case "coverage":
-      return { label: "Checking archive coverage…" };
+      return "Reading your question…";
     case "retrieve":
-      return { label: "Searching the archive…" };
+      return "Searching the archive…";
     case "rerank":
-      return { label: "Ranking sources…" };
+      return detail ? `Weighing ${detail}…` : "Weighing the articles found…";
     case "generate":
-      return { label: "Writing answer…" };
-    case "agent":
-      return { label: "Researching…" };
+      return "Writing the answer…";
     default:
       return null;
-  }
-}
-
-/**
- * Turn one agent tool call into something a reader recognises. The loop
- * can spend most of a minute here across several rounds, and a single
- * unchanging "Researching…" gives no sign it is still moving.
- */
-function toolCallLabel(event: Extract<AskStreamEvent, { type: "tool_call" }>): string {
-  const query = typeof event.args?.query === "string" ? event.args.query.trim() : "";
-  switch (event.tool) {
-    case "search_archive":
-      return query ? `Searching for “${query}”…` : "Searching the archive…";
-    case "read_article":
-      return "Reading an article…";
-    case "list_editions":
-      return "Listing editions…";
-    default:
-      return "Researching…";
   }
 }
 
@@ -707,9 +681,9 @@ export function useAskArchive(): UseAskArchiveReturn {
         const decoder = new TextDecoder();
         let buf = "";
         // All answer text renders through the typewriter — live
-        // generation deltas and single-payload answers (agent /
-        // cache path, tracked via receivedDelta) alike — so every
-        // path types on instead of dump-pasting.
+        // generation deltas and single-payload answers (tracked via
+        // receivedDelta) alike — so every path types on instead of
+        // dump-pasting.
         let receivedDelta = false;
         const typewriter = new DeltaTypewriter(
           (text) => dispatch({ type: "TURN_DELTA", id: turnId, text }),
@@ -728,14 +702,8 @@ export function useAskArchive(): UseAskArchiveReturn {
               continue;
             }
             if (event.type === "stage") {
-              const disp = stageDisplay(event.name);
-              if (disp) {
-                dispatch({
-                  type: "TURN_STAGE",
-                  id: turnId,
-                  stage: disp.label,
-                });
-              }
+              const label = stageLabel(event.name, event.detail);
+              if (label) dispatch({ type: "TURN_STAGE", id: turnId, stage: label });
             } else if (event.type === "metadata") {
               dispatch({
                 type: "TURN_META",
@@ -745,18 +713,6 @@ export function useAskArchive(): UseAskArchiveReturn {
                 sourceArticles: event.sourceArticles,
                 meta: event.meta,
               });
-            } else if (event.type === "tool_call") {
-              dispatch({
-                type: "TURN_STAGE",
-                id: turnId,
-                stage: toolCallLabel(event),
-              });
-            } else if (event.type === "tool_result") {
-              // The loop reports what each lookup found; showing it is the
-              // difference between visible progress and a frozen label.
-              if (event.summary) {
-                dispatch({ type: "TURN_STAGE", id: turnId, stage: event.summary });
-              }
             } else if (event.type === "delta") {
               receivedDelta = true;
               typewriter.push(event.text);

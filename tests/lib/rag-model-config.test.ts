@@ -18,7 +18,8 @@ describe("RAG model routing", () => {
     expect(RAG_MODEL_CONFIG.reformulate.model).toBe(RAG_GENERATION_MODEL);
     expect(RAG_MODEL_CONFIG.rerank.model).toBe(RAG_GENERATION_MODEL);
     expect(RAG_MODEL_CONFIG.answer.model).toBe(RAG_ANSWER_MODEL);
-    expect(RAG_MODEL_CONFIG.agent.model).toBe(RAG_ANSWER_MODEL);
+    expect(RAG_MODEL_CONFIG.followUps.model).toBe(RAG_GENERATION_MODEL);
+    expect(RAG_MODEL_CONFIG.prepared.model).toBe("claude-opus-5-5");
   });
 
   it("keeps effort low for rewriting and judging, and answers at the profile's effort", () => {
@@ -26,13 +27,15 @@ describe("RAG model routing", () => {
     expect(RAG_MODEL_CONFIG.reformulate.effort).toBe("low");
     expect(RAG_MODEL_CONFIG.rerank.effort).toBe("low");
     expect(RAG_MODEL_CONFIG.answer.effort).toBe("medium");
-    expect(RAG_MODEL_CONFIG.agent.effort).toBe("medium");
-    expect(RAG_MODEL_CONFIG.agent.finalEffort).toBe("medium");
+    expect(RAG_MODEL_CONFIG.followUps.thinking).toEqual({ type: "disabled" });
+    expect(RAG_MODEL_CONFIG.prepared.effort).toBe("high");
   });
 
   it("defaults to the Sonnet profile and rejects an unknown one", () => {
     expect(parseAnswerProfile(undefined)).toBe("sonnet-medium");
-    expect(parseAnswerProfile("haiku-xhigh")).toBe("haiku-xhigh");
+    expect(parseAnswerProfile("sonnet-low")).toBe("sonnet-low");
+    expect(parseAnswerProfile("haiku-high")).toBe("haiku-high");
+    expect(() => parseAnswerProfile("haiku-xhigh")).toThrow(/RAG_ANSWER_PROFILE/);
     expect(() => parseAnswerProfile("opus-max")).toThrow(/RAG_ANSWER_PROFILE/);
   });
 

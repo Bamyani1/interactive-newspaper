@@ -2,8 +2,8 @@
  * Citation rewriting shared by the answer renderer and "copy answer".
  *
  * Answers arrive with one of two citation shapes:
- *   - pipeline:  [Source N]
- *   - agent:     [YYYY-MM-DD-N] or [YYYY-MM-DD-N, YYYY-MM-DD-N, …]
+ *   - article ids: [YYYY-MM-DD-N] or [YYYY-MM-DD-N, YYYY-MM-DD-N, …]
+ *   - [Source N], in turns saved before answers cited by article id
  *
  * Both are rewritten to the 1-based source index the reader actually
  * sees. The renderer turns them into anchors; the clipboard gets plain
@@ -75,4 +75,29 @@ export function linkCitations(
 /** Citations as bare `[N]` — what belongs on the clipboard. */
 export function flattenCitations(text: string, articleIdIndex?: Map<string, number>): string {
   return rewriteCitations(text, (n) => `[${n}]`, articleIdIndex);
+}
+
+const ARTICLE_ID_RE = /\d{4}-\d{2}-\d{2}-\d+/g;
+
+/**
+ * Sources numbered in the order the answer first cites them, then the rest
+ * in their own order. Chips then count up as the answer streams in, and the
+ * list's numbers match them from the first chip to the final frame. An
+ * answer cited with [Source N] keeps the list as it came: N is its position.
+ */
+export function orderSourcesByCitation<T extends { id: string }>(sources: T[], answer: string): T[] {
+  const byId = new Map(sources.map((source) => [source.id, source]));
+  const ordered: T[] = [];
+  const seen = new Set<string>();
+  for (const match of answer.matchAll(AGENT_CITATION_RE)) {
+    for (const id of match[1].match(ARTICLE_ID_RE) ?? []) {
+      const source = byId.get(id);
+      if (source && !seen.has(id)) {
+        seen.add(id);
+        ordered.push(source);
+      }
+    }
+  }
+  if (ordered.length === 0) return sources;
+  return [...ordered, ...sources.filter((source) => !seen.has(source.id))];
 }

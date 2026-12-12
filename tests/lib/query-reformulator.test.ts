@@ -33,6 +33,7 @@ describe("parseReformulationResponse", () => {
     mode: "text" as const,
     complexity: "simple" as const,
     coverageIntent: "none" as const,
+    questionType: "lookup" as const,
   };
 
   it("parses the structured JSON contract", () => {
@@ -55,6 +56,7 @@ describe("parseReformulationResponse", () => {
       mode: "visual",
       complexity: "complex",
       coverageIntent: "exhaustive",
+      questionType: "broad",
       startDate: "1960-01-01",
       endDate: "1969-12-31",
     });
@@ -71,6 +73,7 @@ describe("parseReformulationResponse", () => {
       mode: "visual",
       complexity: "complex",
       coverageIntent: "none",
+      questionType: "broad",
     });
   });
 
@@ -78,10 +81,29 @@ describe("parseReformulationResponse", () => {
     "",
     "not json",
     JSON.stringify({ ftsQuery: "basketball" }),
-    JSON.stringify({ embeddingQuery: "basketball" }),
     JSON.stringify({ embeddingQuery: " ", ftsQuery: " " }),
   ])("returns the fallback for an invalid response: %s", (response) => {
     expect(parseReformulationResponse(response, fallback)).toBe(fallback);
+  });
+
+  // An issue question has no keyword left once archive words are dropped;
+  // discarding the plan for it sent "the February 6, 1985 issue" to a lookup.
+  it("keeps a plan with no keywords and searches the question's own words", () => {
+    const result = parseReformulationResponse(
+      JSON.stringify({
+        embeddingQuery: "issue of February 6, 1985",
+        ftsQuery: "",
+        mode: "text",
+        questionType: "edition",
+        editionDate: "1985-02-06",
+      }),
+      fallback
+    );
+    expect(result).toMatchObject({
+      questionType: "edition",
+      editionDate: "1985-02-06",
+      ftsQuery: "original question",
+    });
   });
 
   it("defaults optional enum values conservatively", () => {
@@ -193,6 +215,85 @@ describe("parseReformulationResponse", () => {
     ]);
   });
 
+  function plan(fields: Record<string, unknown>) {
+    return parseReformulationResponse(
+      JSON.stringify({
+        embeddingQuery: "women's athletics coverage",
+        ftsQuery: "women OR athletics",
+        mode: "text",
+        coverageIntent: "none",
+        startYear: 0,
+        endYear: 0,
+        periods: [],
+        impliedStartYear: 0,
+        impliedEndYear: 0,
+        editionDate: "",
+        facets: [],
+        ...fields,
+      }),
+      fallback
+    );
+  }
+
+  it.each([
+    ["lookup", "simple"],
+    ["broad", "complex"],
+    ["count", "complex"],
+    ["overview", "complex"],
+  ] as const)("reads question type %s as %s", (questionType, complexity) => {
+    expect(plan({ questionType })).toMatchObject({ questionType, complexity });
+  });
+
+  // "After Title IX" steers which decades are searched; it never filters.
+  it("keeps an event-implied span apart from the explicit dates", () => {
+    const result = plan({ questionType: "broad", impliedStartYear: 1972, impliedEndYear: 2006 });
+    expect(result).toMatchObject({ impliedStartDate: "1972-01-01", impliedEndDate: "2006-12-31" });
+    expect(result.startDate).toBeUndefined();
+  });
+
+  it("drops an implied span when the question states its years", () => {
+    const result = plan({
+      questionType: "broad",
+      startYear: 1970,
+      endYear: 1979,
+      impliedStartYear: 1972,
+      impliedEndYear: 2006,
+    });
+    expect(result.startDate).toBe("1970-01-01");
+    expect(result.impliedStartDate).toBeUndefined();
+  });
+
+  it("keeps a real issue date and treats an edition question without one as a lookup", () => {
+    expect(plan({ questionType: "edition", editionDate: "1960-01-13" })).toMatchObject({
+      questionType: "edition",
+      editionDate: "1960-01-13",
+    });
+    for (const editionDate of ["", "1960-02-30", "2010-01-01", "January 13, 1960"]) {
+      const result = plan({ questionType: "edition", editionDate });
+      expect(result.questionType).toBe("lookup");
+      expect(result.editionDate).toBeUndefined();
+    }
+  });
+
+  it("keeps up to three distinct sub-topic searches", () => {
+    const result = plan({
+      questionType: "broad",
+      facets: [
+        { embeddingQuery: "praise of campus life", ftsQuery: "praise OR enjoyed" },
+        { embeddingQuery: "repeat of the main query", ftsQuery: "women OR athletics" },
+        { embeddingQuery: "criticism of campus life", ftsQuery: "complaint OR criticized" },
+        { embeddingQuery: " ", ftsQuery: "empty" },
+        { embeddingQuery: "food", ftsQuery: "food" },
+        { embeddingQuery: "music", ftsQuery: "music" },
+      ],
+    });
+    expect(result.facets?.map((f) => f.ftsQuery)).toEqual([
+      "praise OR enjoyed",
+      "complaint OR criticized",
+      "food",
+    ]);
+  });
+
   it("removes malformed OR boundaries before FTS", () => {
     expect(normalizeFtsQuery(" OR  women OR OR sorority OR ")).toBe("women OR sorority");
   });
@@ -228,11 +329,15 @@ describe("reformulateQuery", () => {
       "embeddingQuery",
       "ftsQuery",
       "mode",
-      "complexity",
+      "questionType",
       "coverageIntent",
       "startYear",
       "endYear",
       "periods",
+      "impliedStartYear",
+      "impliedEndYear",
+      "editionDate",
+      "facets",
     ]);
     expect(call).not.toHaveProperty("temperature");
     expect(call).not.toHaveProperty("top_p");
@@ -263,6 +368,7 @@ describe("reformulateQuery", () => {
       mode: "text",
       complexity: "simple",
       coverageIntent: "none",
+      questionType: "lookup",
       reformulationDegraded: true,
     });
   });
