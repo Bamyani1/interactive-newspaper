@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  relativeDates,
   textDates,
   trustedPieceType,
   validateExtraction,
@@ -21,6 +22,38 @@ describe("textDates", () => {
     expect(textDates("On June 4, 1970 the board met.", "1971-01-11")).toEqual([
       { text: "June 4, 1970", date: "1970-06-04", yearInferred: false },
     ]);
+  });
+});
+
+describe("relativeDates", () => {
+  // February 1, 1985 was a Friday.
+  const issue = "1985-02-01";
+
+  it("puts a past weekday before the issue and an upcoming one after it", () => {
+    expect(
+      relativeDates("Steeples resigned Wednesday. The board will meet Tuesday.", issue)
+    ).toEqual([
+      { text: "Wednesday", date: "1985-01-30" },
+      { text: "Tuesday", date: "1985-02-05" },
+    ]);
+  });
+
+  it("reads the issue's own weekday as a week back, and next as a week on", () => {
+    expect(relativeDates("A fire broke out Friday. Rehearsal is next Friday.", issue)).toEqual([
+      { text: "Friday", date: "1985-01-25" },
+      { text: "next Friday", date: "1985-02-08" },
+    ]);
+  });
+
+  it("resolves yesterday and last week", () => {
+    expect(relativeDates("Yesterday the IFC met. Last week it voted.", issue)).toEqual([
+      { text: "Yesterday", date: "1985-01-31" },
+      { text: "Last week", date: "1985-01-21", endDate: "1985-01-27" },
+    ]);
+  });
+
+  it("leaves a weekday with its own month and day to textDates", () => {
+    expect(relativeDates("The vote came Wednesday, Jan. 30.", issue)).toEqual([]);
   });
 });
 

@@ -5,9 +5,14 @@ How to grade a run of `npm run rag:answer-eval` (questions in
 `evaluation/answers/<label>/answers.md`, which holds each answer, the full
 text of every article it cites (with its piece type when `article_facts` has
 one), the Archive records the writer could cite, the other articles it read,
-and what the answer check after the stream changed. Grade every run the same
-way, one question at a time, without looking at which run or writer produced
-it.
+and what the answer check after the stream changed. Chips appear as `[n]`,
+numbered as on the site: `[n]` is the article whose summary starts `[n]`.
+Grade every run the same way, one question at a time, without looking at
+which run or writer produced it.
+
+Grade each run twice, with separate graders, and average the two. On 20
+questions a gap of 2–4 points in a score can be noise: the same unchanged
+answers scored 31, then 29 on Reads well, and 16, then 12 on Supported.
 
 Version 2 (2026-12-11) grades sentence by sentence, so that a true line that
 lacks a citation no longer scores the same as a false one. The method follows
@@ -101,7 +106,7 @@ Keep the four 0–2 scores so runs stay comparable with version 1.
 **4. Reads well.**
 
 - 2: plain, direct, past tense; no talk about "sources", searching or counts
-  of articles found; length about right (about 350 words for broad
+  of articles found; length about right (no more than 400 words for broad
   questions, a few sentences for lookups); chips don't crowd the text.
 - 1: one of those slips.
 - 0: several, or hard to follow.

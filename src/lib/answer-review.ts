@@ -71,20 +71,35 @@ export function pieceMarker(ids: string[], archive: boolean): string {
 const SENTENCE_CLOSE_RE = /[.!?]["”’)]*$/;
 
 /**
- * Each piece's marker. A piece whose sources the next piece of the same
- * sentence also cites leaves its marker to that piece, so a sentence never
- * shows the same chip twice.
+ * Whether each piece, taken in order, shows the Archive records' marker: once
+ * a paragraph or list (a blank line starts the next), after its first line
+ * that rests on them. The stream and the final text share it, so the marker
+ * never moves when the answer settles.
+ */
+export function archiveMarkerTracker(): (piece: AnswerPiece) => boolean {
+  let shown = false;
+  return (piece) => {
+    if (/\n[ \t]*\n/.test(piece.text)) shown = false;
+    const show = piece.archive && !shown;
+    if (piece.archive) shown = true;
+    return show;
+  };
+}
+
+/**
+ * Each piece's marker. A piece whose articles the next piece of the same
+ * sentence also cites leaves them to that piece, so a sentence never shows
+ * the same chip twice.
  */
 function pieceMarkers(pieces: AnswerPiece[]): string[] {
+  const showArchive = archiveMarkerTracker();
   return pieces.map((piece, i) => {
-    const mark = pieceMarker(piece.ids, piece.archive);
+    const archive = showArchive(piece);
     const next = pieces[i + 1];
-    if (!mark || !next || /\n/.test(piece.text) || SENTENCE_CLOSE_RE.test(piece.text.trimEnd())) {
-      return mark;
-    }
-    const covered =
-      piece.ids.every((id) => next.ids.includes(id)) && (!piece.archive || next.archive);
-    return covered ? "" : mark;
+    const sentenceGoesOn =
+      next !== undefined && !/\n/.test(piece.text) && !SENTENCE_CLOSE_RE.test(piece.text.trimEnd());
+    const covered = sentenceGoesOn && piece.ids.every((id) => next.ids.includes(id));
+    return pieceMarker(covered ? [] : piece.ids, archive);
   });
 }
 

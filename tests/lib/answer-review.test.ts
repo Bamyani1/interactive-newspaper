@@ -95,6 +95,21 @@ describe("answerSentences", () => {
     );
   });
 
+  it("shows the Archive records' marker once a paragraph, after its first line on them", () => {
+    expect(
+      rawAnswerText([
+        piece("Parking peaked in 1986.", [], true),
+        piece(" The 1980s led per issue.", [], true),
+        piece(" A columnist paid $15.", ["1986-10-17-27"]),
+        piece("\n\n- 1990s: 14 articles.", [], true),
+        piece("\n- 2000s: 22 articles.", [], true),
+        piece("\n\nIt peaked in 1986.", [], true),
+      ])
+    ).toBe(
+      "Parking peaked in 1986. [archive] The 1980s led per issue. A columnist paid $15. [1986-10-17-27]\n\n- 1990s: 14 articles. [archive]\n- 2000s: 22 articles.\n\nIt peaked in 1986. [archive]"
+    );
+  });
+
   it("keeps the offsets of the text without markers", () => {
     const pieces = [piece("Tuition rose.", ["1960-02-02-2"]), piece(" Then it fell.")];
     const [first, second] = answerSentences(pieces);

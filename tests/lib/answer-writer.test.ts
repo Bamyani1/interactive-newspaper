@@ -6,6 +6,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import {
   answerConfidence,
   answerTextFromContent,
+  archiveRecordLines,
   articleTitle,
   buildWriterBrief,
   buildWriterRequest,
@@ -128,14 +129,24 @@ describe("what the writer reads", () => {
 
   it("titles an article with its kind, issue date, signed date and rebutted quotation", () => {
     expect(articleTitle(letter)).toBe(
-      '[Letter to the editor] On the draft; issue of January 11, 1967; signed Dec. 31 (December 31, 1966); quotes Dean Smith (to rebut); rebuts "why should we fight" (Dean Smith)'
+      '[Letter to the editor] On the draft; issue of Wednesday, January 11, 1967; signed Dec. 31 (December 31, 1966); quotes Dean Smith (to rebut); rebuts "why should we fight" (Dean Smith)'
     );
   });
 
   it("notes a month and day in the text that falls in the year before the issue", () => {
     const news = article("1967-01-11-5", 0, { headline: "Vigil", bodyPlain: "On Dec. 28 students held a vigil." });
     expect(articleTitle(news)).toBe(
-      'Vigil; issue of January 11, 1967; its "Dec. 28" is December 28, 1966'
+      'Vigil; issue of Wednesday, January 11, 1967; its "Dec. 28" is December 28, 1966'
+    );
+  });
+
+  it("gives the day a weekday or last week most likely means", () => {
+    const news = article("1985-02-01-0", 0, {
+      headline: "Steeples resigns",
+      bodyPlain: "Provost Steeples resigned Wednesday. Last week the faculty met.",
+    });
+    expect(articleTitle(news)).toBe(
+      'Steeples resigns; issue of Friday, February 1, 1985; its "Wednesday" is likely Wednesday, January 30, 1985; its "Last week" is likely January 21, 1985 to January 27, 1985'
     );
   });
 
@@ -164,22 +175,31 @@ describe("what the writer reads", () => {
     });
     const [result] = request.messages[0].content as Array<{ content: Array<{ text: string }> }>;
     expect(result.content.map((b) => b.text).slice(0, 2)).toEqual([
-      "Headline: On the draft, Issue of January 11, 1967, section: News.",
+      "Headline: On the draft, Issue of Wednesday, January 11, 1967, section: News.",
       "Editor, the Transcript:",
     ]);
   });
 
-  it("sends holdings and keyword counts as a citable Archive records result, not in the brief", () => {
+  it("sends thin holdings and keyword counts as a citable Archive records result, not in the brief", () => {
     const params = {
       question: "Q?",
       questionType: "broad" as const,
       visual: false,
       evidence: evidence({
-        periods: [{ startDate: "1950-01-01", endDate: "1959-12-31", label: "1950s" }],
-        holdings: [{ startDate: "1950-01-01", endDate: "1959-12-31", editionCount: 30, articleCount: 412 }],
+        periods: [
+          { startDate: "1950-01-01", endDate: "1959-12-31", label: "1950s" },
+          { startDate: "1962-01-01", endDate: "1962-12-31", label: "1962" },
+        ],
+        holdings: [
+          { startDate: "1950-01-01", endDate: "1959-12-31", editionCount: 30, articleCount: 412 },
+          { startDate: "1962-01-01", endDate: "1962-12-31", editionCount: 2, articleCount: 90, editionDates: ["1962-03-07", "1962-10-31"] },
+        ],
         mentionsByYear: {
           query: "draft",
-          counts: [{ year: "1955", editions: 3, articles: 40, matchingArticles: 2 }],
+          counts: [
+            { year: "1955", editions: 3, articles: 40, matchingArticles: 2 },
+            { year: "1962", editions: 2, articles: 90, matchingArticles: 5 },
+          ],
         },
       }),
     };
@@ -191,12 +211,52 @@ describe("what the writer reads", () => {
     const records = content.find((b) => b.source === "archive-records");
 
     expect(content.map((b) => b.source ?? b.type).slice(-2)).toEqual(["archive-records", "text"]);
+    // A well-stocked period's issue count would only tempt a caveat.
     expect(records?.content?.map((b) => b.text)).toEqual([
-      "1950s: the archive holds 30 issues (412 articles).",
-      expect.stringContaining('Articles that mention the words "draft"'),
-      "1955: 2 of 40 articles (3 issues in the archive).",
+      "1962: the archive holds 2 issues (90 articles): March 7, 1962; October 31, 1962.",
+      expect.stringContaining('Articles that use the words "draft"'),
+      "1955: 2 articles in 3 surviving issues (0.7 per issue).",
+      "1962: 5 articles in 2 surviving issues (2.5 per issue).",
+      "In all: 7 articles in 5 surviving issues.",
+      "The year with the most: 1962, 5 articles in 2 issues; next 1955 (2).",
     ]);
-    expect(buildWriterBrief(params)).not.toContain("the archive holds 30 issues");
+    expect(buildWriterBrief(params)).not.toContain("the archive holds");
+  });
+
+  it("counts a long span by decade, with the peak and the highest rate worked out, and when it ran", () => {
+    const counts = Array.from({ length: 20 }, (_, i) => ({
+      year: String(1950 + i),
+      editions: i < 10 ? 2 : 4,
+      articles: 50,
+      matchingArticles: i === 0 ? 6 : i === 15 ? 9 : 1,
+    }));
+    const records = archiveRecordLines({
+      evidence: evidence({
+        mentionsByYear: { query: "homecoming", counts },
+        topicTimeline: {
+          query: "homecoming",
+          decades: [
+            { decade: "1950s", articles: 15, withPhotos: 2, firstDate: "1950-10-04", lastDate: "1959-10-21", firstPhotoDate: "1951-10-10", lastPhotoDate: "1958-10-15" },
+            { decade: "1960s", articles: 18, withPhotos: 0, firstDate: "1960-10-12", lastDate: "1969-11-05", firstPhotoDate: null, lastPhotoDate: null },
+          ],
+        },
+      }),
+    });
+    expect(records).toEqual([
+      expect.stringContaining('Articles that use the words "homecoming"'),
+      "1950s: 15 articles in 20 surviving issues (0.8 per issue); most in 1950 (6).",
+      "1960s: 18 articles in 40 surviving issues (0.5 per issue); most in 1965 (9).",
+      "In all: 33 articles in 60 surviving issues.",
+      "The year with the most: 1965, 9 articles in 4 issues; next 1950 (6) and 1951 (1).",
+      "The most per surviving issue: the 1950s, at 0.8 per issue.",
+      "Those articles ran from October 4, 1950 to November 5, 1969; 2 with photographs, from October 10, 1951 to October 15, 1958.",
+    ]);
+  });
+
+  it("caps a broad answer's length", () => {
+    expect(
+      buildWriterBrief({ question: "Q?", questionType: "broad", visual: false, evidence: evidence() })
+    ).toContain("LENGTH: No more than 400 words");
   });
 
   it("marks a passage that cites the Archive records", () => {
@@ -266,7 +326,8 @@ describe("noEvidenceAnswer", () => {
       })
     );
 
-    expect(answer).toContain("I searched 366 issues from 1950 to 2006.");
-    expect(answer).toContain("closest articles are listed under Sources");
+    expect(answer).toContain("The archive holds 366 issues from 1950 to 2006.");
+    expect(answer).toContain("The nearest articles follow, though none answers the question.");
+    expect(answer).not.toMatch(/\bI\b|Sources/);
   });
 });

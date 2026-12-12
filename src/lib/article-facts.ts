@@ -333,3 +333,75 @@ export function textDates(body: string, issueDate: string): TextDate[] {
   }
   return [...found.values()];
 }
+
+const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+
+// A weekday, unless a month and day follow it ("Wednesday, Jan. 30" is dated
+// by textDates); "yesterday"; "last week".
+const RELATIVE_DAY_RE =
+  /\b(?:(last|this past|next|this coming)\s+)?(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)\b(?!,?\s+(?:Jan|Feb|Mar|Apr|May|June?|July?|Aug|Sept?|Oct|Nov|Dec)[a-z]*\.?\s+\d)|\b(yesterday|last week)\b/gi;
+
+/** Words that put an event after the issue. */
+const UPCOMING_RE =
+  /\b(?:will|shall|is to be|are to be|scheduled|plans? to|planned for|to be held|upcoming|tomorrow)\b/i;
+
+export interface RelativeDate {
+  /** As printed ("Saturday", "last week"). */
+  text: string;
+  /** YYYY-MM-DD: the day the words most likely mean, or a week's first day. */
+  date: string;
+  /** The week's last day, for "last week". */
+  endDate?: string;
+}
+
+function daysFrom(time: number, days: number): string {
+  return new Date(time + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+function sentenceAt(body: string, index: number): string {
+  const start = Math.max(body.lastIndexOf(". ", index), body.lastIndexOf("\n", index)) + 1;
+  const stops = [body.indexOf(". ", index), body.indexOf("\n", index)].filter((i) => i >= 0);
+  return body.slice(start, stops.length > 0 ? Math.min(...stops) : body.length);
+}
+
+/**
+ * Days an article names from its issue ("Saturday", "last week",
+ * "yesterday"), resolved against the issue date: a past weekday is the last
+ * one before the issue, an upcoming one ("will meet Tuesday") the next. A
+ * guess from the wording, so the writer reads each as "likely".
+ */
+export function relativeDates(body: string, issueDate: string): RelativeDate[] {
+  const issue = Date.parse(`${issueDate}T00:00:00Z`);
+  if (!Number.isFinite(issue)) return [];
+  const issueDay = new Date(issue).getUTCDay();
+  const found = new Map<string, RelativeDate>();
+  for (const m of body.matchAll(RELATIVE_DAY_RE)) {
+    const text = m[0].trim();
+    const key = text.toLowerCase();
+    if (found.has(key)) continue;
+    const word = m[3]?.toLowerCase();
+    if (word === "yesterday") {
+      found.set(key, { text, date: daysFrom(issue, -1) });
+      continue;
+    }
+    if (word === "last week") {
+      const monday = -((issueDay + 6) % 7);
+      found.set(key, {
+        text,
+        date: daysFrom(issue, monday - 7),
+        endDate: daysFrom(issue, monday - 1),
+      });
+      continue;
+    }
+    const day = WEEKDAYS.indexOf(m[2].toLowerCase());
+    const modifier = m[1]?.toLowerCase();
+    const upcoming = modifier
+      ? modifier === "next" || modifier === "this coming"
+      : UPCOMING_RE.test(sentenceAt(body, m.index ?? 0));
+    const ahead = (day - issueDay + 7) % 7;
+    const back = (issueDay - day + 7) % 7 || 7;
+    const offset = upcoming ? (modifier ? ahead || 7 : ahead) : -back;
+    found.set(key, { text, date: daysFrom(issue, offset) });
+  }
+  return [...found.values()];
+}
