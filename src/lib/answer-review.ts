@@ -72,14 +72,14 @@ const SENTENCE_CLOSE_RE = /[.!?]["”’)]*$/;
 
 /**
  * Whether each piece, taken in order, shows the Archive records' marker: once
- * a paragraph or list (a blank line starts the next), after its first line
- * that rests on them. The stream and the final text share it, so the marker
- * never moves when the answer settles.
+ * a line (a paragraph or a list item), after its first sentence that rests on
+ * them. The stream and the final text share it, so the marker never moves
+ * when the answer settles.
  */
 export function archiveMarkerTracker(): (piece: AnswerPiece) => boolean {
   let shown = false;
   return (piece) => {
-    if (/\n[ \t]*\n/.test(piece.text)) shown = false;
+    if (piece.text.includes("\n")) shown = false;
     const show = piece.archive && !shown;
     if (piece.archive) shown = true;
     return show;
@@ -91,15 +91,28 @@ export function archiveMarkerTracker(): (piece: AnswerPiece) => boolean {
  * sentence also cites leaves them to that piece, so a sentence never shows
  * the same chip twice.
  */
+/** A sentence ends inside this text ("1969). Anderson"), or a line does. */
+const SENTENCE_BREAK_RE = /[.!?]["”’)]*\s+["“(]?[A-Z]|\n/;
+
+/** Whether later pieces of the same sentence cite every article this one does, so its chip can wait for theirs. */
+function citedLaterInSentence(pieces: AnswerPiece[], i: number): boolean {
+  const { ids, text } = pieces[i];
+  if (ids.length === 0 || /\n/.test(text) || SENTENCE_CLOSE_RE.test(text.trimEnd())) return false;
+  const later = new Set<string>();
+  for (const piece of pieces.slice(i + 1)) {
+    if (SENTENCE_BREAK_RE.test(piece.text)) return false;
+    piece.ids.forEach((id) => later.add(id));
+    if (ids.every((id) => later.has(id))) return true;
+    if (SENTENCE_CLOSE_RE.test(piece.text.trimEnd())) return false;
+  }
+  return false;
+}
+
 function pieceMarkers(pieces: AnswerPiece[]): string[] {
   const showArchive = archiveMarkerTracker();
   return pieces.map((piece, i) => {
     const archive = showArchive(piece);
-    const next = pieces[i + 1];
-    const sentenceGoesOn =
-      next !== undefined && !/\n/.test(piece.text) && !SENTENCE_CLOSE_RE.test(piece.text.trimEnd());
-    const covered = sentenceGoesOn && piece.ids.every((id) => next.ids.includes(id));
-    return pieceMarker(covered ? [] : piece.ids, archive);
+    return pieceMarker(citedLaterInSentence(pieces, i) ? [] : piece.ids, archive);
   });
 }
 

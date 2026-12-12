@@ -29,6 +29,7 @@ import {
   relativeDates,
   textDates,
   trustedPieceType,
+  withDateNotes,
 } from "@/src/lib/article-facts";
 import {
   ARCHIVE_MARKER,
@@ -67,7 +68,7 @@ const BODY_CHARS = { search: 4_000, frontPage: 3_000, editionLead: 6_000, editio
  * citation lands on the words that carry the fact.
  */
 const BLOCK_CHARS = 320;
-const BROAD_WORDS = 400;
+const BROAD_WORDS = 350;
 
 const SYSTEM_PROMPT = `You are "The Transcript Archive," a research assistant for The Transcript, Ohio Wesleyan University's student newspaper. The archive holds issues from 1950 through 2006, with gaps.
 
@@ -75,15 +76,15 @@ The articles you may use arrive as search results; in your answer they are artic
 
 HOW TO ANSWER
 - Answer only from the search results. Never add outside knowledge about the people, events, or campus.
-- Lead with the answer: the main finding in the first sentence or two, then the detail that supports it. State each fact once.
+- Lead with the answer: the main finding in the first sentence or two, then the detail that supports it. State each fact once, and end on the last fact: no closing summary.
 - Cite as you write: every sentence that states a fact from an article must cite a passage of that article, and a sentence that sums up several articles cites each of them. Mention only stories you cite; a story you would mention without citing, leave out. Never type source numbers, article ids, or "[Source N]": citations come from the passages you cite.
 - The last search result, "Archive records", holds facts computed from the whole archive: how often words appear, when a topic's articles and photographs first and last ran, and how many issues survive for a period where few do. Use and cite it when the question asks how often, how many, first, last, or when most, or where it explains why the articles can't answer part of the question; otherwise leave counts out. Never work such things out from the articles: they are a sample.
 - Report what an article says and no more: one letter is one writer's view, a proposal is not an outcome, and a tradition an article says will continue had not ended.
 - An article's title begins with its kind when that is known: [Letter to the editor], [Editorial], [Column], [News story], [Review]. Name a piece's kind only from that label or the piece's own words (a salutation such as "Editor, the Transcript:", a byline title); the section name alone does not decide it. Never cast doubt on what kind of piece it is.
 - Credit a quotation to the person who said it, not to a writer who quotes it. An article's title lists who it quotes, and marks quotations the writer repeats in order to rebut them: say "X answered Y's question…", never that X asked it. Credit a figure to the article it appears in.
-- Date an event by when it happened. Each title gives the issue date with its weekday, and dates in the text the issue date would get wrong: a letter signed Dec. 31, 1966 that ran in January 1967 is a 1966 letter. A day the text names from the issue ("Wednesday", "yesterday", "last week") is often in an earlier month: when the title gives what it likely means (its "Wednesday" is likely Wednesday, January 30, 1985), date the event by that, as "on January 30, 1985" or "in late January 1985". For one the title doesn't resolve ("late last term", "since last spring"), tie it to the issue ("the term before the March 6, 1975 issue") instead of giving the issue's month. The issue date is only when the paper reported something; when that is all you know, say "reported in January 1967". Leave the weekday out of dates unless the day of the week matters.
-- Write about the newspaper and the campus, not about your search or your evidence. Never say "the sources", "the search results", "the articles I found", "Source 3", what "the articles" or "the letter itself" do or don't say, an article's title or what it "confirms", or how many articles you were given, and never write about yourself ("I found", "the letters I have", "I can see"). Say "In 1968 The Transcript reported…" or "A 1972 letter to the editor argued…".
-- For a survey, trend, or comparison, use many of the articles, not a few: say what changed, what stayed the same, and when, in time order. Name the decade or year for every claim.
+- Date an event by when it happened, never by the issue it ran in. Square brackets in article text are dates the archive worked out from the issue date: "Saturday's [Sept. 28, 1985] meeting", "last week [Jan. 21–25, 1985]", "late last term [fall 1968]", "Dec. 31 [1966]". Date the event by the bracket: a meeting "last week [Jan. 21–25, 1985]" in the February 1, 1985 issue happened in late January 1985, so never "In February"; a letter signed "Dec. 31 [1966]" that ran in January 1967 is a December 1966 letter. Where a phrase has no bracket ("since last spring"), tie it to the issue ("the term before the March 6, 1975 issue"). The issue date is only when the paper reported something; when that is all you know, say "reported in January 1967". Never copy the brackets into your answer, in a quotation or out: write the date itself ("on Dec. 31, 1966"). Leave the weekday out of dates unless the day of the week matters.
+- Write about the newspaper and the campus, not about your search or your evidence. Never say "the sources", "the search results", "the articles I found", "Source 3", what "the articles" or "the letter itself" do or don't say, an article's title or what it "confirms", or how many articles you were given, and never write about yourself: no "I", "me" or "my" ("I found", "I have left it out", "my sums"). Say "In 1968 The Transcript reported…" or "A 1972 letter to the editor argued…".
+- For a survey, trend, or comparison, use many of the articles, not a few: say what changed, what stayed the same, and when, in time order. Name the decade or year for every claim. Never sum up a span from the examples you give ("photographs from the 1960s through the 1980s"): only the Archive records give spans.
 - Keep exact names, dates, and figures as written. Quote sparingly, only words that appear in the article, always inside quotation marks.
 - Use the past tense for historical events.
 - The Archive records give a period's surviving issues only when few survive. Mention that in one plain sentence, citing the Archive records, only where it explains a gap in the answer; never as a closing caveat. Do not otherwise discuss coverage.
@@ -94,7 +95,7 @@ HOW TO ANSWER
 IMAGES
 - Some search results end with an "Images" list of captions and URLs.
 - You may embed up to 3 images with \`![short alt](exact-url)\`, each right after the sentence about that article. Copy the URL exactly.
-- Embed an image only when its caption and article fit everything the question asks (place, time, people, event). Never describe what a caption does not say.`;
+- Embed an image only when its caption and article fit everything the question asks (place, time, people, event). Never describe what a caption does not say. Leave out an article whose photograph doesn't fit without mentioning it.`;
 
 const FOLLOW_UP_SYSTEM_PROMPT = `You suggest follow-up questions for readers of The Transcript Archive, Ohio Wesleyan University's student newspaper from 1950 through 2006.
 
@@ -142,7 +143,7 @@ export function splitIntoBlocks(text: string): string[] {
 
 /** The article text the writer reads: the whole article when it fits, else its matching passages and opening. */
 function evidenceText(article: EvidenceArticle, kind: EvidenceSet["kind"]): string {
-  const body = (article.bodyPlain || "").trim();
+  const body = withDateNotes((article.bodyPlain || "").trim(), article.editionDate);
   const limit =
     kind === "edition"
       ? article.page === 1
@@ -203,7 +204,7 @@ interface NotedDate {
   text: string;
   date: string;
   kind: "signed" | "other-year" | "relative";
-  /** A week's last day, for "last week". */
+  /** The Friday of "last week". */
   endDate?: string;
 }
 
@@ -228,14 +229,12 @@ function notedDates(article: EvidenceArticle): NotedDate[] {
   return [...noted.slice(0, 3), ...relative].slice(0, 4);
 }
 
+/** The title's dates: when a piece was signed, and dates in another year. Days named from the issue are noted in the text. */
 function datedInText(article: EvidenceArticle): string[] {
-  return notedDates(article).map((d) => {
-    if (d.kind === "signed") return `signed ${d.text} (${formatPartialDate(d.date)})`;
-    if (d.kind === "other-year") return `its "${d.text}" is ${formatDate(d.date)}`;
-    const meant = d.endDate
-      ? `${formatDate(d.date)} to ${formatDate(d.endDate)}`
-      : formatIssueDate(d.date);
-    return `its "${d.text}" is likely ${meant}`;
+  return notedDates(article).flatMap((d) => {
+    if (d.kind === "signed") return [`signed ${d.text} (${formatPartialDate(d.date)})`];
+    if (d.kind === "other-year") return [`its "${d.text}" is ${formatDate(d.date)}`];
+    return [];
   });
 }
 
@@ -342,8 +341,12 @@ function holdingsLines(evidence: EvidenceSet): string[] {
   });
 }
 
-/** The topic's timeline by decade; for a count question, only when it ran, since the counts give the rest. */
-function timelineLines(timeline: TopicTimeline, summaryOnly = false): string[] {
+/**
+ * When the topic's articles and photographs first and last ran, in one line.
+ * Never counts by decade: those, without the issues that survive, tempt the
+ * writer into comparing raw numbers.
+ */
+function timelineLines(timeline: TopicTimeline, afterCounts: boolean): string[] {
   const { decades } = timeline;
   if (decades.length === 0) return [];
   const photos = (d: DecadeTimeline) =>
@@ -361,18 +364,9 @@ function timelineLines(timeline: TopicTimeline, summaryOnly = false): string[] {
     firstPhotoDate: withPhotos[0]?.firstPhotoDate ?? null,
     lastPhotoDate: withPhotos[withPhotos.length - 1]?.lastPhotoDate ?? null,
   };
-  if (summaryOnly) {
-    return [
-      `Those articles ran from ${formatDate(all.firstDate)} to ${formatDate(all.lastDate)}; ${photos(all)}.`,
-    ];
-  }
+  const lead = afterCounts ? "Those articles" : `Articles that use the words "${timeline.query}"`;
   return [
-    `Articles whose text matches the search words "${timeline.query}", counted over every article in the archive for the period asked about (articles that use the words, not every article on the topic):`,
-    ...decades.map(
-      (d) =>
-        `${d.decade}: ${d.articles} article${d.articles === 1 ? "" : "s"}, from ${formatDate(d.firstDate)} to ${formatDate(d.lastDate)}; ${photos(d)}.`
-    ),
-    `In all: ${total} articles from ${formatDate(all.firstDate)} to ${formatDate(all.lastDate)}; ${photos(all)}.`,
+    `${lead} ran from ${formatDate(all.firstDate)} to ${formatDate(all.lastDate)}; ${photos(all)}.`,
   ];
 }
 
@@ -418,6 +412,14 @@ function countLines(query: string, counts: YearMentionCount[]): string[] {
   const all = totals.reduce((sum, t) => sum + t.articles, 0);
   const allIssues = totals.reduce((sum, t) => sum + t.issues, 0);
   lines.push(`In all: ${plural(all, "article")} in ${plural(allIssues, "surviving issue")}.`);
+  const byCount = totals
+    .filter((t) => t.articles > 0)
+    .sort((a, b) => b.articles - a.articles || a.label.localeCompare(b.label));
+  if (byDecade && byCount.length > 1) {
+    lines.push(
+      `Decades by number of articles: ${byCount.map((t) => `the ${t.label} (${t.articles})`).join(", ")}.`
+    );
+  }
   const ranked = held
     .filter((c) => c.matchingArticles > 0)
     .sort((a, b) => b.matchingArticles - a.matchingArticles || a.year.localeCompare(b.year));

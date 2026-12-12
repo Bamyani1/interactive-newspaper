@@ -95,7 +95,22 @@ describe("answerSentences", () => {
     );
   });
 
-  it("shows the Archive records' marker once a paragraph, after its first line on them", () => {
+  it("waits for a later block of the same sentence that cites the same article", () => {
+    expect(
+      rawAnswerText([
+        piece('He called it "the only right faith,"', ["1988-12-07-2"]),
+        piece(" and he described"),
+        piece(" discrimination on campus.", ["1988-12-07-2"]),
+        piece(" It was Dec. 1", ["1969-12-03-1"]),
+        piece(" (1969). Anderson wrote", []),
+        piece(" a letter.", ["1969-12-03-1"]),
+      ])
+    ).toBe(
+      'He called it "the only right faith," and he described discrimination on campus. [1988-12-07-2] It was Dec. 1 [1969-12-03-1] (1969). Anderson wrote a letter. [1969-12-03-1]'
+    );
+  });
+
+  it("shows the Archive records' marker once a line, after its first sentence on them", () => {
     expect(
       rawAnswerText([
         piece("Parking peaked in 1986.", [], true),
@@ -106,7 +121,7 @@ describe("answerSentences", () => {
         piece("\n\nIt peaked in 1986.", [], true),
       ])
     ).toBe(
-      "Parking peaked in 1986. [archive] The 1980s led per issue. A columnist paid $15. [1986-10-17-27]\n\n- 1990s: 14 articles. [archive]\n- 2000s: 22 articles.\n\nIt peaked in 1986. [archive]"
+      "Parking peaked in 1986. [archive] The 1980s led per issue. A columnist paid $15. [1986-10-17-27]\n\n- 1990s: 14 articles. [archive]\n- 2000s: 22 articles. [archive]\n\nIt peaked in 1986. [archive]"
     );
   });
 

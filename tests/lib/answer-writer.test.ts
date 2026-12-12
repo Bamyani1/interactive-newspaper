@@ -140,13 +140,21 @@ describe("what the writer reads", () => {
     );
   });
 
-  it("gives the day a weekday or last week most likely means", () => {
+  it("notes in the text, not the title, the day a weekday or last week most likely means", () => {
     const news = article("1985-02-01-0", 0, {
       headline: "Steeples resigns",
       bodyPlain: "Provost Steeples resigned Wednesday. Last week the faculty met.",
     });
-    expect(articleTitle(news)).toBe(
-      'Steeples resigns; issue of Friday, February 1, 1985; its "Wednesday" is likely Wednesday, January 30, 1985; its "Last week" is likely January 21, 1985 to January 27, 1985'
+    expect(articleTitle(news)).toBe("Steeples resigns; issue of Friday, February 1, 1985");
+    const request = buildWriterRequest({
+      question: "When did Steeples resign?",
+      questionType: "lookup",
+      visual: false,
+      evidence: evidence({ articles: [news] }),
+    });
+    const [result] = request.messages[0].content as Array<{ content: Array<{ text: string }> }>;
+    expect(result.content.map((b) => b.text).join(" ")).toContain(
+      "Provost Steeples resigned Wednesday [Jan. 30, 1985]. Last week [Jan. 21–25, 1985] the faculty met."
     );
   });
 
@@ -163,7 +171,9 @@ describe("what the writer reads", () => {
       evidence: evidence({ articles: [long] }),
     });
     const [result] = request.messages[0].content as Array<{ content: Array<{ text: string }> }>;
-    expect(result.content.map((b) => b.text).join(" ")).toContain("voted on the issue Dec. 1.");
+    expect(result.content.map((b) => b.text).join(" ")).toContain(
+      "voted on the issue Dec. 1 [1969]."
+    );
   });
 
   it("puts a salutation the body lacks in its own citable block", () => {
@@ -247,16 +257,34 @@ describe("what the writer reads", () => {
       "1950s: 15 articles in 20 surviving issues (0.8 per issue); most in 1950 (6).",
       "1960s: 18 articles in 40 surviving issues (0.5 per issue); most in 1965 (9).",
       "In all: 33 articles in 60 surviving issues.",
+      "Decades by number of articles: the 1960s (18), the 1950s (15).",
       "The year with the most: 1965, 9 articles in 4 issues; next 1950 (6) and 1951 (1).",
       "The most per surviving issue: the 1950s, at 0.8 per issue.",
       "Those articles ran from October 4, 1950 to November 5, 1969; 2 with photographs, from October 10, 1951 to October 15, 1958.",
     ]);
   });
 
+  it("gives a question that isn't a count only when the topic ran, never counts by decade", () => {
+    const records = archiveRecordLines({
+      evidence: evidence({
+        topicTimeline: {
+          query: "tuition",
+          decades: [
+            { decade: "1950s", articles: 1, withPhotos: 0, firstDate: "1955-03-02", lastDate: "1955-03-02", firstPhotoDate: null, lastPhotoDate: null },
+            { decade: "2000s", articles: 10, withPhotos: 1, firstDate: "2000-01-26", lastDate: "2006-04-20", firstPhotoDate: "2002-10-30", lastPhotoDate: "2002-10-30" },
+          ],
+        },
+      }),
+    });
+    expect(records.filter((line) => line.includes("tuition"))).toEqual([
+      'Articles that use the words "tuition" ran from March 2, 1955 to April 20, 2006; 1 with photographs, from October 30, 2002 to October 30, 2002.',
+    ]);
+  });
+
   it("caps a broad answer's length", () => {
     expect(
       buildWriterBrief({ question: "Q?", questionType: "broad", visual: false, evidence: evidence() })
-    ).toContain("LENGTH: No more than 400 words");
+    ).toContain("LENGTH: No more than 350 words");
   });
 
   it("marks a passage that cites the Archive records", () => {
