@@ -72,6 +72,7 @@ export const CANONICAL_TABLES: ReadonlyArray<{ name: string; kind: "reseedable" 
   { name: "ai_spend_by_scope", kind: "runtime" },
   { name: "api_rate_bucket", kind: "runtime" },
   { name: "year_digests", kind: "runtime" },
+  { name: "prepared_answers", kind: "runtime" },
 ];
 
 export interface MigrationFile {

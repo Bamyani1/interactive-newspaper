@@ -19,23 +19,15 @@ import type { AskErrorKind, AskResponse } from "@/src/types";
 export type { AskErrorKind };
 
 /**
- * Pipeline steps the server announces as it works. `embed` is absent on
- * purpose: the query embedding runs inside `retrieve`, concurrently with
- * the lexical search, so it has no separately observable moment.
+ * Pipeline steps the server announces as each one starts. `embed` is absent
+ * on purpose: query embeddings run inside `retrieve`, alongside the keyword
+ * search, so they have no separately observable moment.
  */
-export type AskStage = "reformulate" | "coverage" | "retrieve" | "rerank" | "generate" | "agent";
+export type AskStage = "reformulate" | "retrieve" | "rerank" | "generate";
 
-/**
- * Where an error was raised. The `*-retry` stages come from the
- * corrective-retrieval pass, which re-runs earlier steps with a broader
- * query, so a failure there is not the same as a failure first time
- * round.
- */
+/** Where an error was raised. */
 export type AskErrorStage =
   | AskStage
-  | "reformulate-retry"
-  | "retrieve-retry"
-  | "rerank-retry"
   | "budget"
   | "deadline"
   | "unknown";
@@ -63,13 +55,6 @@ export type AskStreamEvent =
     }
   | { type: "delta"; text: string }
   | {
-      type: "tool_call";
-      tool: string;
-      round: number;
-      args?: Record<string, unknown>;
-    }
-  | { type: "tool_result"; tool: string; round: number; summary?: string }
-  | {
       type: "done";
       answer: string;
       citations: AskResponse["citations"];
@@ -91,16 +76,6 @@ export type AskStreamEvent =
       retryAfterSec?: number;
       cause?: string;
     };
-
-/**
- * The subset the agent loop reports as it researches. Aliased here so
- * the loop and the route cannot disagree about the shape, and so an
- * agent answer can stream its text like the pipeline path does.
- */
-export type AskAgentProgressEvent = Extract<
-  AskStreamEvent,
-  { type: "tool_call" } | { type: "tool_result" } | { type: "delta" }
->;
 
 /** Wire format: one JSON object per `data:` frame, frames split by a blank line. */
 export function encodeAskStreamEvent(event: AskStreamEvent): string {

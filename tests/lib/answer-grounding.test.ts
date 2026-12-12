@@ -1,44 +1,47 @@
 import { describe, expect, it } from "vitest";
-import { groundAgentAnswer, groundPipelineAnswer } from "@/src/lib/answer-grounding";
-import type { RetrievedArticle } from "@/src/lib/db";
+import { groundAgentAnswer } from "@/src/lib/answer-grounding";
 
-function article(overrides: Partial<RetrievedArticle> = {}): RetrievedArticle {
+interface TestArticle {
+  id: string;
+  headline: string;
+  editionDate: string;
+  imageUrls: string[];
+  imageCaptions: string[];
+}
+
+function article(overrides: Partial<TestArticle> = {}): TestArticle {
   return {
     id: "1960-01-07-0",
     editionDate: "1960-01-07",
-    category: "News",
     headline: "Grounded headline",
-    summary: "Summary",
-    byline: null,
-    bodyPlain: "Body",
-    distance: null,
-    source: "fts",
     imageUrls: ["https://archive.example/Page 1.webp"],
     imageCaptions: ["Verified printed caption"],
     ...overrides,
   };
 }
 
+const lookupOf = (...articles: TestArticle[]) => new Map(articles.map((a) => [a.id, a]));
+
 describe("answer grounding", () => {
   it("removes invented source markers, links, and image URLs", () => {
-    const result = groundPipelineAnswer(
-      "Supported [Source 1]. Fake [Source 9]. " +
+    const result = groundAgentAnswer(
+      "Supported [1960-01-07-0]. Fake [1999-09-09-9]. " +
         "![fake](https://evil.example/image.webp) " +
         "[click](https://evil.example) https://evil.example/bare",
-      [article()]
+      lookupOf(article())
     );
 
     expect(result.citations.map((citation) => citation.articleId)).toEqual(["1960-01-07-0"]);
-    expect(result.answer).toContain("[Source 1]");
-    expect(result.answer).not.toContain("Source 9");
+    expect(result.answer).toContain("[1960-01-07-0]");
+    expect(result.answer).not.toContain("1999-09-09-9");
     expect(result.answer).not.toContain("evil.example");
     expect(result.answer).toContain("click");
   });
 
   it("allows only a registered image belonging to a cited source", () => {
-    const result = groundPipelineAnswer(
-      "Evidence [Source 1]. ![invented description](https://archive.example/Page%201.webp)",
-      [article()]
+    const result = groundAgentAnswer(
+      "Evidence [1960-01-07-0]. ![invented description](https://archive.example/Page%201.webp)",
+      lookupOf(article())
     );
 
     expect(result.answer).toContain(
@@ -47,9 +50,9 @@ describe("answer grounding", () => {
   });
 
   it("rejects a registered image when its article was not cited", () => {
-    const result = groundPipelineAnswer(
+    const result = groundAgentAnswer(
       "No citation. ![caption](https://archive.example/Page%201.webp)",
-      [article()]
+      lookupOf(article())
     );
 
     expect(result.citations).toEqual([]);
@@ -85,29 +88,10 @@ describe("answer grounding", () => {
     expect(result.answer).toContain("![Tool caption](https://archive.example/tool.webp)");
   });
 
-  // A counted answer ("appeared in three sources [Source 1, Source 3]")
-  // cites in groups. Only lone markers counted, so it read as uncited and
-  // was replaced by a refusal, while the reader's view linked the groups.
-  it("counts every source in a grouped pipeline marker", () => {
-    const result = groundPipelineAnswer(
-      "Moral arguments appeared in [Source 1, Source 3, Source 9]. Economic ones in [Source 2, 1].",
-      [article(), article({ id: "1960-01-07-1" }), article({ id: "1960-01-07-2" })]
-    );
-
-    expect(result.citations.map((citation) => citation.articleId)).toEqual([
-      "1960-01-07-0",
-      "1960-01-07-2",
-      "1960-01-07-1",
-    ]);
-    expect(result.answer).toContain("[Source 1, Source 3]");
-    expect(result.answer).toContain("[Source 2, Source 1]");
-    expect(result.answer).not.toContain("9");
-  });
-
-  it("drops a grouped pipeline marker whose sources are all invented", () => {
-    const result = groundPipelineAnswer("Claim [Source 8, Source 9].", [article()]);
+  it("drops a grouped marker whose articles are all invented", () => {
+    const result = groundAgentAnswer("Claim [1999-08-08-8, 1999-09-09-9].", lookupOf(article()));
     expect(result.citations).toEqual([]);
-    expect(result.answer).not.toContain("Source");
+    expect(result.answer).not.toContain("[");
   });
 
   it("counts every article in a grouped agent marker", () => {
@@ -131,9 +115,10 @@ describe("answer grounding", () => {
       imageUrls: ["https://a/1", "https://a/2", "https://a/3", "https://a/4"],
       imageCaptions: ["One", "Two", "Three", "Four"],
     });
-    const result = groundPipelineAnswer(
-      "[Source 1] ![x](https://a/1) ![x](https://a/2) " + "![x](https://a/3) ![x](https://a/4)",
-      [source]
+    const result = groundAgentAnswer(
+      "[1960-01-07-0] ![x](https://a/1) ![x](https://a/2) " +
+        "![x](https://a/3) ![x](https://a/4)",
+      lookupOf(source)
     );
 
     expect(result.answer.match(/!\[/g)).toHaveLength(3);

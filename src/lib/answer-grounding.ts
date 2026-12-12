@@ -1,4 +1,3 @@
-import type { RetrievedArticle } from "@/src/lib/db";
 import type { Citation } from "@/src/types";
 
 interface AgentGroundingArticle {
@@ -15,10 +14,8 @@ export interface GroundedAnswer {
 }
 
 // Groups match the reader's parser (src/features/ask-archive/lib/citations.ts):
-// "[Source 1, Source 2]", the shorthand "[Source 3, 4]", and comma-joined agent
-// ids. Counting only lone markers made an answer that cites in groups read as
-// uncited, and it was replaced by a refusal.
-const PIPELINE_CITATION_RE = /\[Source (\d+(?:\s*,\s*(?:Source\s*)?\d+)*)\]/gi;
+// comma-joined article ids. Counting only lone markers made an answer that
+// cites in groups read as uncited, and it was replaced by a refusal.
 const AGENT_CITATION_RE = /\[(\d{4}-\d{2}-\d{2}-\d+(?:\s*,\s*\d{4}-\d{2}-\d{2}-\d+)*)\]/g;
 const IMAGE_MARKDOWN_RE = /!\[([^\]\r\n]*)\]\(([^)\r\n]+)\)/g;
 const MARKDOWN_LINK_RE = /(?<!!)\[([^\]\r\n]+)\]\(([^)\r\n]+)\)/g;
@@ -70,49 +67,6 @@ function sanitizeLinksAndImages(answer: string, allowedImages: Map<string, strin
     (_match, index: string) => placeholders[Number(index)] ?? ""
   );
   return cleanPunctuationSpacing(sanitized);
-}
-
-export function groundPipelineAnswer(
-  answer: string,
-  sourceArticles: RetrievedArticle[]
-): GroundedAnswer {
-  const citedIndexes: number[] = [];
-  const cleanedMarkers = answer.replace(PIPELINE_CITATION_RE, (_marker, inner: string) => {
-    const indexes = inner
-      .split(/\s*,\s*/)
-      .map((raw) => Number.parseInt(raw.replace(/^Source\s*/i, ""), 10) - 1)
-      .filter((index) => index >= 0 && index < sourceArticles.length);
-    citedIndexes.push(...indexes);
-    return indexes.length === 0
-      ? ""
-      : `[${indexes.map((index) => `Source ${index + 1}`).join(", ")}]`;
-  });
-
-  const citations: Citation[] = [];
-  const citedIds = new Set<string>();
-  const allowedImages = new Map<string, string>();
-  for (const index of citedIndexes) {
-    const article = sourceArticles[index];
-    if (!citedIds.has(article.id)) {
-      citedIds.add(article.id);
-      citations.push({
-        articleId: article.id,
-        ...(article.contentRevisionId ? { contentRevisionId: article.contentRevisionId } : {}),
-        headline: article.headline,
-        editionDate: article.editionDate,
-      });
-    }
-    article.imageUrls.forEach((rawUrl, imageIndex) => {
-      const url = markdownSafeUrl(rawUrl);
-      const caption = article.imageCaptions[imageIndex]?.trim();
-      allowedImages.set(url, caption || "Archive image");
-    });
-  }
-
-  return {
-    answer: sanitizeLinksAndImages(cleanedMarkers, allowedImages),
-    citations,
-  };
 }
 
 export function groundAgentAnswer(

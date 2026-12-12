@@ -4,52 +4,22 @@ const {
   embedQueryMock,
   fuseArticleResultsMock,
   queryArticlesByEmbeddingMock,
-  reformulateQueryMock,
-  rerankArticlesMock,
   searchArticlesForRagMock,
-  MockQuotaExhaustedError,
-} = vi.hoisted(() => {
-  // A real class, because retrieval.ts branches on QuotaExhaustedError by
-  // identity to let quota errors past its stage tagging.
-  class MockQuotaExhaustedError extends Error {
-    constructor(op: string) {
-      super(`Gemini API quota exhausted (${op})`);
-      this.name = "QuotaExhaustedError";
-    }
-  }
-  return {
-    embedQueryMock: vi.fn(),
-    fuseArticleResultsMock: vi.fn(),
-    queryArticlesByEmbeddingMock: vi.fn(),
-    reformulateQueryMock: vi.fn(),
-    rerankArticlesMock: vi.fn(),
-    searchArticlesForRagMock: vi.fn(),
-    MockQuotaExhaustedError,
-  };
-});
+} = vi.hoisted(() => ({
+  embedQueryMock: vi.fn(),
+  fuseArticleResultsMock: vi.fn(),
+  queryArticlesByEmbeddingMock: vi.fn(),
+  searchArticlesForRagMock: vi.fn(),
+}));
 
 vi.mock("@/src/lib/db", () => ({
   fuseArticleResults: fuseArticleResultsMock,
   queryArticlesByEmbedding: queryArticlesByEmbeddingMock,
   searchArticlesForRag: searchArticlesForRagMock,
 }));
-vi.mock("@/src/lib/embeddings", () => ({
-  embedQuery: embedQueryMock,
-  QuotaExhaustedError: MockQuotaExhaustedError,
-}));
-vi.mock("@/src/lib/query-reformulator", () => ({
-  reformulateQuery: reformulateQueryMock,
-}));
-vi.mock("@/src/lib/reranker", () => ({ rerankArticles: rerankArticlesMock }));
+vi.mock("@/src/lib/embeddings", () => ({ embedQuery: embedQueryMock }));
 
-import {
-  agentCandidateLimitFor,
-  rerankWithCorrectiveRetry,
-  RetrievalSignalsUnavailableError,
-  RetrievalStageError,
-  retrieveCandidates,
-  searchAndRankArchive,
-} from "@/src/lib/retrieval";
+import { RetrievalSignalsUnavailableError, retrieveCandidates } from "@/src/lib/retrieval";
 import { RAG_EMBEDDING_MODEL, RAG_TEXT_EMBEDDING_INPUT_VERSION } from "@/src/lib/rag-model-config";
 
 type LogEntry = Record<string, unknown>;
@@ -105,31 +75,11 @@ function candidateParams(overrides: Record<string, unknown> = {}) {
   };
 }
 
-function retryParams(overrides: Record<string, unknown> = {}) {
-  return {
-    question: "How did the team change?",
-    articles: [ftsCandidate],
-    mode: "text" as const,
-    maxArticles: 5,
-    retrievalLimit: 20,
-    vectorWeight: 0.6,
-    onlyWithImages: false,
-    ...overrides,
-  };
-}
-
 function resetHappyPath() {
   embedQueryMock.mockResolvedValue([0.1, 0.2]);
   searchArticlesForRagMock.mockResolvedValue([ftsCandidate]);
   queryArticlesByEmbeddingMock.mockResolvedValue([vectorCandidate]);
   fuseArticleResultsMock.mockReturnValue([{ ...ftsCandidate, source: "both" as const }]);
-  reformulateQueryMock.mockResolvedValue({
-    embeddingQuery: "semantic terms",
-    ftsQuery: "keyword terms",
-    mode: "text",
-    complexity: "simple",
-  });
-  rerankArticlesMock.mockResolvedValue([{ ...ftsCandidate, relevanceScore: 8 }]);
 }
 
 describe("canonical RAG retrieval", () => {
@@ -330,160 +280,12 @@ describe("canonical RAG retrieval", () => {
     );
   });
 
-  it("performs exactly one broader corrective retry through the same service", async () => {
-    rerankArticlesMock
-      .mockResolvedValueOnce([])
-      .mockResolvedValueOnce([{ ...ftsCandidate, relevanceScore: 7 }]);
-    const result = await rerankWithCorrectiveRetry(retryParams());
+  // The pipeline embeds the reader's question once and shares it across
+  // every period's search instead of paying for one embedding per search.
+  it("uses a supplied query embedding instead of embedding again", async () => {
+    await retrieveCandidates(candidateParams({ queryEmbedding: Promise.resolve([0.3, 0.4]) }));
 
-    expect(reformulateQueryMock).toHaveBeenCalledTimes(1);
-    expect(searchArticlesForRagMock).toHaveBeenCalledTimes(1);
-    expect(embedQueryMock).toHaveBeenCalledTimes(1);
-    expect(rerankArticlesMock).toHaveBeenCalledTimes(2);
-    expect(result[0].relevanceScore).toBe(7);
-  });
-
-  it("falls back to fused order at score 5 when both rerank passes keep nothing", async () => {
-    rerankArticlesMock.mockResolvedValue([]);
-    const result = await rerankWithCorrectiveRetry(
-      retryParams({ question: "what happened in 1965?" })
-    );
-
-    expect(rerankArticlesMock).toHaveBeenCalledTimes(2);
-    expect(result.length).toBeGreaterThan(0);
-    expect(result[0].relevanceScore).toBe(5);
-  });
-
-  // Unjudged photos in fused order answered "protests on campus" with a
-  // march in Washington. A twice-vetoed photo search has nothing to show.
-  it("returns no photos when both visual rerank passes keep nothing", async () => {
-    rerankArticlesMock.mockResolvedValue([]);
-    const result = await rerankWithCorrectiveRetry(
-      retryParams({ question: "Show me photos of protests on campus", mode: "visual" })
-    );
-
-    expect(rerankArticlesMock).toHaveBeenCalledTimes(2);
-    expect(result).toEqual([]);
-  });
-
-  // The ask route re-tags these onto its own StageError to name the failing
-  // step in an error response, so each stage must be distinguishable here.
-  it("tags a first-pass rerank failure with stage 'rerank'", async () => {
-    rerankArticlesMock.mockRejectedValue(new Error("reranker crashed"));
-
-    const error = await rerankWithCorrectiveRetry(retryParams()).catch((e) => e);
-    expect(error).toBeInstanceOf(RetrievalStageError);
-    expect(error).toMatchObject({
-      stage: "rerank",
-      message: "reranker crashed",
-    });
-    expect(reformulateQueryMock).not.toHaveBeenCalled();
-  });
-
-  it("tags each corrective-retry step with its own stage", async () => {
-    const cases: Array<[string, () => void]> = [
-      [
-        "reformulate-retry",
-        () => reformulateQueryMock.mockRejectedValue(new Error("reformulator down")),
-      ],
-      [
-        "retrieve-retry",
-        () => {
-          searchArticlesForRagMock.mockRejectedValue(new Error("fts down"));
-          embedQueryMock.mockRejectedValue(new Error("embed down"));
-        },
-      ],
-      [
-        "rerank-retry",
-        () =>
-          rerankArticlesMock
-            .mockResolvedValueOnce([])
-            .mockRejectedValueOnce(new Error("retry reranker crashed")),
-      ],
-    ];
-
-    for (const [stage, arrange] of cases) {
-      vi.clearAllMocks();
-      resetHappyPath();
-      // Empty first pass is what triggers the retry at all.
-      rerankArticlesMock.mockResolvedValue([]);
-      arrange();
-
-      await expect(rerankWithCorrectiveRetry(retryParams())).rejects.toMatchObject({
-        name: "RetrievalStageError",
-        stage,
-      });
-    }
-  });
-
-  it("lets a quota error past untagged so callers can still map it to 429", async () => {
-    const quota = new MockQuotaExhaustedError("rerankArticles");
-    rerankArticlesMock.mockRejectedValue(quota);
-
-    await expect(rerankWithCorrectiveRetry(retryParams())).rejects.toBe(quota);
-  });
-
-  it("carries the retrieval failure's own error as the retrieve-retry cause", async () => {
-    rerankArticlesMock.mockResolvedValue([]);
-    searchArticlesForRagMock.mockRejectedValue(new Error("fts down"));
-    const quota = new MockQuotaExhaustedError("embedQuery");
-    embedQueryMock.mockRejectedValue(quota);
-
-    // Both legs failed, so retrieveCandidates throws the typed aggregate; the
-    // stage wrapper must preserve it rather than flattening to a message.
-    const error = await rerankWithCorrectiveRetry(retryParams()).catch((e) => e);
-    expect(error).toMatchObject({
-      name: "RetrievalStageError",
-      stage: "retrieve-retry",
-    });
-    expect(error.cause).toBeInstanceOf(RetrievalSignalsUnavailableError);
-    expect(error.cause.vectorError).toBe(quota);
-  });
-
-  it("uses the same service for agent searches and visual retrieval", async () => {
-    reformulateQueryMock.mockResolvedValue({
-      embeddingQuery: "homecoming photographs",
-      ftsQuery: "homecoming parade",
-      mode: "visual",
-      complexity: "simple",
-    });
-    const result = await searchAndRankArchive({
-      question: "Show homecoming photos",
-      maxArticles: 7,
-      requestId: "agent-1",
-    });
-
-    expect(searchArticlesForRagMock).toHaveBeenCalledWith(
-      "homecoming parade",
-      expect.objectContaining({ limit: agentCandidateLimitFor("visual"), onlyWithImages: true })
-    );
-    expect(rerankArticlesMock).toHaveBeenCalledWith(
-      "Show homecoming photos",
-      expect.any(Array),
-      expect.objectContaining({ maxArticles: 7, minScore: 3 })
-    );
-    expect(result.mode).toBe("visual");
-  });
-
-  it("applies inferred dates but keeps caller filters authoritative", async () => {
-    reformulateQueryMock.mockResolvedValue({
-      embeddingQuery: "football",
-      ftsQuery: "football",
-      mode: "text",
-      complexity: "simple",
-      startDate: "1970-01-01",
-      endDate: "1979-12-31",
-    });
-    await searchAndRankArchive({
-      question: "football",
-      filters: { startDate: "1980-01-01", endDate: "1980-12-31" },
-    });
-    expect(searchArticlesForRagMock).toHaveBeenCalledWith(
-      "football",
-      expect.objectContaining({
-        startDate: "1980-01-01",
-        endDate: "1980-12-31",
-      })
-    );
+    expect(embedQueryMock).not.toHaveBeenCalled();
+    expect(queryArticlesByEmbeddingMock).toHaveBeenCalledWith([0.3, 0.4], expect.anything());
   });
 });

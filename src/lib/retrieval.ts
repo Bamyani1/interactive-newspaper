@@ -1,11 +1,7 @@
 import { fuseArticleResults, queryArticlesByEmbedding, searchArticlesForRag } from "@/src/lib/db";
 import type { RetrievedArticle } from "@/src/lib/db";
 import type { RetrievalMethod } from "@/src/lib/db";
-import { embedQuery, QuotaExhaustedError } from "@/src/lib/embeddings";
-import { reformulateQuery } from "@/src/lib/query-reformulator";
-import type { ConversationTurn } from "@/src/lib/conversation-store";
-import { rerankArticles } from "@/src/lib/reranker";
-import type { RankedArticle } from "@/src/lib/reranker";
+import { embedQuery } from "@/src/lib/embeddings";
 import { getRagRetrievalConfig } from "@/src/lib/rag-index-config";
 import { loadServingPointer } from "@/src/lib/rag-serving-pointer";
 
@@ -26,39 +22,6 @@ export interface CandidateRetrievalResult {
     vector: { status: "success" | "failed"; count: number; error?: string };
   };
   identity: ReturnType<typeof getRagRetrievalConfig>;
-}
-
-/** The steps of the corrective retry, in the order they can fail. */
-export type RetrievalStage = "rerank" | "reformulate-retry" | "retrieve-retry" | "rerank-retry";
-
-/**
- * Attributes a corrective-retry failure to the step that produced it, so a
- * caller can name that step without re-implementing the retry to know it. The
- * ask route re-tags these onto its own StageError; agent tools, which turn any
- * throw into a tool-result string, only ever read `message`.
- */
-export class RetrievalStageError extends Error {
-  constructor(
-    public readonly stage: RetrievalStage,
-    public readonly cause: unknown
-  ) {
-    super(cause instanceof Error ? cause.message : String(cause));
-    this.name = "RetrievalStageError";
-  }
-}
-
-/**
- * Tags a step's failure with its stage. QuotaExhaustedError passes through
- * untagged, mirroring the ask route's own wrapStage: callers branch on it by
- * identity to return 429, and burying it inside a wrapper would cost them that.
- */
-function withStage<T>(stage: RetrievalStage, fn: () => Promise<T>): Promise<T> {
-  return fn().catch((error: unknown) => {
-    if (error instanceof RetrievalStageError || error instanceof QuotaExhaustedError) {
-      throw error;
-    }
-    throw new RetrievalStageError(stage, error);
-  });
 }
 
 export class RetrievalSignalsUnavailableError extends Error {
@@ -146,6 +109,8 @@ export async function retrieveCandidates(params: {
   timeoutMs?: number;
   signal?: AbortSignal;
   requestId?: string;
+  /** One query embedding shared by every period searched with the same query. */
+  queryEmbedding?: Promise<number[]>;
 }): Promise<CandidateRetrievalResult> {
   const started = Date.now();
   await loadServingPointer();
@@ -169,11 +134,13 @@ export async function retrieveCandidates(params: {
   };
 
   // A photo search reads image vectors, a different model's space.
-  const embeddingPromise = embedQuery(params.embeddingQuery, {
-    signal: params.signal,
-    requestId: params.requestId,
-    kind: params.onlyWithImages ? "image" : "text",
-  });
+  const embeddingPromise =
+    params.queryEmbedding ??
+    embedQuery(params.embeddingQuery, {
+      signal: params.signal,
+      requestId: params.requestId,
+      kind: params.onlyWithImages ? "image" : "text",
+    });
   const servedFtsPromise = searchArticlesForRag(params.ftsQuery, {
     ...searchOptions,
     category: searchOptions.category ?? undefined,
@@ -290,164 +257,6 @@ export async function retrieveCandidates(params: {
   };
 }
 
-export async function rerankWithCorrectiveRetry(params: {
-  question: string;
-  articles: RetrievedArticle[];
-  mode: "text" | "visual";
-  maxArticles: number;
-  conversationHistory?: ConversationTurn[];
-  filters?: RetrievalFilters;
-  retrievalLimit: number;
-  vectorWeight: number;
-  onlyWithImages: boolean;
-  timeoutMs?: number;
-  signal?: AbortSignal;
-  requestId?: string;
-}): Promise<RankedArticle[]> {
-  let ranked = await withStage("rerank", () =>
-    rerankArticles(params.question, params.articles, {
-      maxArticles: params.maxArticles,
-      minScore: params.mode === "visual" ? 3 : 4,
-      mode: params.mode,
-      dateRange: params.filters,
-      signal: params.signal,
-      requestId: params.requestId,
-    })
-  );
-  if (ranked.length > 0 || params.articles.length === 0 || params.signal?.aborted) {
-    return ranked;
-  }
-
-  console.warn(
-    JSON.stringify({
-      level: "warn",
-      route: "/api/ask",
-      requestId: params.requestId,
-      stage: "crag-retry",
-      msg: "reranker rejected all candidates; trying one broader retrieval",
-    })
-  );
-  const broader = await withStage("reformulate-retry", () =>
-    reformulateQuery(`Try broader search terms for: ${params.question}`, {
-      signal: params.signal,
-      requestId: params.requestId,
-      conversationHistory: params.conversationHistory,
-    })
-  );
-  const retry = await withStage("retrieve-retry", () =>
-    retrieveCandidates({
-      embeddingQuery: broader.embeddingQuery,
-      ftsQuery: broader.ftsQuery,
-      filters: params.filters,
-      limit: params.retrievalLimit,
-      vectorWeight: params.vectorWeight,
-      onlyWithImages: params.onlyWithImages,
-      timeoutMs: params.timeoutMs,
-      signal: params.signal,
-      requestId: params.requestId,
-    })
-  );
-  ranked = await withStage("rerank-retry", () =>
-    rerankArticles(params.question, retry.articles, {
-      maxArticles: params.maxArticles,
-      minScore: params.mode === "visual" ? 2 : 3,
-      mode: params.mode,
-      dateRange: params.filters,
-      signal: params.signal,
-      requestId: params.requestId,
-    })
-  );
-  if (ranked.length === 0 && !params.signal?.aborted) {
-    // A photo search the judge vetoed twice has no picture that fits the
-    // question. Unjudged images in fused order answered "protests on
-    // campus" with a march in Washington; saying none was found is the
-    // honest answer, so visual mode stops here.
-    if (params.mode === "visual") return ranked;
-    // Total-veto guard, mirroring the route pipeline: an all-below-
-    // threshold verdict over real retrieval candidates is usually a
-    // judging artifact on broad questions, not a no-evidence state.
-    // Score 5 is the reranker's own degraded-mode value and the minimum
-    // the answer generator will engage with.
-    const fallback = retry.articles.length > 0 ? retry.articles : params.articles;
-    if (fallback.length > 0) {
-      console.warn(
-        JSON.stringify({
-          level: "warn",
-          route: "/api/ask",
-          requestId: params.requestId,
-          stage: "rerank-fallback",
-          msg: "reranker (and retry) kept nothing; falling back to fused retrieval order",
-          candidateCount: fallback.length,
-        })
-      );
-      return fallback
-        .slice(0, params.maxArticles)
-        .map((article) => ({ ...article, relevanceScore: 5 }));
-    }
-  }
-  return ranked;
-}
-
-/** Canonical search service used by agent tools and route-level retrieval. */
-export async function searchAndRankArchive(params: {
-  question: string;
-  filters?: RetrievalFilters;
-  maxArticles?: number;
-  signal?: AbortSignal;
-  requestId?: string;
-  conversationHistory?: ConversationTurn[];
-}): Promise<{
-  articles: RankedArticle[];
-  candidates: number;
-  method: RetrievalMethod;
-  mode: "text" | "visual";
-  retrievalTimeMs: number;
-}> {
-  const reformulated = await reformulateQuery(params.question, {
-    signal: params.signal,
-    requestId: params.requestId,
-    conversationHistory: params.conversationHistory,
-  });
-  const hasExplicitDates = Boolean(params.filters?.startDate || params.filters?.endDate);
-  const filters: RetrievalFilters = {
-    ...params.filters,
-    startDate: hasExplicitDates ? params.filters?.startDate : reformulated.startDate,
-    endDate: hasExplicitDates ? params.filters?.endDate : reformulated.endDate,
-  };
-  const visual = reformulated.mode === "visual";
-  const maxArticles = Math.max(1, Math.min(params.maxArticles ?? 10, 20));
-  const retrieval = await retrieveCandidates({
-    embeddingQuery: reformulated.embeddingQuery,
-    ftsQuery: reformulated.ftsQuery,
-    filters,
-    limit: Math.max(maxArticles * 2, agentCandidateLimitFor(reformulated.mode)),
-    vectorWeight: visual ? 0.7 : 0.6,
-    onlyWithImages: visual,
-    signal: params.signal,
-    requestId: params.requestId,
-  });
-  const articles = await rerankWithCorrectiveRetry({
-    question: params.question,
-    articles: retrieval.articles,
-    mode: reformulated.mode,
-    maxArticles,
-    conversationHistory: params.conversationHistory,
-    filters,
-    retrievalLimit: agentCandidateLimitFor(reformulated.mode),
-    vectorWeight: visual ? 0.7 : 0.6,
-    onlyWithImages: visual,
-    signal: params.signal,
-    requestId: params.requestId,
-  });
-  return {
-    articles,
-    candidates: retrieval.articles.length,
-    method: retrieval.method,
-    mode: reformulated.mode,
-    retrievalTimeMs: retrieval.retrievalTimeMs,
-  };
-}
-
 /**
  * How many fused candidates the reranker gets to choose from.
  *
@@ -463,21 +272,6 @@ export async function searchAndRankArchive(params: {
  */
 export function candidateLimitFor(mode: "text" | "visual"): number {
   return mode === "visual" ? 50 : 40;
-}
-
-/**
- * The same pool, sized for a search the agent runs as one of several.
- *
- * A single-shot answer sees one query's results and nothing else, so depth
- * on that one query is the only breadth it gets. The agent instead issues
- * up to three differently-phrased searches and reads full articles between
- * them, so its breadth comes from the spread of queries — and paying for
- * depth three times over lands on the request deadline. Measured: at the
- * full pool, agent questions reached first token at 48-50s against a 55s
- * budget.
- */
-export function agentCandidateLimitFor(mode: "text" | "visual"): number {
-  return mode === "visual" ? 30 : 24;
 }
 
 /**

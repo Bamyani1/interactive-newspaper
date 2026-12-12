@@ -4,44 +4,47 @@ This document describes the `/api/ask` pipeline and the versioned RAG-v2 index i
 
 ## Core decisions
 
-| Work                                          | Model                   | Thinking  | Output                   |
-| --------------------------------------------- | ----------------------- | --------- | ------------------------ |
-| Query reformulation and intent classification | `gemini-3.5-flash-lite` | `MINIMAL` | Structured JSON          |
-| Candidate reranking                           | `gemini-3.8-flash`      | `LOW`     | Structured JSON          |
-| Grounded answer generation                    | `gemini-3.8-flash`      | `LOW`     | Structured JSON          |
-| Complex-question agent loop                   | `gemini-3.8-flash`      | `MEDIUM`  | Text plus function calls |
-| Agent final write-up (no tools)               | `gemini-3.8-flash`      | `LOW`     | Text                     |
-| Text and image embeddings                     | `gemini-embedding-2`    | N/A       | 768-dimensional vectors  |
+| Work                                       | Model                                   | Effort          | Output                       |
+| ------------------------------------------ | --------------------------------------- | --------------- | ---------------------------- |
+| Planning (question type, periods, queries) | `claude-haiku-5-5`                      | low, no thinking | Structured JSON              |
+| Ranking candidates                         | Voyage `rerank-3`                       | N/A             | 0–1 relevance per article    |
+| Ranking fallback (Voyage unavailable)      | `claude-haiku-5-5`                      | low             | Structured JSON, 0–10 scores |
+| Writing the answer                         | `claude-sonnet-5-5` (`RAG_ANSWER_PROFILE`) | medium        | Text with Citations API citations |
+| Follow-up suggestions                      | `claude-haiku-5-5`                      | low, no thinking | Structured JSON              |
+| Prepared answers and their claim check     | `claude-opus-5-5`, Message Batches API  | high            | Text / structured JSON       |
+| Text and photo embeddings                  | `voyage-context-4`, `voyage-multimodal-3.5` | N/A         | 1024-dimensional vectors     |
 
-Gemini runs only on Vertex AI (`src/lib/gemini-client.ts`). Local dev, the data pipeline, and the Vercel serving runtime (production and previews) all set `GOOGLE_CLOUD_PROJECT`, and clients use Vertex AI in `GOOGLE_CLOUD_LOCATION` (default `global`). Locally and offline, credentials come from ADC; Vercel has no ADC, so it supplies `GOOGLE_SERVICE_ACCOUNT_JSON` (key JSON, raw or base64), and a malformed value throws rather than falling back. Serving on Vertex also embeds queries on the endpoint that built the index. Without `GOOGLE_CLOUD_PROJECT` the client throws instead of using an API key: keys bill prepaid Gemini API credits, not the Cloud account, and production failed on 2026-09-09 when those ran out. Every client uses the stable `v1` endpoint. Gemini 3 requests omit `temperature`, `topP`, and `topK`. Reranking and answering deliberately run on the full Flash tier: the lite model consistently judged every candidate for broad survey questions as tangential (a total-veto that surfaced as false no-evidence refusals) and wrote weaker prose than the previously served `gemini-3-flash-preview`.
-
-The model and thinking configuration lives in `src/lib/rag-model-config.ts`. `RAG_PIPELINE_VERSION` is part of the retrieval identity and must equal the active build's `pipeline_version`; bumping it without a new index build fails every versioned retrieval.
+`RAG_ANSWER_PROFILE` selects the writer: `sonnet-medium` (default), `sonnet-low` or `haiku-high`. The model and effort configuration lives in `src/lib/rag-model-config.ts`. `RAG_PIPELINE_VERSION` is part of the retrieval identity and must equal the active build's `pipeline_version`; bumping it without a new index build fails every versioned retrieval.
 
 ## Request flow
 
-`POST /api/ask` supports JSON and Server-Sent Events (`?stream=1`). Both paths apply input validation, the daily cost guard, a 55-second global deadline, session history, and the same retrieval/ranking rules; rate limiting runs earlier, in `middleware.ts`. Only JSON dedups identical in-flight requests. The UI uses SSE; JSON serves the evaluation harness.
+`POST /api/ask` supports JSON and Server-Sent Events (`?stream=1`). Both apply input validation, the daily cost guard, a 55-second global deadline and session history; rate limiting runs earlier, in `middleware.ts`. Only JSON dedups identical in-flight requests. The UI uses SSE; JSON serves the evaluation harness. The route (`src/app/api/ask/route.ts`) does only that; every question runs `runAskPipeline` in `src/lib/ask-pipeline.ts`, which yields events the route forwards:
 
 ```text
 question
-  └─ reformulate + classify
-       ├─ simple → independent FTS + vector retrieval → fuse → rerank → optional CRAG retry → answer
-       ├─ complex → agent loop → canonical search/read/list tools → cited answer
-       └─ coverage intent or compared periods → scope counts (+ year digest) added to either path
+  ├─ prepared answer for this question on the served build? → play it back (first turn, no filters, not a regenerate)
+  └─ plan (Haiku) ∥ search of the reader's own words
+       ├─ edition  → that issue's articles in page order (nearest issue within 14 days)
+       ├─ overview → front-page lead stories of each issue, for spans of 5 years or fewer
+       └─ otherwise → search each period → one rank of the whole pool → per-period quotas
+            └─ write with citations (Sonnet) ∥ follow-up suggestions (Haiku)
 ```
 
-The reformulator returns:
+Stage events mark the start of a step: `reformulate`, `retrieve` (with the issue date for an edition question), `rerank` (with "N articles, 1950s to 2000s"), `generate`. The chosen articles go out as a `metadata` event before the writer starts.
 
-- `embeddingQuery`: natural-language, era-aware semantic query;
-- `ftsQuery`: keyword query for PostgreSQL full-text search;
+The planner returns:
+
+- `embeddingQuery` / `ftsQuery`: an era-aware semantic query, and 1–3 essential keywords for PostgreSQL full-text search;
 - `mode`: `text` or `visual`;
-- `complexity`: `simple` or `complex`;
+- `questionType`: `lookup`, `broad`, `count`, `edition` or `overview` (`complexity` is derived from it);
 - `coverageIntent`: `none`, `absence`, `count`, or `exhaustive`;
-- `startDate` / `endDate`: database filters inferred only from an explicit year, decade, or bounded range in the question;
-- `periods`: for explicit comparisons, up to three `{startDate, endDate}` spans, each counted separately.
+- `startDate` / `endDate`: filters only from years the question states (a class year means its four school years);
+- `periods`: for explicit comparisons, up to three spans;
+- `impliedStartDate` / `impliedEndDate`: a span the question implies without stating it ("after Title IX"), which picks the decades searched but never filters;
+- `editionDate`: the issue an `edition` question names;
+- `facets`: up to three sub-topic searches (for "praise and criticism", one each).
 
-The semantic query may contain era-aware vocabulary. The lexical query stays at 1–3 essential names/nouns (or one quoted phrase), with no model-generated synonym/`OR` chain. Explicit caller filters remain authoritative over inferred dates.
-
-If the rewrite fails or exceeds 8 s, the original question drives the vector leg, FTS gets a locally derived keyword set (`fallbackFtsQuery`), the question stays simple, and the response carries `meta.reformulationDegraded`. If the question is complex, the agent's `search_archive` tool calls the same canonical reformulate/embed/hybrid/rerank/CRAG service as the simple path.
+Explicit caller filters remain authoritative over anything inferred. If planning fails or exceeds 8 s, the original question drives the vector leg, FTS gets a locally derived keyword set (`fallbackFtsQuery`), the question is treated as a lookup, and the response carries `meta.reformulationDegraded`.
 
 ## Authentication and environment
 
@@ -126,11 +129,12 @@ Migration 0015 dropped the Gemini-era 768-dimension `embedding` columns on `arti
 The canonical retrieval service starts PostgreSQL FTS immediately and runs
 query embedding/vector search as an independent branch. It returns hybrid when
 both succeed, FTS-only when embedding or vector retrieval fails, vector-only
-when FTS fails, and a typed error only when neither signal succeeds. Route,
-agent, visual, and CRAG-retry searches all use this service. Fusion is
-Reciprocal Rank Fusion with k = 40. Pools: 40 candidates (50 visual) for the
-route, at least 24 (30) per agent search; date ranges of 90 days or more use
-month-stratified vector selection. Vector weights are:
+when FTS fails, and a typed error only when neither signal succeeds. Every
+period and facet search, text or visual, uses this service; the pipeline passes
+one shared query embedding to all of them. Fusion is Reciprocal Rank Fusion
+with k = 40. FTS ranks with `ts_rank_cd` (cover density, normalized by
+length). Date ranges of 90 days or more use month-stratified vector
+selection. Vector weights are:
 
 - text: `0.6` vector / `0.4` FTS;
 - visual: `0.7` vector / `0.3` FTS.
@@ -139,85 +143,56 @@ Vector queries set `hnsw.ef_search = 100` and `hnsw.iterative_scan = 'relaxed_or
 
 Retrieval results are not cached. A timeout or abort never launches duplicate work under the same expired deadline.
 
-## Reranking and corrective retrieval
+## Periods, ranking and evidence
 
-By default Gemini scores candidates from 0–10 using structured JSON. When `VOYAGE_API_KEY` is set, a dedicated Voyage cross-encoder (`rerank-2.5`) scores instead, with its 0–1 relevance mapped onto the same 0–10 scale; any failure (or an unset key) falls back to the Gemini judge, so the Voyage path can never make results worse. The scorer sees the retrieval-local passages and image captions. Sources that directly disprove a question's premise remain highly relevant because non-occurrence may be the answer. In visual mode, captions are the evidence for whether the requested subject is actually pictured; a prose mention beside an unrelated portrait is not a visual match. The normal thresholds are:
+`src/lib/evidence.ts` decides what the writer reads.
 
-- text: keep score 4 or higher;
-- visual: keep score 3 or higher.
+**Periods.** A comparison keeps the periods it names. A `broad`, `count` or `overview` question over more than three years is split into decades (clipped to the stated range); with no years, every decade from 1950 to 2006, or for an implied span, that span plus the ten years before it. A lookup is one search over the whole range or the filter; a year the question states also covers the four weeks after it, since an early-January issue often reports the year before (caller filters stay exact).
 
-If retrieval found candidates but the reranker rejects all of them, the pipeline performs exactly one corrective retry:
+**Searches.** Each period runs the main query and each facet through the canonical hybrid service, all sharing one query embedding, with a per-search limit that keeps the pool near its target (40 candidates for a lookup, 120 broad, 60 photos; at most 12 searches). The speculative search of the reader's own words joins the pool. A `count` question also gets exact per-year counts of articles containing its keywords (`countMentionsByYear`). A lookup with fewer than 5 keyword hits adds trigram word-similarity matches (`searchArticlesFuzzy`, `pg_trgm`, threshold 0.55), so a misspelled name still finds its article; it returns nothing until migration 0017 has run.
 
-1. ask the reformulator for broader search terms;
-2. embed and retrieve once more;
-3. rerank at 3 (text) / 2 (visual).
+**Ranking.** The whole pool is scored once by Voyage `rerank-3`, reading each article whole when it fits in 6,000 characters and its matched passages otherwise (8 s budget). Articles at 0.30 or above (0.25 for photos) pass; these thresholds are provisional, to be set from the logged score spreads. If Voyage fails, the Claude judge scores a round-robin shortlist of 40 across periods (keep 4+ text, 3+ visual) and the evidence is flagged `rankingDegraded`. A period holding at least 10 issues with nothing passing gets one wider search (at most two such retries).
 
-No second corrective retry is attempted. A still-vetoed text search sends the top fused candidates on at the neutral score 5; a vetoed visual search returns nothing and the answer becomes an explicit archive-insufficiency response. The Gemini judge gets 12 s and re-judges the top half of the pool (at most 20) once on its own timeout; other failures keep fused order flagged `rerankDegraded` (confidence low), and a spent quota fails the request. Follow-ups pass the previous question to the judge.
+**Selection.** Each period gets its share of the target (12 for a lookup, 24 broad, 15 photos), the remainder filled by score; evidence is in date order except for lookups, which stay in score order. When nothing passes, the closest candidates are kept as `nearest` for the no-evidence reply. An "evidence selected" log line lists every candidate id and score per period.
 
-## Grounded answer generation
+**Holdings.** For every period the writer is told how many issues and articles the archive holds (and the dates, when there are six or fewer), so a thin answer for a thin decade reads as such.
 
-The generator receives the original question and up to 12 reranked sources (15 visual), each body capped at 5,000 characters. If the mean of the three best reranker scores is below 5, it skips the model and returns a no-evidence answer. Questions are encoded as JSON strings inside prompts rather than interpolated into fake XML boundaries.
+## Writing the answer
 
-The model returns:
+`src/lib/answer-writer.ts` sends each article as a `search_result` content block (source = article id, title = headline, then a citable line with its headline, date, page, section and byline, its text split into sentence-aligned blocks of about 700 characters, and its image captions), with citations enabled. After them comes a brief: conversation so far, archive holdings per period, the issue read for an edition question, keyword counts, the year digest when there is one, the question as a JSON string, and the length (about 350 words for broad questions, at most 150 for a lookup, 250 for an issue, 200 for photos). Article text sent is capped at 4,000 characters for a search result, 3,000 for a front-page story, 6,000 for an issue's page-one articles and a summary for the rest.
 
-```json
-{
-  "answer": "Grounded prose with [Source 1] markers.",
-  "follow_ups": ["Up to three archive-answerable questions"]
-}
-```
+The Citations API cannot be combined with structured output, so the answer is plain streamed text. Within a text block, citations can arrive before or after its words; markers (`[1972-03-15-4, 1973-01-10-2]`) are therefore added when each block ends, in the order the passages were cited. Grounding (`groundAgentAnswer`) then:
 
-Post-processing:
+1. drops markers for ids the writer was not given;
+2. builds citations from the markers left, in order;
+3. removes Markdown links and bare URLs;
+4. allows an inline image only when it belongs to a cited article, replaces its alt text with the stored caption, and caps output at three images.
 
-1. remove out-of-range `[Source N]` markers;
-2. build citations only from markers visible in the final answer;
-3. map each marker to an article actually supplied to the model;
-4. downgrade confidence when citations are missing or weak;
-5. remove arbitrary Markdown links and bare model-produced web URLs;
-6. allow an inline image only when it is registered to a cited retrieved article, replace model alt text with the stored caption, and cap output at three images;
-7. attach the immutable content-revision identity to each accepted citation.
+Sources listed with the answer are the cited articles, then the owners of images the answer embeds. The client numbers chips by first citation.
 
-Questions classified as absence, count, or exhaustive receive a read-only
-database count of the editions and searchable articles in the effective
-date/category scope. Coverage metadata is explicitly marked as metadata, never
-evidence. With no verified citation, model prose is replaced by deterministic
-"no matching evidence was found in the indexed scope" wording; the system never
-turns retrieval silence into a claim that an event was absent from the paper.
-A supported positive answer keeps its evidence-derived confidence and receives
-only a scope note.
+**Confidence.** Low when nothing scored the evidence, the answer was cut off, or nothing was cited; medium with fewer than three citations, or when a multi-period answer cites only one period; high otherwise.
 
-Confidence no longer depends on hardcoded embedding-distance thresholds. It is based on the model-independent 0–10 reranker rubric and verified cited sources. A single source can support a medium-confidence answer, but never a high-confidence synthesis.
+**No evidence.** When no article passes, or the writer cites nothing, the reply is deterministic: it names periods the archive has no issues from, lists the few issues a sparse period has, or says how many issues were searched, and points to the closest articles. It never turns retrieval silence into a claim that something did not happen.
 
-Thinking and the user-facing answer share the model's output ceiling, so generation reserves 8,192 tokens and caps the answer field at 12,000 characters. The answer stage runs at `LOW` rather than `MEDIUM` — grounded single-hop QA over pre-retrieved context is the canonical low-thinking case, and thinking bills at the output rate. If a response stops abnormally, the finish reason is logged. A complete answer field can be recovered from a truncated outer envelope; malformed structured output is otherwise discarded rather than displayed as raw JSON.
+**Failures.** A refusal, abort, or timeout (30 s) becomes an `error` outcome that is reported, never stored; a spent quota fails the request with 429. Follow-up suggestions (Haiku, 8 s) fail to an empty list.
 
-The SSE generator decodes the answer string out of the streaming JSON (`AnswerFieldExtractor`) and emits it as `delta` events, so JSON syntax and `follow_ups` never reach the client. Grounding and coverage policy run on the buffered response; the `done` event's answer is authoritative and replaces the streamed text.
+## Prepared answers
 
-## Complex-question agent
+`npm run rag:prepare` (`scripts/rag/build-prepared-answers.ts`) writes answers for the landing page's suggested questions (`src/features/ask-archive/data/question-pool.ts`). Each question is planned and searched exactly as a live one (`gatherEvidenceForQuestion`), written by Claude Opus 5.5 at high effort through the Message Batches API using the same request the live writer sends, then checked by a second Opus batch that reads the answer against its articles and brief and lists any unsupported claim, misquotation, or overreach. Answers that pass, with follow-ups, are upserted into `prepared_answers` keyed by normalized question and the served `index_build_id`; Ask ignores rows from other builds. Run state is written under `evaluation/prepared-answers/<run>/` and `--resume` continues a run. The batch spend (about $3–5 for every question) is printed, not added to the daily budget counter. Run it after each index build switch.
 
-The agent has three validated tools:
-
-| Tool             | Purpose                                                                              |
-| ---------------- | ------------------------------------------------------------------------------------ |
-| `search_archive` | Canonical reformulation, chunk/image hybrid retrieval, reranking, and one CRAG retry |
-| `read_article`   | Full article text and image metadata for a returned article ID                       |
-| `list_editions`  | Paginated dates and article counts                                                   |
-
-Tool arguments are type-checked, date ranges are validated, categories are allow-listed, and limits are clamped. Route-level date/category filters are enforced inside every tool so a model call cannot widen the requested scope. The loop preserves function-call IDs, names, order, model parts, and response counts during research. Independent calls in one model round run in parallel. It allows three tool rounds and, if the model has not answered, performs one final call with a dedicated synthesis-only system instruction and `FunctionCallingConfigMode.NONE`. That call starts a fresh turn from up to 12 deduplicated returned articles (ranked by relevance, with exact IDs, passages/body evidence, metadata, and captions) rather than replaying prior model function-call parts. Research stops before a new round when fewer than 20 s remain before the deadline (round 0 always searches), and after round 0 any search still running when that 20 s reserve begins is cut off and the answer marked degraded. The forced synthesis thinks at `LOW`: at `MEDIUM` it spent 10-19 s thinking before its first word. Every round, including the forced synthesis, streams.
-
-The model receives full relevant passages, once each (`excerpt` is sent only when no passage matched), and complete `read_article` bodies. The 300-character `bodySnippet` truncation applies only to UI metadata, not the evidence returned to the model.
-
-Agent citations use `[YYYY-MM-DD-index]`. A citation is accepted only if that exact ID appeared in a successful tool result. The response reports the truthful aggregate retrieval method used by those searches. Citation count alone cannot create high confidence; verified reranker scores and tool success are also required.
+At request time, `findPreparedAnswer` (1 s budget, null on any failure) is tried for a first-turn question with no filters that is not a regenerate and not an evaluation run. A hit streams back in short word runs with `meta.preparedAnswer`.
 
 ## Deadlines and cancellation
 
 | Stage                 |                     Local budget |
 | --------------------- | -------------------------------: |
-| Reformulation         |                              8 s |
+| Prepared-answer read  |                              1 s |
+| Planning              |                              8 s |
 | Query embedding       |                             10 s |
 | Hybrid/DB retrieval   |   8 s default, 10 s route budget |
-| Reranking             |   12 s, plus one half-size retry |
-| Answer generation     |                             30 s |
-| Agent writing reserve |                        last 20 s |
+| Ranking (Voyage)      |    8 s; judge fallback 12 s      |
+| Answer writing        |                             30 s |
+| Follow-up suggestions |                              8 s |
 | History/budget reads  |                         2 s each |
 | Turn persistence      |                            1.5 s |
 | Entire request        | 55 s (Vercel `maxDuration` 60 s) |
@@ -228,7 +203,7 @@ Neon HTTP queries receive `fetchOptions.signal`. The database wrapper also races
 
 ## Caching and conversations
 
-There is no answer cache. Since `243f9d0` every question runs the full pipeline: the semantic tier matched paraphrases at 0.94 similarity and could serve one reader another's answer. `answer-cache.ts` and the `answer_cache` table (migration `0010`) remain, but the route never reads or writes them.
+There is no answer cache. Since `243f9d0` every question runs the full pipeline: the semantic tier matched paraphrases at 0.94 similarity and could serve one reader another's answer. The only stored answers are the prepared answers above, matched on the normalized question text and the served build, never on similarity.
 
 Query embeddings have a five-minute bounded LRU. Retrieval results themselves are not cached, so `meta.method` and the retrieval log always describe the current request's own signals.
 
@@ -249,15 +224,17 @@ history write cannot indefinitely delay a response.
 
 ## Cost accounting
 
-Standard global rates represented by `src/lib/cost-tracker.ts`:
+Rates represented by `src/lib/cost-tracker.ts` (per million tokens):
 
-| Model                   |               Input | Output/reasoning |    Image input |
-| ----------------------- | ------------------: | ---------------: | -------------: |
-| `gemini-3.5-flash-lite` |      $0.30/M tokens |   $2.50/M tokens |            N/A |
-| `gemini-3.8-flash`      |      $1.50/M tokens |   $7.50/M tokens |            N/A |
-| `gemini-embedding-2`    | $0.20/M text tokens |              N/A | $0.00012/image |
+| Model                                         |  Input |          Output |
+| --------------------------------------------- | -----: | --------------: |
+| `claude-haiku-5-5`                            |  $0.10 |           $0.50 |
+| `claude-sonnet-5-5`                           |  $2.00 |          $10.00 |
+| `claude-opus-5-5` (prepared answers, batch at half price) | $4.00 | $20.00 |
+| `voyage-context-4`, `voyage-multimodal-3.5`   |  $0.12 |             N/A |
+| `rerank-3`                                    |  $0.05 |             N/A |
 
-`toolUsePromptTokenCount` is counted as input and `thoughtsTokenCount` as output. Embedding telemetry uses per-embedding token statistics when available and billable-character estimation otherwise.
+A live broad question costs about 7–10 cents, a lookup 3–4 cents, and a prepared answer nothing.
 
 The daily guard is `RAG_DAILY_BUDGET_USD` (default `$2`, clamped to `$50`), kept per environment in `ai_spend_by_scope` by UTC day and `VERCEL_ENV` scope (`local` outside Vercel); the refusal's countdown runs to UTC midnight. While Neon is unreadable, requests continue until estimated blind spend reaches `$0.50`. Isolated live
 evaluation uses a separate ledger with a hard `$10` aggregate stop limit. These
@@ -306,6 +283,8 @@ npm run rag:health     # read-only serving-filter check
 npm run rag:smoke      # live: posts every landing prompt at /api/ask (about 1¢ per question)
 ```
 
+Answer quality and speed are measured with `npm run rag:answer-eval -- --yes --label <run>` against a running server: the 20 questions in `tests/api/rag-answer-eval-questions.json` (broad, count, issue, year overview, lookups with known sources, a follow-up, unanswerable, photos), recorded to `evaluation/answers/<label>/` with the full text of every cited article and graded by hand against `scripts/rag/answer-eval-rubric.md`. It costs about $1–2 per run.
+
 Live golden questions are opt-in:
 
 ```bash
@@ -318,10 +297,11 @@ After activating a new index build, verify:
 
 1. `npm run rag:health` passes and the build has no pending text chunks;
 2. missing image count is understood;
-3. normal, visual, negative, complex-agent, and prompt-injection questions;
-4. citations resolve to returned article IDs;
-5. Vertex AI and Neon telemetry show the intended project, model, and query count;
-6. billing export or Cloud Billing shows the intended promotional-credit attribution.
+3. normal, visual, negative, broad multi-decade, and prompt-injection questions;
+4. `npm run rag:prepare -- --yes` has stored prepared answers for the new build;
+5. citations resolve to returned article IDs;
+6. Vertex AI and Neon telemetry show the intended project, model, and query count;
+7. billing export or Cloud Billing shows the intended promotional-credit attribution.
 
 ## Known limitations
 

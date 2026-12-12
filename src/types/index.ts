@@ -217,8 +217,15 @@ export interface AskResponse {
     method: "hybrid" | "fts" | "vector" | "none";
     reformulatedQuery?: string;
     complexity?: "simple" | "complex";
-    agentSteps?: number;
-    agentToolCalls?: number;
+    /** How the question was searched: lookup, broad, count, edition, or overview. */
+    questionType?: "lookup" | "broad" | "count" | "edition" | "overview";
+    /** Served from the offline-written answers to the suggested questions. */
+    preparedAnswer?: boolean;
+    /** From the writer's start to its first word. */
+    firstTokenMs?: number;
+    writerModel?: string;
+    /** The writer hit its output limit; the answer may stop short. */
+    truncated?: boolean;
     /**
      * Set when the reranker failed open: no judge scored these articles,
      * so their relevance was never vetted and confidence is capped.

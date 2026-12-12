@@ -4,7 +4,7 @@ type Effort = NonNullable<Anthropic.OutputConfig["effort"]>;
 
 /**
  * Single source of truth for every model used by the RAG pipeline. Keeping
- * these values together prevents the route, agent, tests, and cost
+ * these values together prevents the route, the pipeline, tests, and cost
  * accounting from silently drifting to different model generations.
  */
 export const RAG_GENERATION_MODEL = "claude-haiku-5-5";
@@ -19,12 +19,13 @@ export const RAG_TEXT_EMBEDDING_INPUT_VERSION = "article-chunk-voyage-v1";
 export const RAG_IMAGE_EMBEDDING_INPUT_VERSION = "article-image-voyage-v1";
 
 /**
- * Answer writing and the agent loop run on one of two profiles, chosen by
- * RAG_ANSWER_PROFILE and compared on the development eval set.
+ * The answer writer runs on one of these profiles, chosen by
+ * RAG_ANSWER_PROFILE and compared on the broad-question eval set.
  */
 export const RAG_ANSWER_PROFILES = {
   "sonnet-medium": { model: "claude-sonnet-5-5", effort: "medium" },
-  "haiku-xhigh": { model: "claude-haiku-5-5", effort: "xhigh" },
+  "sonnet-low": { model: "claude-sonnet-5-5", effort: "low" },
+  "haiku-high": { model: "claude-haiku-5-5", effort: "high" },
 } as const satisfies Record<string, { model: string; effort: Effort }>;
 export type RagAnswerProfile = keyof typeof RAG_ANSWER_PROFILES;
 
@@ -38,19 +39,29 @@ export function parseAnswerProfile(value: string | undefined): RagAnswerProfile 
 
 export const RAG_ANSWER_PROFILE = parseAnswerProfile(process.env.RAG_ANSWER_PROFILE);
 const answerProfile = RAG_ANSWER_PROFILES[RAG_ANSWER_PROFILE];
-/** Answer writing and the agent loop. */
+/** The live answer writer. */
 export const RAG_ANSWER_MODEL = answerProfile.model;
+
+/** Writes and claim-checks the prepared answers offline, through the Batch API. */
+export const RAG_PREPARED_ANSWER_MODEL = "claude-opus-5-5";
 
 export const RAG_MODEL_CONFIG = {
   reformulate: {
-    // Query rewriting is short and on the critical path: no thinking.
+    // Planning is short and on the critical path: no thinking.
     model: RAG_GENERATION_MODEL,
     effort: "low" as Effort,
     thinking: { type: "disabled" } as Anthropic.ThinkingConfigParam,
   },
   rerank: {
-    // The score budget is sized for the JSON array alone: thinking spent it
-    // and left no scores.
+    // The fallback judge when the dedicated reranker is unavailable. The
+    // score budget is sized for the JSON array alone: thinking spent it and
+    // left no scores.
+    model: RAG_GENERATION_MODEL,
+    effort: "low" as Effort,
+    thinking: { type: "disabled" } as Anthropic.ThinkingConfigParam,
+  },
+  followUps: {
+    // Runs beside the writer, so it never delays the answer.
     model: RAG_GENERATION_MODEL,
     effort: "low" as Effort,
     thinking: { type: "disabled" } as Anthropic.ThinkingConfigParam,
@@ -59,12 +70,9 @@ export const RAG_MODEL_CONFIG = {
     model: RAG_ANSWER_MODEL,
     effort: answerProfile.effort as Effort,
   },
-  agent: {
-    model: RAG_ANSWER_MODEL,
-    effort: answerProfile.effort as Effort,
-    // The no-tools turn that writes up evidence already gathered. More
-    // thinking here delays the first word; the eval records that latency.
-    finalEffort: answerProfile.effort as Effort,
+  prepared: {
+    model: RAG_PREPARED_ANSWER_MODEL,
+    effort: "high" as Effort,
   },
 } as const;
 

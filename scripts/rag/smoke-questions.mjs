@@ -17,8 +17,10 @@
  * Exit codes: 0 all rows healthy · 1 at least one row failed a criterion
  * · 2 the run could not be made at all.
  *
- * Costs real money — roughly a cent per question. It never writes to the
- * database and never starts a server; point it at one you already have.
+ * Costs real money: about 7-10 cents for a broad question and 3-4 cents for
+ * a narrow one, nothing for a prepared answer. It never starts a server;
+ * point it at one you already have. The server stores each answer as a
+ * conversation turn, as it would for a reader.
  */
 
 import { QUESTION_POOL } from "../../src/features/ask-archive/data/question-pool.ts";
@@ -184,6 +186,7 @@ async function askOnce(base, question, sessionId) {
         row.indexBuildId = event.meta?.indexBuildId;
         row.rerankDegraded = event.meta?.rerankDegraded;
         row.reformulationDegraded = event.meta?.reformulationDegraded;
+        row.questionType = event.meta?.questionType;
       } else if (event.type === "delta") {
         if (row.firstDeltaMs === null) row.firstDeltaMs = Date.now() - startedAt;
         row.answerChars += event.text.length;
@@ -194,6 +197,8 @@ async function askOnce(base, question, sessionId) {
         row.answerText = event.answer ?? "";
         row.outcome = event.outcome ?? "answered";
         row.method ??= event.meta?.method;
+        row.prepared = event.meta?.preparedAnswer === true;
+        row.serverTotalMs = event.meta?.totalTimeMs;
       } else if (event.type === "error") {
         row.outcome = "error";
         row.errorKind = event.kind;
@@ -204,18 +209,14 @@ async function askOnce(base, question, sessionId) {
 
   row.totalMs = Date.now() - startedAt;
   row.outcome ??= "no_terminal_frame";
-  row.isAgent = row.stages.agent !== undefined;
-  row.path = row.isAgent ? "agent" : "pipeline";
+  row.path = row.prepared ? "prepared" : (row.questionType ?? "live");
   return row;
 }
 
 /**
- * A row is healthy when it cited something, and — on the pipeline path —
- * when the vector leg contributed.
- *
- * The agent path does its retrieval inside tool calls, so it reports no
- * top-level retrieval method. Judging it by one marked every agent answer
- * as broken, including answers carrying thirteen citations.
+ * A row is healthy when it cited something, and — when it searched — when
+ * the vector leg contributed. A prepared answer, an issue read page by page
+ * and a front-page overview search nothing, so they report no method.
  */
 function judge(row) {
   const problems = [];
@@ -225,7 +226,8 @@ function judge(row) {
   else if (row.outcome === "error") problems.push(`error:${row.errorKind ?? "unknown"}`);
   else if (row.outcome === "no_terminal_frame") problems.push("stream ended without done");
   else {
-    if (!row.isAgent && !HEALTHY_METHODS.has(row.method)) {
+    const searched = !row.prepared && row.method !== "none";
+    if (searched && !HEALTHY_METHODS.has(row.method)) {
       problems.push(`method=${row.method ?? "none"}`);
     }
     if (row.citations === 0 && !EXPECTED_NO_EVIDENCE.has(row.question)) {
@@ -244,16 +246,20 @@ function percentile(values, p) {
   return sorted[idx];
 }
 
-/** Stage durations are the gaps between consecutive server-side marks. */
+const STAGES = ["reformulate", "retrieve", "rerank", "generate"];
+
+/**
+ * Each stage mark is when that step started (server-side ms from the start
+ * of the request), so a stage lasts until the next mark, and the last one
+ * until the server's total.
+ */
 function stageDurations(row) {
-  const order = ["reformulate", "coverage", "retrieve", "rerank", "agent", "generate"];
-  const marks = order.filter((name) => row.stages?.[name] !== undefined);
+  const marks = STAGES.filter((name) => row.stages?.[name] !== undefined);
   const out = {};
-  let previous = 0;
-  for (const name of marks) {
-    out[name] = row.stages[name] - previous;
-    previous = row.stages[name];
-  }
+  marks.forEach((name, i) => {
+    const end = i + 1 < marks.length ? row.stages[marks[i + 1]] : row.serverTotalMs;
+    if (end !== undefined) out[name] = end - row.stages[name];
+  });
   return out;
 }
 
@@ -278,7 +284,7 @@ function printTable(rows) {
 }
 
 function printLatency(rows) {
-  const names = ["reformulate", "coverage", "retrieve", "rerank", "agent", "generate"];
+  const names = STAGES;
   const durations = rows.map(stageDurations);
   console.log(`\n${pad("STAGE", 22)} ${pad("p50", 10)} ${pad("p95", 10)} ${pad("n", 5)}`);
   console.log("-".repeat(50));

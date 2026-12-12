@@ -350,7 +350,7 @@ test.describe("Ask response states", () => {
     await submitQuestion(page, DELAYED_ASK_QUESTION);
     // The fixture releases the first frame with the response, so the pill
     // is already reporting the reformulate stage by name here.
-    await expect(page.locator(".ask-thinking-rule")).toContainText("Understanding your question…");
+    await expect(page.locator(".ask-thinking-rule")).toContainText("Reading your question…");
     await expect
       .poll(() => readControlledAskStream(page))
       .toMatchObject({
@@ -362,12 +362,12 @@ test.describe("Ask response states", () => {
     await advanceControlledAskStream(page);
     await expect(page.locator(".ask-thinking-rule")).toContainText("Searching the archive…");
     await advanceControlledAskStream(page);
-    await expect(page.locator(".ask-thinking-rule")).toContainText("Ranking sources…");
+    await expect(page.locator(".ask-thinking-rule")).toContainText("Weighing the articles found…");
     await advanceControlledAskStream(page);
-    await expect(page.locator(".ask-thinking-rule")).toContainText("Writing answer…");
+    await expect(page.locator(".ask-thinking-rule")).toContainText("Writing the answer…");
 
     await advanceControlledAskStream(page);
-    await expect(page.locator(".ask-thinking-rule")).toContainText("Writing answer…");
+    await expect(page.locator(".ask-thinking-rule")).toContainText("Writing the answer…");
     await advanceControlledAskStream(page);
     // The typewriter deliberately parks on a partial word until the next
     // delta arrives (see DeltaTypewriter: emitting mid-word makes the line

@@ -19,8 +19,6 @@ describe("ask stream event wire format", () => {
         meta: { method: "hybrid" },
       },
       { type: "delta", text: "The editor " },
-      { type: "tool_call", tool: "search_archive", round: 1, args: { query: "editor" } },
-      { type: "tool_result", tool: "search_archive", round: 1, summary: "4 articles" },
       {
         type: "done",
         answer: "The editor was …",
