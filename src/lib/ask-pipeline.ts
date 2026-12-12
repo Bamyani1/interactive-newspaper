@@ -17,6 +17,7 @@ import {
   runWithDbTimeout,
   type RetrievalMethod,
 } from "@/src/lib/db";
+import { fetchArticleFacts } from "@/src/lib/article-facts";
 import { embedQuery } from "@/src/lib/embeddings";
 import {
   collectCandidates,
@@ -33,6 +34,7 @@ import {
   noEvidenceAnswer,
   writeAnswerStream,
   type Confidence,
+  type ReviewSummary,
   type WriterProfile,
 } from "@/src/lib/answer-writer";
 import {
@@ -130,12 +132,13 @@ export function resolveRetrievalFilters(
   };
 }
 
-const LOOKUP_SPILLOVER_DAYS = 28;
+const LOOKUP_SPILLOVER_MONTHS = 4;
 
 /**
- * A lookup's stated year also covers the next four weeks: an early-January
+ * A lookup's stated year also covers the next four months: an early-January
  * issue often reports the year before ("Fleming's work in 1956" ran
- * 1957-01-09). Surveys of a year keep the exact year.
+ * 1957-01-09), and replies follow into spring (the 1985 Le Bijou editor
+ * answered critics on 1986-02-07). Surveys of a year keep the exact year.
  */
 export function plannedSearchWindow(plan: ReformulatedQuery): {
   startDate?: string;
@@ -144,8 +147,9 @@ export function plannedSearchWindow(plan: ReformulatedQuery): {
   if (plan.questionType !== "lookup" || !plan.endDate) {
     return { startDate: plan.startDate, endDate: plan.endDate };
   }
-  const end = new Date(`${plan.endDate}T00:00:00.000Z`);
-  end.setUTCDate(end.getUTCDate() + LOOKUP_SPILLOVER_DAYS);
+  const [year, month] = plan.endDate.split("-").map(Number);
+  // Day 0 of the month after: the last day of the fourth month after the end.
+  const end = new Date(Date.UTC(year, month + LOOKUP_SPILLOVER_MONTHS, 0));
   return { startDate: plan.startDate, endDate: end.toISOString().slice(0, 10) };
 }
 
@@ -446,8 +450,20 @@ export async function* gatherEvidenceForQuestion(
       throw new AskPipelineError("rerank", err);
     }
   }
-  const coverage = await coveragePromise;
-  return { plan, filters, coverage, evidence };
+  // What kind of piece each article is, its dates and its quotations: read
+  // beside the coverage counts, so it adds no wait of its own.
+  const [coverage, facts] = await Promise.all([
+    coveragePromise,
+    fetchArticleFacts(
+      evidence.articles.map((a) => a.id),
+      { signal, requestId }
+    ),
+  ]);
+  const articles = evidence.articles.map((a) => {
+    const known = facts.get(a.id);
+    return known ? { ...a, facts: known } : a;
+  });
+  return { plan, filters, coverage, evidence: { ...evidence, articles } };
 }
 
 
@@ -579,6 +595,8 @@ export async function* runAskPipeline(
         firstTokenMs?: number;
         generationTimeMs: number;
         model: string;
+        review?: ReviewSummary;
+        archiveCited?: boolean;
       }
     | undefined;
   for await (const event of writeAnswerStream({
@@ -614,8 +632,9 @@ export async function* runAskPipeline(
     return;
   }
 
-  // An answer with no citation rests on nothing the reader can check.
-  if (done.citations.length === 0) {
+  // An answer with no citation rests on nothing the reader can check; one that
+  // cites only the Archive records rests on exact counts the reader is shown.
+  if (done.citations.length === 0 && !done.archiveCited) {
     yield finish(
       {
         answer: noEvidenceAnswer({ ...evidence, nearest: evidence.articles.slice(0, 3) }),
@@ -639,6 +658,7 @@ export async function* runAskPipeline(
         citations: done.citations,
         evidence,
         truncated: done.truncated,
+        archiveCited: done.archiveCited,
       }),
       outcome: "answered",
       sourceArticles: answerSources(done.answer, done.citations, evidence.articles).map(
@@ -651,6 +671,7 @@ export async function* runAskPipeline(
       firstTokenMs: done.firstTokenMs,
       writerModel: done.model,
       ...(done.truncated ? { truncated: true } : {}),
+      ...(done.review ? { answerReview: done.review } : {}),
     }
   );
 }

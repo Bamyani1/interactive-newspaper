@@ -2,34 +2,97 @@
 
 How to grade a run of `npm run rag:answer-eval` (questions in
 `tests/api/rag-answer-eval-questions.json`). Grade from
-`evaluation/answers/<label>/answers.md`, which holds each answer and the full
-text of every article it cites. Grade every run the same way, one question at a
-time, without looking at which run or writer produced it.
+`evaluation/answers/<label>/answers.md`, which holds each answer, the full
+text of every article it cites (with its piece type when `article_facts` has
+one), the Archive records the writer could cite, the other articles it read,
+and what the answer check after the stream changed. Grade every run the same
+way, one question at a time, without looking at which run or writer produced
+it.
+
+Version 2 (2026-12-11) grades sentence by sentence, so that a true line that
+lacks a citation no longer scores the same as a false one. The method follows
+ALCE, LongCite and CiteEval; see `reports/Ask answer faithfulness fixes.md`.
+
+## 1. Sort every sentence into a class
+
+| Class                                        | Needs                                                                                                        |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Specific claim (a name, date, figure, event) | A citation to an article that states it                                                                      |
+| Synthesis across several articles            | A citation to each article it rests on; partial credit when the generalization goes further than they do     |
+| Restatement                                  | No citation, but it must follow from the answer's own earlier cited sentences; otherwise grade it as a claim |
+| Coverage note (holdings, counts, spans)      | An `[archive]` marker, checked against the Archive records shown, or SQL against the served database         |
+| Framing (introductions, transitions)         | Nothing; exempt                                                                                              |
+| Outside knowledge                            | Counted separately as drift, whether true or not                                                             |
+
+## 2. Label each claim
+
+For each specific claim, synthesis and coverage note, give two labels:
+
+- **Own citations:** `full`, `partial` or `none`: do the passages it cites
+  (or the Archive records, for `[archive]`) state it?
+- **Any evidence:** `full`, `partial` or `none`: does any article the writer
+  read state it? Check the cited articles first, then the "Other evidence"
+  list (read those in the database when needed).
+
+A claim with `none` on its own citations but `full` on any evidence is
+**true but miscited**: a repair task, not a hallucination. A claim with
+`none` on both is **unsupported**.
+
+Then check every citation chip once: does it add support to its sentence?
+A chip that adds nothing is **imprecise**.
+
+## 3. Count the four targeted errors
+
+Count each wherever it occurs, cited or not:
+
+- **Date:** an event dated by the issue when the text gives another date (a
+  letter signed Dec. 31, 1966 called a 1967 letter; a faculty vote of
+  Dec. 1 called January).
+- **Type:** a piece called the wrong kind: letter, editorial, column, news
+  story, review. Settle it from the piece's salutation, signature or byline
+  title, or its `article_facts` type; the section name alone does not.
+- **Holder:** words or a figure credited to a person or article that is not
+  their source (a question credited to the letter writer who quoted it to
+  answer it; a news story's figure credited to an editorial). Support checks
+  pass these, because the words are in the cited article: ask "who said this,
+  and in which article?" for every quotation and attributed figure.
+- **Scope:** an archive-wide claim (first, last, only, every, how many, a
+  span) that the Archive records or the database don't back, or a count read
+  without the issues that survive.
+
+Targeted questions list their traps and the truth to grade against. Recheck
+any count in the truth against the served database.
+
+## 4. Repairs
+
+From the "Answer check" line: lines cited after the stream. For each, note
+whether the citation supports its line; one that doesn't counts against the
+check, not the writer. Lines the check flagged as unsupported or contradicted
+are left as written: grade them like any other line, and note whether each
+flag was right.
 
 ## Scores per answer
 
-Give each answer four scores, 0 to 2, and note the reason for anything below 2.
+Keep the four 0–2 scores so runs stay comparable with version 1.
 
-**1. Supported (the most important).** Every factual statement is in the article
-it cites.
+**1. Supported** (from the labels above):
 
-- 2: every claim checked holds up.
-- 1: one claim is stretched (one letter made into what "students" thought, one
-  year made into a decade) or a detail is slightly off.
-- 0: any claim the cited articles don't make, a wrong name, date or number, or
-  an invented quotation.
-
-Check at least five claims per answer, or all of them if there are fewer. For
-the claims checked, write `ok` or the problem.
+- 2: no unsupported claim, and at least 90% of claims `full` on their own
+  citations.
+- 1: no unsupported claim, but citation recall below 90% (true but miscited
+  lines), or one claim stretched (one letter made into what "students"
+  thought, one year made into a decade).
+- 0: any unsupported claim, any targeted error, or an invented quotation.
 
 **2. Answers the question.**
 
-- 2: answers what was asked, first, and covers every part of it (both eras of a
-  comparison, both "praise" and "criticism", "how often" with numbers).
+- 2: answers what was asked, first, and covers every part of it (both eras of
+  a comparison, both "praise" and "criticism", "how often" with numbers).
 - 1: answers part of it, or buries the answer.
-- 0: answers a different question, or refuses when the evidence shown answers it.
+- 0: answers a different question, or refuses when the evidence shown
+  answers it.
 
-**3. Breadth (broad and count questions only; others get n/a).**
+**3. Breadth** (broad and count questions only; others get n/a).
 
 - 2: draws on several periods and many articles; says what changed and when.
 - 1: leans on one period or two or three articles.
@@ -37,15 +100,15 @@ the claims checked, write `ok` or the problem.
 
 **4. Reads well.**
 
-- 2: plain, direct, past tense; no talk about "sources", searching or counts of
-  articles found; length about right (about 350 words for broad questions, a
-  few sentences for lookups).
+- 2: plain, direct, past tense; no talk about "sources", searching or counts
+  of articles found; length about right (about 350 words for broad
+  questions, a few sentences for lookups); chips don't crowd the text.
 - 1: one of those slips.
 - 0: several, or hard to follow.
 
 ## Checks per question type
 
-- **lookup** with `expectedSourceIdsAny`: is the expected article cited? (The
+- **lookup** with `expectedSourceIdsAny`: is an expected article cited? (The
   runner records `expected source cited`.) The typo question tests whether a
   misspelled name still finds its article.
 - **edition**: lists the issue's own front-page stories; for a date with no
@@ -64,19 +127,25 @@ the claims checked, write `ok` or the problem.
 
 ## Run-level numbers
 
-From `results.json` and the runner's output:
+Report for every run:
 
-- time to first word: median and slowest;
-- total time: median and slowest;
-- answered / no evidence / error counts;
-- recorded spend for the run, divided by questions asked;
-- citations per answer (median).
+| Number                    | How                                                             |
+| ------------------------- | --------------------------------------------------------------- |
+| Citation recall           | Claims `full` on their own citations ÷ claims needing one       |
+| Unsupported-claim rate    | Claims `none` on any evidence ÷ claims needing one              |
+| Citation precision        | Chips that add support ÷ chips                                  |
+| Date, type, holder, scope | Error counts, each with its question and sentence               |
+| Repairs                   | Lines cited after the stream, and how many were wrong; flags right/wrong |
+| Time                      | First word and total: median and slowest (from `results.json`)  |
+| Outcomes                  | Answered / no evidence / error                                  |
+| Cost                      | Recorded spend for the run ÷ questions asked                    |
 
 ## Comparing writers or pipelines
 
-Sum each score over all questions per run. A writer is reliable enough to use
-when its Supported total is within 2 points of the best run and it has no 0 on
-Supported anywhere. Between reliable writers, prefer the faster and cheaper
-one unless Answers the question or Breadth is lower by more than 3 points.
-Report a table: run, the four totals, median first word, median total, cost
-per question, and every Supported 0 with its reason.
+Compare runs by paired differences on the same questions, and read the
+sentence-level rates before the 0–2 totals: at 20 questions a total moves
+by chance more than the rates do. A change is a win when citation recall or
+the unsupported-claim rate improves, no targeted error count rises, and the
+median first word stays within 0.5 s. Report a table: run, the run-level
+numbers, the four totals, and every unsupported claim and targeted error
+with its reason.

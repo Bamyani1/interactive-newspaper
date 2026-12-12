@@ -250,6 +250,87 @@
         "article_chunks_pkey PRIMARY KEY (id)"
       ]
     },
+    "article_facts": {
+      "columns": [
+        {
+          "name": "article_id",
+          "dataType": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "body_hash",
+          "dataType": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "dates",
+          "dataType": "jsonb",
+          "nullable": false,
+          "default": "'[]'::jsonb"
+        },
+        {
+          "name": "figures",
+          "dataType": "jsonb",
+          "nullable": false,
+          "default": "'[]'::jsonb"
+        },
+        {
+          "name": "model",
+          "dataType": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "piece_type",
+          "dataType": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "piece_type_confidence",
+          "dataType": "real",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "piece_type_evidence",
+          "dataType": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "piece_type_source",
+          "dataType": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "quotes",
+          "dataType": "jsonb",
+          "nullable": false,
+          "default": "'[]'::jsonb"
+        },
+        {
+          "name": "salutation",
+          "dataType": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "updated_at",
+          "dataType": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        }
+      ],
+      "constraints": [
+        "article_facts_piece_type_check CHECK ((piece_type = ANY (ARRAY['letter'::text, 'editorial'::text, 'column'::text, 'news'::text, 'review'::text, 'other'::text])))",
+        "article_facts_piece_type_source_check CHECK ((piece_type_source = ANY (ARRAY['rule'::text, 'model'::text])))",
+        "article_facts_pkey PRIMARY KEY (article_id)"
+      ]
+    },
     "article_images": {
       "columns": [
         {
@@ -1685,6 +1766,7 @@
     "ai_spend_counter_pkey": "CREATE UNIQUE INDEX ai_spend_counter_pkey ON public.ai_spend_counter USING btree (day)",
     "api_rate_bucket_pkey": "CREATE UNIQUE INDEX api_rate_bucket_pkey ON public.api_rate_bucket USING btree (key)",
     "article_chunks_pkey": "CREATE UNIQUE INDEX article_chunks_pkey ON public.article_chunks USING btree (id)",
+    "article_facts_pkey": "CREATE UNIQUE INDEX article_facts_pkey ON public.article_facts USING btree (article_id)",
     "article_images_pkey": "CREATE UNIQUE INDEX article_images_pkey ON public.article_images USING btree (id)",
     "articles_body_trgm_idx": "CREATE INDEX articles_body_trgm_idx ON public.articles USING gin (body_plain gin_trgm_ops)",
     "articles_pkey": "CREATE UNIQUE INDEX articles_pkey ON public.articles USING btree (id)",

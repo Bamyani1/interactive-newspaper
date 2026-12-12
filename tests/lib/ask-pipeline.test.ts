@@ -258,12 +258,13 @@ describe("live answers", () => {
 });
 
 describe("plannedSearchWindow", () => {
-  // The Flemming article about 1956 ran 1957-01-09.
-  it("adds four weeks after a lookup's stated year", () => {
+  // The Flemming article about 1956 ran 1957-01-09; the 1985 Le Bijou
+  // editor's reply to critics ran 1986-02-07.
+  it("adds four months after a lookup's stated year", () => {
     const window = plannedSearchWindow(
-      plan({ questionType: "lookup", startDate: "1956-01-01", endDate: "1956-12-31" }) as never
+      plan({ questionType: "lookup", startDate: "1985-01-01", endDate: "1985-12-31" }) as never
     );
-    expect(window).toEqual({ startDate: "1956-01-01", endDate: "1957-01-28" });
+    expect(window).toEqual({ startDate: "1985-01-01", endDate: "1986-04-30" });
   });
 
   it("keeps a survey's year exact", () => {
@@ -295,6 +296,14 @@ describe("answers without evidence", () => {
     expect(result.outcome).toBe("no_evidence");
     expect(result.answer).not.toContain("many opinions");
     expect(result.sourceArticles).toHaveLength(3);
+  });
+
+  it("keeps an answer that cites only the Archive records", async () => {
+    const answer = "The 1950s ran the most homecoming stories per issue. [archive]";
+    writerYields(answer, [], { archiveCited: true });
+    const { result } = await run(params());
+
+    expect(result).toMatchObject({ outcome: "answered", confidence: "medium", answer });
   });
 
   it("passes a writer failure on as an error result", async () => {

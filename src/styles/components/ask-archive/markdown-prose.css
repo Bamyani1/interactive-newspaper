@@ -343,6 +343,19 @@
   background: var(--color-accent);
 }
 
+/* The "archive" note: a line resting on the archive's own records. Muted,
+   so it reads as an aside rather than a source. */
+.ask-answer-note {
+  display: inline-block;
+  vertical-align: super;
+  font-family: var(--font-mono);
+  font-size: 0.68em;
+  line-height: 1;
+  padding: 0 2px;
+  color: var(--color-text-muted);
+  cursor: help;
+}
+
 /* The answer-container scope already inherits .ask-citation-link — this
    selector is retained so the rule order stays explicit for future
    readers. */

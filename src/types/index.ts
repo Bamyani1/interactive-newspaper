@@ -226,6 +226,19 @@ export interface AskResponse {
     writerModel?: string;
     /** The writer hit its output limit; the answer may stop short. */
     truncated?: boolean;
+    /** What the checks run after the answer streamed found, and the citations they added. */
+    answerReview?: {
+      flags: Array<{ kind: string; sentence: string; detail?: string }>;
+      /** Uncited lines given a citation the check confirmed. */
+      cited: number;
+      /** Uncited lines no article stated (flagged, left as written). */
+      unsupported: number;
+      /** Cited lines their article contradicted (flagged, left as written). */
+      contradicted: number;
+      checkMs: number;
+      /** The Archive records the writer could cite. */
+      archiveRecords?: string[];
+    };
     /**
      * Set when the reranker failed open: no judge scored these articles,
      * so their relevance was never vetted and confidence is capped.

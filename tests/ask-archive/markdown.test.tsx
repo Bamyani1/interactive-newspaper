@@ -54,6 +54,19 @@ describe("Markdown renderer", () => {
     expect(links[1]).toHaveAttribute("href", "#ask-source-t-1-2");
   });
 
+  it("shows the archive note as a labelled aside, not a link", () => {
+    const { container } = render(
+      <Markdown turnId="t-1">{"The archive holds 30 issues. [archive]"}</Markdown>
+    );
+    const notes = container.querySelectorAll(".ask-answer-note");
+    expect([...notes].map((n) => n.textContent)).toEqual(["archive"]);
+    expect(notes[0]).toHaveAttribute(
+      "title",
+      "From the archive's own records: counts and dates over every issue it holds"
+    );
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
+  });
+
   // The generator groups evidence as readily as it cites one article.
   // Only a lone [Source N] used to be rewritten, so a grouped citation
   // stayed on screen as literal brackets in the middle of the prose.

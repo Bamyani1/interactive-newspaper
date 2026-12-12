@@ -35,6 +35,21 @@ const AGENT_CITATION_RE = new RegExp(
   "g"
 );
 
+/** Notes after a sentence: it rests on the archive's own records. */
+export const ANSWER_NOTES = {
+  archive: {
+    label: "archive",
+    title: "From the archive's own records: counts and dates over every issue it holds",
+  },
+} as const;
+
+export type AnswerNote = keyof typeof ANSWER_NOTES;
+
+const ANSWER_NOTE_RE = new RegExp(
+  `[ \\t]*\\[(archive)\\]${CITATION_TRAILING}`,
+  "g"
+);
+
 /**
  * Rewrite both citation shapes with `render`, which receives the source
  * index. An agent citation whose ids don't resolve is dropped — the
@@ -69,12 +84,22 @@ export function linkCitations(
   turnId: string,
   articleIdIndex?: Map<string, number>
 ): string {
-  return rewriteCitations(text, (n) => `[[${n}]](#ask-source-${turnId}-${n})`, articleIdIndex);
+  return rewriteCitations(
+    text,
+    (n) => `[[${n}]](#ask-source-${turnId}-${n})`,
+    articleIdIndex
+  ).replace(
+    ANSWER_NOTE_RE,
+    (_match, note: AnswerNote) => ` [${ANSWER_NOTES[note].label}](#ask-note-${note})`
+  );
 }
 
 /** Citations as bare `[N]` — what belongs on the clipboard. */
 export function flattenCitations(text: string, articleIdIndex?: Map<string, number>): string {
-  return rewriteCitations(text, (n) => `[${n}]`, articleIdIndex);
+  return rewriteCitations(text, (n) => `[${n}]`, articleIdIndex).replace(
+    ANSWER_NOTE_RE,
+    (_match, note: AnswerNote) => ` [${ANSWER_NOTES[note].label}]`
+  );
 }
 
 const ARTICLE_ID_RE = /\d{4}-\d{2}-\d{2}-\d+/g;

@@ -64,6 +64,16 @@ describe("planPeriods", () => {
     ]);
   });
 
+  it("labels a period that is not whole years by its months or days", () => {
+    const label = (startDate: string, endDate: string) =>
+      labels(planPeriods(plan({ questionType: "lookup" }), { startDate, endDate }))[0];
+    expect(label("1970-01-01", "1971-03-31")).toBe("January 1970–March 1971");
+    expect(label("1970-01-01", "1970-03-31")).toBe("January–March 1970");
+    expect(label("1970-04-01", "1970-04-30")).toBe("April 1970");
+    expect(label("1969-12-05", "1970-01-20")).toBe("December 5, 1969 to January 20, 1970");
+    expect(label("1965-01-01", "1966-12-31")).toBe("1965–1966");
+  });
+
   it("searches a lookup once, over the whole range or the filter", () => {
     expect(planPeriods(plan({ questionType: "lookup" }), {})).toEqual([
       { startDate: "1950-01-01", endDate: "2006-12-31", label: "all" },

@@ -8,12 +8,15 @@
  * one issue or one stretch of years read the edition table directly.
  */
 
+import type { ArticleFacts } from "@/src/lib/article-facts";
 import {
   countMentionsByYear,
   fetchEditionArticles,
   fetchFrontPageArticles,
   queryPeriodHoldings,
   searchArticlesFuzzy,
+  topicTimeline,
+  type DecadeTimeline,
   type PeriodHoldings,
   type PlacedArticle,
   type RetrievalMethod,
@@ -42,6 +45,14 @@ export interface EvidenceArticle extends RankedArticle {
   /** Index into the evidence set's periods. */
   period: number;
   page?: number;
+  /** Kind of piece, dates, quotations and figures, when article_facts has them. */
+  facts?: ArticleFacts;
+}
+
+/** When the archive's articles on the question's topic ran, from every article. */
+export interface TopicTimeline {
+  query: string;
+  decades: DecadeTimeline[];
 }
 
 export interface EvidenceSet {
@@ -54,6 +65,7 @@ export interface EvidenceSet {
   /** The closest candidates that missed the bar, for an honest no-evidence reply. */
   nearest: EvidenceArticle[];
   mentionsByYear?: { query: string; counts: YearMentionCount[] };
+  topicTimeline?: TopicTimeline;
   method: RetrievalMethod;
   candidatesSearched: number;
   /** Nothing scored the candidates: the order is the search's own. */
@@ -108,6 +120,32 @@ function periodLabel(startYear: number, endYear: number): string {
   return `${startYear}–${endYear}`;
 }
 
+const MONTH_NAMES = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
+/**
+ * A label true to a period's dates: whole years by year, whole months by
+ * month, anything else by day, so "8 issues for 1970–1971" never stands for
+ * a span that stops in March 1971.
+ */
+function rangeLabel(startDate: string, endDate: string): string {
+  const [sy, sm, sd] = startDate.split("-").map(Number);
+  const [ey, em, ed] = endDate.split("-").map(Number);
+  if (sm === 1 && sd === 1 && em === 12 && ed === 31) return periodLabel(sy, ey);
+  const monthEnd = new Date(Date.UTC(ey, em, 0)).getUTCDate();
+  if (sd === 1 && ed === monthEnd) {
+    const from = MONTH_NAMES[sm - 1];
+    const to = MONTH_NAMES[em - 1];
+    if (sy !== ey) return `${from} ${sy}–${to} ${ey}`;
+    return sm === em ? `${from} ${sy}` : `${from}–${to} ${sy}`;
+  }
+  const day = (y: number, m: number, d: number) => `${MONTH_NAMES[m - 1]} ${d}, ${y}`;
+  if (startDate === endDate) return day(sy, sm, sd);
+  return `${day(sy, sm, sd)} to ${day(ey, em, ed)}`;
+}
+
 function period(startYear: number, endYear: number): SearchPeriod {
   return {
     startDate: `${startYear}-01-01`,
@@ -131,8 +169,7 @@ function decades(startYear: number, endYear: number): SearchPeriod[] {
 function wholeRange(filters: RetrievalFilters): SearchPeriod {
   const startDate = filters.startDate ?? `${ARCHIVE_START_YEAR}-01-01`;
   const endDate = filters.endDate ?? `${ARCHIVE_END_YEAR}-12-31`;
-  const label =
-    filters.startDate || filters.endDate ? periodLabel(yearOf(startDate), yearOf(endDate)) : "all";
+  const label = filters.startDate || filters.endDate ? rangeLabel(startDate, endDate) : "all";
   return { startDate, endDate, label };
 }
 
@@ -149,10 +186,7 @@ export function planPeriods(plan: ReformulatedQuery, filters: RetrievalFilters):
     plan.questionType === "count" ||
     plan.questionType === "overview";
   if (plan.periods && plan.periods.length >= 2) {
-    return plan.periods.map((p) => ({
-      ...p,
-      label: periodLabel(yearOf(p.startDate), yearOf(p.endDate)),
-    }));
+    return plan.periods.map((p) => ({ ...p, label: rangeLabel(p.startDate, p.endDate) }));
   }
   if (!surveys) return [wholeRange(filters)];
   if (filters.startDate || filters.endDate) {
@@ -392,6 +426,7 @@ export interface CandidatePool {
   /** Every id seen, including candidates outside the periods. */
   seen: Set<string>;
   mentionsByYear?: { query: string; counts: YearMentionCount[] };
+  topicTimeline?: TopicTimeline;
   method: RetrievalMethod;
   visual: boolean;
   size: keyof typeof EVIDENCE_TARGET;
@@ -450,11 +485,22 @@ export async function collectCandidates(params: SearchParams): Promise<Candidate
           signal,
         }).catch(() => null)
       : Promise.resolve(null);
-  const [settled, holdings, speculative, counts] = await Promise.all([
+  // Broad and photo answers say when a topic ran; a sample can't tell them.
+  const timelinePromise =
+    size !== "lookup" && plan.questionType !== "count" && plan.ftsQuery
+      ? topicTimeline(plan.ftsQuery, {
+          startDate: filters.startDate,
+          endDate: filters.endDate,
+          category: filters.category,
+          signal,
+        }).catch(() => null)
+      : Promise.resolve(null);
+  const [settled, holdings, speculative, counts, timeline] = await Promise.all([
     Promise.allSettled(searches),
     holdingsFor(periods, filters, signal, requestId),
     params.speculative ?? Promise.resolve(null),
     countsPromise,
+    timelinePromise,
   ]);
 
   const results = settled
@@ -492,6 +538,9 @@ export async function collectCandidates(params: SearchParams): Promise<Candidate
     candidates,
     seen: new Set(pool.keys()),
     ...(counts ? { mentionsByYear: { query: plan.ftsQuery, counts } } : {}),
+    ...(timeline && timeline.length > 0
+      ? { topicTimeline: { query: plan.ftsQuery, decades: timeline } }
+      : {}),
     method: methodOf(results),
     visual,
     size,
@@ -518,6 +567,7 @@ export async function rankEvidence(
     articles: [],
     nearest: [],
     ...(collected.mentionsByYear ? { mentionsByYear: collected.mentionsByYear } : {}),
+    ...(collected.topicTimeline ? { topicTimeline: collected.topicTimeline } : {}),
     method: collected.method,
     candidatesSearched: 0,
     rankingDegraded: false,
@@ -642,6 +692,7 @@ export async function rankEvidence(
     articles,
     nearest: passing.length === 0 ? ranked.slice(0, 3) : [],
     ...(collected.mentionsByYear ? { mentionsByYear: collected.mentionsByYear } : {}),
+    ...(collected.topicTimeline ? { topicTimeline: collected.topicTimeline } : {}),
     method: collected.method,
     candidatesSearched: candidates.length,
     rankingDegraded: scored.degraded,

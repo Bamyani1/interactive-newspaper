@@ -170,6 +170,7 @@ function sanitizeCanvasStyles(root: HTMLElement): void {
       ".ask-photos-panel-overflow",
       ".ask-photos-tile-caption",
       ".ask-photos-tile-attr",
+      ".ask-answer-note",
     ].join(","),
     { color: EXPORT_SECONDARY }
   );

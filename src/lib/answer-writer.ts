@@ -23,7 +23,24 @@ import { RAG_MODEL_CONFIG } from "@/src/lib/rag-model-config";
 import { QuotaExhaustedError } from "@/src/lib/embeddings";
 import { isAbortError, isQuotaError, retryOnQuota } from "@/src/lib/model-errors";
 import { groundAgentAnswer } from "@/src/lib/answer-grounding";
-import type { EvidenceArticle, EvidenceSet } from "@/src/lib/evidence";
+import {
+  ARCHIVE_RECORDS_SOURCE,
+  PIECE_TYPE_LABELS,
+  textDates,
+  trustedPieceType,
+} from "@/src/lib/article-facts";
+import {
+  ARCHIVE_MARKER,
+  pieceMarker,
+  rawAnswerText,
+  reviewAnswer,
+  uncitedFactSentences,
+  type AnswerPiece,
+  type ReviewFlag,
+  type ReviewSource,
+} from "@/src/lib/answer-review";
+import type { DecadeTimeline } from "@/src/lib/db";
+import type { EvidenceArticle, EvidenceSet, TopicTimeline } from "@/src/lib/evidence";
 import type { QuestionType } from "@/src/lib/query-reformulator";
 import type { ArchiveCoverage } from "@/src/lib/rag-coverage";
 import type { AnswerOutcome, AskErrorKind, Citation } from "@/src/types";
@@ -42,8 +59,12 @@ const GENERATION_TIMEOUT_MS = 30_000;
 const FOLLOW_UP_TIMEOUT_MS = 8_000;
 /** Article text per search result, by how the evidence was gathered. */
 const BODY_CHARS = { search: 4_000, frontPage: 3_000, editionLead: 6_000, editionInside: 800 };
-/** Each search result is split into text blocks of about this size: the smallest unit a citation can point at. */
-const BLOCK_CHARS = 700;
+/**
+ * Each search result is split into sentence-aligned text blocks of about this
+ * size: the smallest unit a citation can point at. A sentence or two, so a
+ * citation lands on the words that carry the fact.
+ */
+const BLOCK_CHARS = 320;
 const BROAD_WORDS = 350;
 
 const SYSTEM_PROMPT = `You are "The Transcript Archive," a research assistant for The Transcript, Ohio Wesleyan University's student newspaper. The archive holds issues from 1950 through 2006, with gaps.
@@ -53,16 +74,18 @@ The articles you may use arrive as search results; in your answer they are artic
 HOW TO ANSWER
 - Answer only from the search results. Never add outside knowledge about the people, events, or campus.
 - Lead with the answer: the main finding in the first sentence or two, then the detail that supports it.
-- Cite as you write: every sentence that states a fact from an article must cite a passage of that article. Mention only stories you cite; a story you would mention without citing, leave out. Never type source numbers, article ids, or "[Source N]": citations come from the passages you cite.
+- Cite as you write: every sentence that states a fact from an article must cite a passage of that article, and a sentence that sums up several articles cites each of them. Mention only stories you cite; a story you would mention without citing, leave out. Never type source numbers, article ids, or "[Source N]": citations come from the passages you cite.
+- The last search result, "Archive records", holds counts and dates computed from the whole archive. Cite it whenever you say what the archive holds, how many issues or articles there are, how often words appear, or when a topic's articles or photographs first or last appear. Never work such things out from the articles: they are a sample.
 - Report what an article says and no more: one letter is one writer's view, a proposal is not an outcome, and a tradition an article says will continue had not ended.
-- Name the kind of piece (letter, editorial, column, news story) only when its text or byline says so; the section name alone does not. Never cast doubt on what kind of piece it is. Credit a quotation to the person who said it, not to a writer who quotes it.
-- Date an event by when it happened, as the article states it ("last term", a letter dated Dec. 31). The publication date is when the paper reported it; when that is all you know, say "reported in January 1967".
-- Write about the newspaper and the campus, not about your search. Never say "the sources", "the search results", "the articles I found", "Source 3", or how many articles there are. Say "In 1968 The Transcript reported…" or "A 1972 letter to the editor argued…".
+- An article's title begins with its kind when that is known: [Letter to the editor], [Editorial], [Column], [News story], [Review]. Name a piece's kind only from that label or the piece's own words (a salutation such as "Editor, the Transcript:", a byline title); the section name alone does not decide it. Never cast doubt on what kind of piece it is.
+- Credit a quotation to the person who said it, not to a writer who quotes it. An article's title lists who it quotes, and marks quotations the writer repeats in order to rebut them: say "X answered Y's question…", never that X asked it. Credit a figure to the article it appears in.
+- Date an event by when it happened. Each title gives the issue date and any date in the text that falls in another year: a letter signed Dec. 31, 1966 that ran in January 1967 is a 1966 letter. An event the text dates relative to the issue ("last week", "Saturday", "late last term", "since last spring") happened before the issue, often in an earlier month: tie it to the issue ("the week before the March 6, 1975 issue") instead of giving the issue's month. The issue date is only when the paper reported something; when that is all you know, say "reported in January 1967".
+- Write about the newspaper and the campus, not about your search. Never say "the sources", "the search results", "the articles I found", "Source 3", or how many articles you were given, and never write about yourself ("I found", "the letters I have", "I can see"). Say "In 1968 The Transcript reported…" or "A 1972 letter to the editor argued…".
 - For a survey, trend, or comparison, use many of the articles, not a few: say what changed, what stayed the same, and when, in time order. Name the decade or year for every claim.
 - Keep exact names, dates, and figures as written. Quote sparingly, only words that appear in the article, always inside quotation marks.
 - Use the past tense for historical events.
-- When the archive holds few issues for a period the question asks about, say so in one plain sentence where it limits the answer, using the ARCHIVE HOLDINGS facts. Do not otherwise discuss coverage.
-- If the search results do not answer the question, say so in one sentence, then say briefly what they do cover. Never guess or fill gaps.
+- When the archive holds few issues for a period the question asks about, say so in one plain sentence where it limits the answer, citing the Archive records. Do not otherwise discuss coverage.
+- If the articles do not answer the question, say so in one sentence about the archive ("The Transcript's surviving issues don't report…"), citing the Archive records when they show why, then say briefly what The Transcript did report. Never guess or fill gaps.
 - A list is fine when the answer is a set of items of the same kind; otherwise write paragraphs.
 - Markdown: ## headings only when an answer covers clearly separate periods or themes (never ###, never a heading first), **bold** sparingly, no tables, no links.
 
@@ -128,50 +151,17 @@ function evidenceText(article: EvidenceArticle, kind: EvidenceSet["kind"]): stri
         : BODY_CHARS.search;
   if (body.length <= limit) return body || article.summary;
   if (kind === "edition" && article.page !== 1 && article.summary) return article.summary;
-  const passages = (article.matchedPassages ?? []).filter(Boolean);
+  // The words around each date the title names come first, so a date the
+  // title points to ("its "Dec. 1" is 1969") is never cut from the text.
+  const dated = notedDates(article)
+    .map((d) => textAround(body, d.text))
+    .filter((p): p is string => Boolean(p));
+  const passages = [...dated, ...(article.matchedPassages ?? []).filter(Boolean)];
   const opening = body.slice(0, Math.max(800, limit - passages.join(" ").length));
   const text = [opening, ...passages.filter((p) => !opening.includes(p.slice(0, 60)))].join(
     "\n[…]\n"
   );
   return text.length <= limit ? text : `${text.slice(0, limit)}…`;
-}
-
-/** The article as the writer reads it, as plain text, for the prepared answers' claim check. */
-export function evidencePlainText(article: EvidenceArticle, kind: EvidenceSet["kind"]): string {
-  const page = article.page ? `, page ${article.page}` : "";
-  return `ARTICLE ${article.id}: ${article.headline} (${article.editionDate}${page})\n${evidenceText(article, kind)}`;
-}
-
-function searchResult(
-  article: EvidenceArticle,
-  kind: EvidenceSet["kind"]
-): Anthropic.SearchResultBlockParam {
-  // The headline is citable here; the search result's title is not.
-  const details = [
-    article.headline ? `Headline: ${article.headline}` : "",
-    `Published ${article.editionDate}`,
-    article.page ? `page ${article.page}` : "",
-    article.category ? `section: ${article.category}` : "",
-    article.byline ? `by ${article.byline}` : "",
-  ]
-    .filter(Boolean)
-    .join(", ");
-  const images = article.imageUrls.map((url, i) => {
-    const caption = article.imageCaptions?.[i]?.trim();
-    return `${i + 1}. [${caption || "Untitled photo"}] ${mdSafeUrl(url)}`;
-  });
-  const blocks = [
-    `${details}.`,
-    ...splitIntoBlocks(evidenceText(article, kind)),
-    ...(images.length > 0 ? [`Images:\n${images.join("\n")}`] : []),
-  ];
-  return {
-    type: "search_result",
-    source: article.id,
-    title: article.headline || "Untitled article",
-    content: blocks.map((text) => ({ type: "text", text })),
-    citations: { enabled: true },
-  };
 }
 
 function formatDate(date: string): string {
@@ -183,19 +173,244 @@ function formatDate(date: string): string {
   });
 }
 
+/** YYYY-MM-DD, YYYY-MM or YYYY, written out. */
+function formatPartialDate(date: string): string {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(date)) return formatDate(date);
+  if (/^\d{4}-\d{2}$/.test(date)) {
+    return new Date(`${date}-01T00:00:00Z`).toLocaleDateString("en-US", {
+      timeZone: "UTC",
+      month: "long",
+      year: "numeric",
+    });
+  }
+  return date;
+}
+
+/**
+ * Dates in the text the issue date would get wrong: when the piece was
+ * signed, and month-and-day dates that fall in another year ("Dec. 31" in a
+ * January issue).
+ */
+function notedDates(
+  article: EvidenceArticle
+): Array<{ text: string; date: string; signed: boolean }> {
+  const issueYear = article.editionDate.slice(0, 4);
+  const signed = (article.facts?.dates ?? []).filter((d) => d.role === "signed");
+  const noted = signed.map((d) => ({ text: d.text, date: d.date, signed: true }));
+  for (const d of textDates(article.bodyPlain || "", article.editionDate)) {
+    if (!d.yearInferred || d.date.slice(0, 4) === issueYear) continue;
+    if (signed.some((s) => s.text === d.text)) continue;
+    noted.push({ text: d.text, date: d.date, signed: false });
+  }
+  return noted.slice(0, 3);
+}
+
+function datedInText(article: EvidenceArticle): string[] {
+  return notedDates(article).map((d) =>
+    d.signed ? `signed ${d.text} (${formatPartialDate(d.date)})` : `its "${d.text}" is ${formatDate(d.date)}`
+  );
+}
+
+/** About 160 characters either side of a phrase, cut at spaces. */
+function textAround(body: string, phrase: string): string | undefined {
+  const at = body.indexOf(phrase);
+  if (at < 0) return undefined;
+  let start = Math.max(0, at - 160);
+  let end = Math.min(body.length, at + phrase.length + 160);
+  if (start > 0) start = body.indexOf(" ", start) + 1 || start;
+  if (end < body.length) end = body.lastIndexOf(" ", end) > at ? body.lastIndexOf(" ", end) : end;
+  return body.slice(start, end).trim();
+}
+
+/**
+ * The search result's title: read by the writer but never cited, and
+ * returned with every citation. It carries what the writer must not guess:
+ * the kind of piece, the issue date, dates the text gives, and who is quoted.
+ */
+export function articleTitle(article: EvidenceArticle): string {
+  const type = trustedPieceType(article.facts);
+  const quotes = article.facts?.quotes ?? [];
+  const speakers = [
+    ...new Map(
+      quotes.filter((q) => q.speaker !== "unnamed").map((q) => [q.speaker, q.stance])
+    ).entries(),
+  ]
+    .slice(0, 4)
+    .map(([speaker, stance]) => (stance === "rebuts" ? `${speaker} (to rebut)` : speaker));
+  const rebutted = quotes
+    .filter((q) => q.stance === "rebuts")
+    .slice(0, 2)
+    .map((q) => `rebuts "${q.text.slice(0, 80)}" (${q.speaker})`);
+  return [
+    `${type ? `[${PIECE_TYPE_LABELS[type]}] ` : ""}${article.headline || "Untitled article"}`,
+    `issue of ${formatDate(article.editionDate)}`,
+    ...datedInText(article),
+    ...(speakers.length > 0 ? [`quotes ${speakers.join(", ")}`] : []),
+    ...rebutted,
+  ].join("; ");
+}
+
+/** The citable blocks of one article: its details, a letter's salutation, its text, its images. */
+function articleBlocks(article: EvidenceArticle, kind: EvidenceSet["kind"]): string[] {
+  const facts = article.facts;
+  const writerTitle =
+    facts?.pieceType === "column" && facts.pieceTypeSource === "rule"
+      ? facts.pieceTypeEvidence
+      : null;
+  // The headline is citable here; the search result's title is not.
+  const details = [
+    article.headline ? `Headline: ${article.headline}` : "",
+    `Issue of ${formatDate(article.editionDate)}`,
+    article.page ? `page ${article.page}` : "",
+    article.category ? `section: ${article.category}` : "",
+    article.byline ? `by ${article.byline}` : "",
+    writerTitle ? `writer's title: ${writerTitle}` : "",
+  ]
+    .filter(Boolean)
+    .join(", ");
+  const text = evidenceText(article, kind);
+  const salutation = facts?.salutation?.trim();
+  const opensWithIt =
+    salutation && text.trimStart().toLowerCase().startsWith(salutation.toLowerCase());
+  const images = article.imageUrls.map((url, i) => {
+    const caption = article.imageCaptions?.[i]?.trim();
+    return `${i + 1}. [${caption || "Untitled photo"}] ${mdSafeUrl(url)}`;
+  });
+  return [
+    `${details}.`,
+    ...(salutation && !opensWithIt ? [salutation] : []),
+    ...splitIntoBlocks(text),
+    ...(images.length > 0 ? [`Images:\n${images.join("\n")}`] : []),
+  ];
+}
+
+/** The article as the writer reads it, as plain text, for the prepared answers' claim check. */
+export function evidencePlainText(article: EvidenceArticle, kind: EvidenceSet["kind"]): string {
+  const page = article.page ? `, page ${article.page}` : "";
+  return `ARTICLE ${article.id}: ${articleTitle(article)}${page}\n${articleBlocks(article, kind)
+    .slice(1)
+    .join("\n")}`;
+}
+
 function holdingsLines(evidence: EvidenceSet): string[] {
   return evidence.periods.flatMap((period, i) => {
     const held = evidence.holdings[i];
     if (!held) return [];
     const label = period.label === "all" ? "1950–2006" : period.label;
-    if (held.editionCount === 0) return [`- ${label}: no issues in the archive`];
+    if (held.editionCount === 0) return [`${label}: the archive holds no issues.`];
     const dates = held.editionDates?.length
-      ? ` (${held.editionDates.map(formatDate).join("; ")})`
+      ? `: ${held.editionDates.map(formatDate).join("; ")}`
       : "";
     return [
-      `- ${label}: ${held.editionCount} issue${held.editionCount === 1 ? "" : "s"}, ${held.articleCount} articles${dates}`,
+      `${label}: the archive holds ${held.editionCount} issue${held.editionCount === 1 ? "" : "s"} (${held.articleCount} articles)${dates}.`,
     ];
   });
+}
+
+function timelineLines(timeline: TopicTimeline): string[] {
+  const { decades } = timeline;
+  if (decades.length === 0) return [];
+  const photos = (d: DecadeTimeline) =>
+    d.withPhotos > 0 && d.firstPhotoDate && d.lastPhotoDate
+      ? `${d.withPhotos} with photographs, from ${formatDate(d.firstPhotoDate)} to ${formatDate(d.lastPhotoDate)}`
+      : "none with photographs";
+  const total = decades.reduce((sum, d) => sum + d.articles, 0);
+  const withPhotos = decades.filter((d) => d.withPhotos > 0);
+  const all: DecadeTimeline = {
+    decade: "all",
+    articles: total,
+    withPhotos: withPhotos.reduce((sum, d) => sum + d.withPhotos, 0),
+    firstDate: decades[0].firstDate,
+    lastDate: decades[decades.length - 1].lastDate,
+    firstPhotoDate: withPhotos[0]?.firstPhotoDate ?? null,
+    lastPhotoDate: withPhotos[withPhotos.length - 1]?.lastPhotoDate ?? null,
+  };
+  return [
+    `Articles whose text matches the search words "${timeline.query}", counted over every article in the archive for the period asked about (articles that use the words, not every article on the topic):`,
+    ...decades.map(
+      (d) =>
+        `${d.decade}: ${d.articles} article${d.articles === 1 ? "" : "s"}, from ${formatDate(d.firstDate)} to ${formatDate(d.lastDate)}; ${photos(d)}.`
+    ),
+    `In all: ${total} articles from ${formatDate(all.firstDate)} to ${formatDate(all.lastDate)}; ${photos(all)}.`,
+  ];
+}
+
+/**
+ * Facts about what the archive holds, computed from the whole archive: the
+ * issues for each period, exact keyword counts, when a topic's articles and
+ * photographs ran, and a missing issue. The writer cites them like an article.
+ */
+export function archiveRecordLines(params: {
+  evidence: EvidenceSet;
+  requestedEditionDate?: string;
+}): string[] {
+  const { evidence, requestedEditionDate } = params;
+  const lines: string[] = [];
+  if (evidence.kind === "edition") {
+    const found = evidence.periods[0].startDate;
+    if (requestedEditionDate && requestedEditionDate !== found) {
+      lines.push(
+        `The archive has no issue dated ${formatDate(requestedEditionDate)}. The nearest issue it holds is ${formatDate(found)}.`
+      );
+    }
+  } else {
+    if (requestedEditionDate) {
+      lines.push(
+        `The archive has no issue dated ${formatDate(requestedEditionDate)} or within two weeks of it.`
+      );
+    }
+    lines.push(...holdingsLines(evidence));
+  }
+  const counts = evidence.mentionsByYear;
+  if (counts && counts.counts.some((c) => c.editions > 0)) {
+    lines.push(
+      `Articles that mention the words "${counts.query}", counted by year over every article in the archive (exact counts of articles that use the words, not of every article about the topic; read each year against how many issues survive):`,
+      ...counts.counts
+        .filter((c) => c.editions > 0)
+        .map(
+          (c) =>
+            `${c.year}: ${c.matchingArticles} of ${c.articles} articles (${c.editions} issue${c.editions === 1 ? "" : "s"} in the archive).`
+        )
+    );
+  }
+  if (evidence.topicTimeline) lines.push(...timelineLines(evidence.topicTimeline));
+  return lines;
+}
+
+const ARCHIVE_RECORDS_TITLE =
+  "Archive records: counts and dates computed from the whole archive, not from the articles here";
+
+/**
+ * What the writer reads, in order: every article, then the Archive records.
+ * The answer checks read the same list, so a citation's index names the same
+ * source in both.
+ */
+export function writerSources(params: {
+  evidence: EvidenceSet;
+  requestedEditionDate?: string;
+}): ReviewSource[] {
+  const { evidence } = params;
+  const sources: ReviewSource[] = evidence.articles.map((article) => ({
+    id: article.id,
+    title: articleTitle(article),
+    blocks: articleBlocks(article, evidence.kind),
+    article,
+  }));
+  const records = archiveRecordLines(params);
+  if (records.length > 0) {
+    sources.push({ id: ARCHIVE_RECORDS_SOURCE, title: ARCHIVE_RECORDS_TITLE, blocks: records });
+  }
+  return sources;
+}
+
+function toSearchResult(source: ReviewSource): Anthropic.SearchResultBlockParam {
+  return {
+    type: "search_result",
+    source: source.id,
+    title: source.title,
+    content: source.blocks.map((text) => ({ type: "text", text })),
+    citations: { enabled: true },
+  };
 }
 
 function lengthRule(type: QuestionType, evidence: EvidenceSet, visual: boolean): string {
@@ -209,7 +424,7 @@ function lengthRule(type: QuestionType, evidence: EvidenceSet, visual: boolean):
   return `About ${BROAD_WORDS} words.`;
 }
 
-/** The text that follows the search results: facts about the archive, then the question. */
+/** The text that follows the search results: how to read them, then the question. */
 export function buildWriterBrief(params: {
   question: string;
   questionType: QuestionType;
@@ -224,46 +439,29 @@ export function buildWriterBrief(params: {
   if (params.conversationContext) {
     sections.push(`CONVERSATION SO FAR:\n${params.conversationContext}`);
   }
-  const holdings = holdingsLines(evidence);
-  if (holdings.length > 0 && evidence.kind !== "edition") {
-    sections.push(
-      `ARCHIVE HOLDINGS (facts about what survives in the archive for each period the question covers):\n${holdings.join("\n")}`
-    );
-  }
   if (evidence.kind === "edition") {
     const found = evidence.periods[0].startDate;
     const note =
       params.requestedEditionDate && params.requestedEditionDate !== found
-        ? ` The archive has no issue dated ${formatDate(params.requestedEditionDate)}; this is the nearest one.`
+        ? " The archive has no issue on the date asked for; say so first, citing the Archive records."
         : "";
     sections.push(
-      `THE ISSUE: the search results are every article in the issue of ${formatDate(found)}, in page order.${note}`
+      `THE ISSUE: the articles are every article in the issue of ${formatDate(found)}, in page order.${note}`
     );
   }
   if (evidence.kind !== "edition" && params.requestedEditionDate) {
     sections.push(
-      `THE ISSUE: the archive has no issue dated ${formatDate(params.requestedEditionDate)} or within two weeks of it. Say so first; the search results come from a search of the whole archive instead.`
+      "THE ISSUE: the archive has no issue on the date asked for or within two weeks of it. Say so first, citing the Archive records; the articles come from a search of the whole archive instead."
     );
   }
   if (evidence.kind === "front-pages") {
     sections.push(
-      "THE ISSUES: the search results are lead stories from the front page of each issue in the period, in date order."
-    );
-  }
-  const counts = evidence.mentionsByYear;
-  if (counts && counts.counts.length > 0) {
-    const lines = counts.counts
-      .filter((c) => c.editions > 0)
-      .map(
-        (c) => `${c.year}: ${c.matchingArticles} of ${c.articles} articles (${c.editions} issues)`
-      );
-    sections.push(
-      `KEYWORD COUNTS (computed over every article in the archive containing the words "${counts.query}"; exact counts of articles that mention them, not of every article about the topic; read each year against how many issues survive):\n${lines.join("\n")}`
+      "THE ISSUES: the articles are lead stories from the front page of each issue in the period, in date order."
     );
   }
   if (params.coverage?.yearDigest) {
     sections.push(
-      `YEAR DIGEST (an editorial index of the year's coverage, for orientation only: base claims on the search results):\n${params.coverage.yearDigest}`
+      `YEAR DIGEST (an editorial index of the year's coverage, for orientation only: base claims on the articles):\n${params.coverage.yearDigest}`
     );
   }
   sections.push(`QUESTION: ${JSON.stringify(params.question)}`);
@@ -292,7 +490,7 @@ export function buildWriterRequest(params: {
       {
         role: "user",
         content: [
-          ...params.evidence.articles.map((a) => searchResult(a, params.evidence.kind)),
+          ...writerSources(params).map(toSearchResult),
           { type: "text", text: buildWriterBrief(params) },
         ],
       },
@@ -302,94 +500,38 @@ export function buildWriterRequest(params: {
 
 // ─── Citations → markers ─────────────────────────────────────────
 
-function citedIds(
+/** What one block cites: article ids in order, the Archive records, and where. */
+function addCitations(
+  piece: AnswerPiece,
   citations: ReadonlyArray<Anthropic.TextCitation> | null | undefined,
   articles: EvidenceArticle[]
-): string[] {
-  const ids: string[] = [];
+): void {
   for (const citation of citations ?? []) {
     if (citation.type !== "search_result_location") continue;
-    const id = articles[citation.search_result_index]?.id ?? citation.source;
-    if (id && !ids.includes(id)) ids.push(id);
-  }
-  return ids;
-}
-
-function marker(ids: string[]): string {
-  return ids.length > 0 ? ` [${ids.join(", ")}]` : "";
-}
-
-function hasCitation(citations: ReadonlyArray<Anthropic.TextCitation> | null | undefined): boolean {
-  return (citations ?? []).some((c) => c.type === "search_result_location");
-}
-
-// A period after these does not end a sentence ("Feb. 8", "Dr. Flemming").
-const ABBREVIATIONS = new Set([
-  "Jan", "Feb", "Mar", "Apr", "Jun", "Jul", "Aug", "Sep", "Sept", "Oct", "Nov", "Dec",
-  "Dr", "Mr", "Mrs", "Ms", "St", "Prof", "Rev", "Gen", "Sen", "Gov", "Lt", "Col", "Capt",
-  "Jr", "Sr", "No", "Mt", "Ft", "vs",
-]);
-
-/** End of the first complete sentence or line in `text`, its marker and spacing included; -1 if none yet. */
-function sentenceEnd(text: string): number {
-  const boundary = /[.!?]["”’')]*(?: \[[^\]\n]+\])?\s+|\n+/g;
-  for (let m = boundary.exec(text); m; m = boundary.exec(text)) {
-    if (m[0][0] === ".") {
-      const word = /([A-Za-z]+)$/.exec(text.slice(0, m.index))?.[1];
-      if (word && (word.length === 1 || ABBREVIATIONS.has(word))) continue;
+    const index = citation.search_result_index;
+    const id = articles[index]?.id;
+    if (id) {
+      if (!piece.ids.includes(id)) piece.ids.push(id);
+    } else if (citation.source === ARCHIVE_RECORDS_SOURCE) {
+      piece.archive = true;
     }
-    return m.index + m[0].length;
+    piece.refs.push({
+      result: index,
+      startBlock: citation.start_block_index,
+      endBlock: citation.end_block_index,
+      citedText: citation.cited_text,
+    });
   }
-  return -1;
 }
 
-const FRAMING_NAMES = /\b(?:The Transcript|Transcript|Ohio Wesleyan University|Ohio Wesleyan|OWU)\b/g;
-
-/** A sentence that names a date, figure, person, or place; headings, images, and framing are not. */
-function statesFact(sentence: string): boolean {
-  const line = sentence.trim();
-  if (!line || line.startsWith("#") || line.startsWith("![")) return false;
-  const text = line
-    .replace(/^(?:[-*>]|\d+\.)\s+/, "")
-    .replace(/[*_"“”‘’]/g, "")
-    .replace(FRAMING_NAMES, "");
-  if (/\d/.test(text)) return true;
-  return text
-    .split(/\s+/)
-    .slice(1)
-    .some((word) => /^[A-Z][a-z]/.test(word));
-}
-
-/**
- * Sentences that name a date, figure, person, or place and cite nothing,
- * logged to track unsupported lines. Hiding them was tried and cut true
- * summaries and the key line of "not in the archive" answers, so they are
- * only counted. A sentence split across blocks is cited when any part is.
- */
-export function uncitedFactSentences(
-  blocks: ReadonlyArray<{ text: string; cited: boolean }>
-): string[] {
-  const found: string[] = [];
-  let buffer = "";
-  let citedRanges: Array<[number, number]> = [];
-  const take = (end: number) => {
-    const sentence = buffer.slice(0, end);
-    const cited = citedRanges.some(([start, stop]) => start < end && stop > 0);
-    buffer = buffer.slice(end);
-    citedRanges = citedRanges
-      .map(([start, stop]): [number, number] => [start - end, stop - end])
-      .filter(([, stop]) => stop > 0);
-    if (!cited && statesFact(sentence)) found.push(sentence.trim());
-  };
-  for (const block of blocks) {
-    if (block.cited && block.text) {
-      citedRanges.push([buffer.length, buffer.length + block.text.length]);
-    }
-    buffer += block.text;
-    for (let end = sentenceEnd(buffer); end > 0; end = sentenceEnd(buffer)) take(end);
-  }
-  if (buffer) take(buffer.length);
-  return found;
+function pieceOf(
+  text: string,
+  citations: ReadonlyArray<Anthropic.TextCitation> | null | undefined,
+  articles: EvidenceArticle[]
+): AnswerPiece {
+  const piece: AnswerPiece = { text, ids: [], archive: false, refs: [] };
+  addCitations(piece, citations, articles);
+  return piece;
 }
 
 /** A finished message's text with markers after each cited passage (the batch path). */
@@ -397,10 +539,11 @@ export function answerTextFromContent(
   content: Anthropic.ContentBlock[],
   articles: EvidenceArticle[]
 ): string {
-  return content
-    .filter((block): block is Anthropic.TextBlock => block.type === "text")
-    .map((block) => `${block.text}${marker(citedIds(block.citations, articles))}`)
-    .join("");
+  return rawAnswerText(
+    content
+      .filter((block): block is Anthropic.TextBlock => block.type === "text")
+      .map((block) => pieceOf(block.text, block.citations, articles))
+  );
 }
 
 function lookupFor(articles: EvidenceArticle[]) {
@@ -427,9 +570,12 @@ export function answerConfidence(params: {
   citations: Citation[];
   evidence: EvidenceSet;
   truncated: boolean;
+  /** The answer cites the Archive records: exact counts, not a sample. */
+  archiveCited?: boolean;
 }): Confidence {
   const { citations, evidence } = params;
-  if (evidence.rankingDegraded || params.truncated || citations.length === 0) return "low";
+  if (evidence.rankingDegraded || params.truncated) return "low";
+  if (citations.length === 0) return params.archiveCited ? "medium" : "low";
   if (citations.length < 3) return "medium";
   if (evidence.periods.length > 1) {
     const periodOf = new Map(evidence.articles.map((a) => [a.id, a.period]));
@@ -479,6 +625,16 @@ export function noEvidenceAnswer(evidence: EvidenceSet): string {
 
 // ─── Streaming ───────────────────────────────────────────────────
 
+export interface ReviewSummary {
+  flags: ReviewFlag[];
+  cited: number;
+  unsupported: number;
+  contradicted: number;
+  checkMs: number;
+  /** The Archive records the writer could cite, for grading [archive] lines. */
+  archiveRecords?: string[];
+}
+
 export type WriterEvent =
   | { type: "delta"; text: string }
   | {
@@ -491,6 +647,9 @@ export type WriterEvent =
       firstTokenMs?: number;
       generationTimeMs: number;
       model: string;
+      review?: ReviewSummary;
+      /** The answer cites the Archive records. */
+      archiveCited?: boolean;
     };
 
 function failure(
@@ -537,7 +696,6 @@ export async function* writeAnswerStream(params: {
     op: "write.stream",
   });
   let settled = false;
-  let text = "";
   let firstTokenMs: number | undefined;
 
   try {
@@ -554,38 +712,28 @@ export async function* writeAnswerStream(params: {
 
     // Citations can arrive before, among, or after their block's text, so a
     // block's marker goes out when the block closes.
-    let blockIds: string[] = [];
-    let blockText = "";
-    let blockCited = false;
-    const blocks: Array<{ text: string; cited: boolean }> = [];
+    const pieces: AnswerPiece[] = [];
+    let piece = pieceOf("", null, articles);
     for await (const event of stream) {
       if (event.type === "content_block_start") {
-        const citations = event.content_block.type === "text" ? event.content_block.citations : null;
-        blockIds = citedIds(citations, articles);
-        blockCited = hasCitation(citations);
-        blockText = "";
+        piece = pieceOf(
+          "",
+          event.content_block.type === "text" ? event.content_block.citations : null,
+          articles
+        );
       } else if (event.type === "content_block_delta") {
         if (event.delta.type === "text_delta" && event.delta.text) {
           firstTokenMs ??= Date.now() - started;
-          text += event.delta.text;
-          blockText += event.delta.text;
+          piece.text += event.delta.text;
           yield { type: "delta", text: event.delta.text };
         } else if (event.delta.type === "citations_delta") {
-          blockCited ||= hasCitation([event.delta.citation]);
-          for (const id of citedIds([event.delta.citation], articles)) {
-            if (!blockIds.includes(id)) blockIds.push(id);
-          }
+          addCitations(piece, [event.delta.citation], articles);
         }
       } else if (event.type === "content_block_stop") {
-        const mark = marker(blockIds);
-        if (blockText) blocks.push({ text: `${blockText}${mark}`, cited: blockCited });
-        blockIds = [];
-        blockText = "";
-        blockCited = false;
-        if (mark) {
-          text += mark;
-          yield { type: "delta", text: mark };
-        }
+        if (piece.text) pieces.push(piece);
+        const mark = pieceMarker(piece.ids, piece.archive);
+        piece = pieceOf("", null, articles);
+        if (mark) yield { type: "delta", text: mark };
       }
     }
     const final = await stream.finalMessage();
@@ -599,6 +747,28 @@ export async function* writeAnswerStream(params: {
       op: "write.stream",
       evaluationCostAlreadyRecorded: Boolean(reservation),
     });
+    const streamedMs = Date.now() - started;
+
+    if (final.stop_reason === "refusal") {
+      yield failure(
+        "I can't write an answer to this question. Please try asking it another way.",
+        "server",
+        started,
+        model
+      );
+      return;
+    }
+
+    // Checks after the stream: the reader is already reading.
+    const uncited = uncitedFactSentences(pieces).map((s) => s.text.slice(0, 160));
+    const sources = writerSources(params);
+    const archiveRecords = sources.find((s) => s.id === ARCHIVE_RECORDS_SOURCE)?.blocks;
+    const review = await reviewAnswer({
+      pieces,
+      sources,
+      signal: params.signal,
+      requestId: params.requestId,
+    });
     const generationTimeMs = Date.now() - started;
     // eslint-disable-next-line no-console -- structured generation telemetry
     console.info(
@@ -611,24 +781,24 @@ export async function* writeAnswerStream(params: {
         model,
         effort: request.output_config?.effort,
         firstTokenMs,
+        streamedMs,
         generationTimeMs,
         stopReason: final.stop_reason,
         inputTokens: final.usage.input_tokens,
         outputTokens: final.usage.output_tokens,
-        uncitedSentences: uncitedFactSentences(blocks).map((sentence) => sentence.slice(0, 160)),
+        uncitedSentences: uncited,
+        review: {
+          checked: review.checked,
+          checkMs: review.checkMs,
+          cited: review.cited,
+          unsupported: review.unsupported,
+          contradicted: review.contradicted,
+          flags: review.flags,
+        },
       })
     );
 
-    if (final.stop_reason === "refusal") {
-      yield failure(
-        "I can't write an answer to this question. Please try asking it another way.",
-        "server",
-        started,
-        model
-      );
-      return;
-    }
-    const grounded = groundWrittenAnswer(text, articles);
+    const grounded = groundWrittenAnswer(review.text, articles);
     if (!grounded.answer) {
       yield failure(
         "I wasn't able to write an answer from the articles found. Please try rephrasing your question.",
@@ -638,15 +808,26 @@ export async function* writeAnswerStream(params: {
       );
       return;
     }
+    // An answer may rest on the Archive records alone: a count needs no article.
+    const archiveCited = grounded.answer.includes(ARCHIVE_MARKER);
     yield {
       type: "done",
       answer: grounded.answer,
       citations: grounded.citations,
-      outcome: grounded.citations.length > 0 ? "answered" : "no_evidence",
+      outcome: grounded.citations.length > 0 || archiveCited ? "answered" : "no_evidence",
+      archiveCited,
       truncated: final.stop_reason === "max_tokens",
       firstTokenMs,
       generationTimeMs,
       model,
+      review: {
+        flags: review.flags,
+        cited: review.cited,
+        unsupported: review.unsupported,
+        contradicted: review.contradicted,
+        checkMs: review.checkMs,
+        ...(archiveRecords ? { archiveRecords } : {}),
+      },
     };
   } catch (err) {
     clearTimeout(timeout);
