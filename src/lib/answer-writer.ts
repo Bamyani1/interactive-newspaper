@@ -55,6 +55,7 @@ HOW TO ANSWER
 - Lead with the answer: the main finding in the first sentence or two, then the detail that supports it.
 - Cite as you write: every sentence that states a fact from an article must cite a passage of that article. Mention only stories you cite; a story you would mention without citing, leave out. Never type source numbers, article ids, or "[Source N]": citations come from the passages you cite.
 - Report what an article says and no more: one letter is one writer's view, a proposal is not an outcome, and a tradition an article says will continue had not ended.
+- Name the kind of piece (letter, editorial, column, news story) only when its text or byline says so; the section name alone does not. Never cast doubt on what kind of piece it is. Credit a quotation to the person who said it, not to a writer who quotes it.
 - Date an event by when it happened, as the article states it ("last term", a letter dated Dec. 31). The publication date is when the paper reported it; when that is all you know, say "reported in January 1967".
 - Write about the newspaper and the campus, not about your search. Never say "the sources", "the search results", "the articles I found", "Source 3", or how many articles there are. Say "In 1968 The Transcript reported…" or "A 1972 letter to the editor argued…".
 - For a survey, trend, or comparison, use many of the articles, not a few: say what changed, what stayed the same, and when, in time order. Name the decade or year for every claim.
@@ -318,6 +319,79 @@ function marker(ids: string[]): string {
   return ids.length > 0 ? ` [${ids.join(", ")}]` : "";
 }
 
+function hasCitation(citations: ReadonlyArray<Anthropic.TextCitation> | null | undefined): boolean {
+  return (citations ?? []).some((c) => c.type === "search_result_location");
+}
+
+// A period after these does not end a sentence ("Feb. 8", "Dr. Flemming").
+const ABBREVIATIONS = new Set([
+  "Jan", "Feb", "Mar", "Apr", "Jun", "Jul", "Aug", "Sep", "Sept", "Oct", "Nov", "Dec",
+  "Dr", "Mr", "Mrs", "Ms", "St", "Prof", "Rev", "Gen", "Sen", "Gov", "Lt", "Col", "Capt",
+  "Jr", "Sr", "No", "Mt", "Ft", "vs",
+]);
+
+/** End of the first complete sentence or line in `text`, its marker and spacing included; -1 if none yet. */
+function sentenceEnd(text: string): number {
+  const boundary = /[.!?]["”’')]*(?: \[[^\]\n]+\])?\s+|\n+/g;
+  for (let m = boundary.exec(text); m; m = boundary.exec(text)) {
+    if (m[0][0] === ".") {
+      const word = /([A-Za-z]+)$/.exec(text.slice(0, m.index))?.[1];
+      if (word && (word.length === 1 || ABBREVIATIONS.has(word))) continue;
+    }
+    return m.index + m[0].length;
+  }
+  return -1;
+}
+
+const FRAMING_NAMES = /\b(?:The Transcript|Transcript|Ohio Wesleyan University|Ohio Wesleyan|OWU)\b/g;
+
+/** A sentence that names a date, figure, person, or place; headings, images, and framing are not. */
+function statesFact(sentence: string): boolean {
+  const line = sentence.trim();
+  if (!line || line.startsWith("#") || line.startsWith("![")) return false;
+  const text = line
+    .replace(/^(?:[-*>]|\d+\.)\s+/, "")
+    .replace(/[*_"“”‘’]/g, "")
+    .replace(FRAMING_NAMES, "");
+  if (/\d/.test(text)) return true;
+  return text
+    .split(/\s+/)
+    .slice(1)
+    .some((word) => /^[A-Z][a-z]/.test(word));
+}
+
+/**
+ * Sentences that name a date, figure, person, or place and cite nothing,
+ * logged to track unsupported lines. Hiding them was tried and cut true
+ * summaries and the key line of "not in the archive" answers, so they are
+ * only counted. A sentence split across blocks is cited when any part is.
+ */
+export function uncitedFactSentences(
+  blocks: ReadonlyArray<{ text: string; cited: boolean }>
+): string[] {
+  const found: string[] = [];
+  let buffer = "";
+  let citedRanges: Array<[number, number]> = [];
+  const take = (end: number) => {
+    const sentence = buffer.slice(0, end);
+    const cited = citedRanges.some(([start, stop]) => start < end && stop > 0);
+    buffer = buffer.slice(end);
+    citedRanges = citedRanges
+      .map(([start, stop]): [number, number] => [start - end, stop - end])
+      .filter(([, stop]) => stop > 0);
+    if (!cited && statesFact(sentence)) found.push(sentence.trim());
+  };
+  for (const block of blocks) {
+    if (block.cited && block.text) {
+      citedRanges.push([buffer.length, buffer.length + block.text.length]);
+    }
+    buffer += block.text;
+    for (let end = sentenceEnd(buffer); end > 0; end = sentenceEnd(buffer)) take(end);
+  }
+  if (buffer) take(buffer.length);
+  return found;
+}
+
 /** A finished message's text with markers after each cited passage (the batch path). */
 export function answerTextFromContent(
   content: Anthropic.ContentBlock[],
@@ -481,27 +555,37 @@ export async function* writeAnswerStream(params: {
     // Citations can arrive before, among, or after their block's text, so a
     // block's marker goes out when the block closes.
     let blockIds: string[] = [];
+    let blockText = "";
+    let blockCited = false;
+    const blocks: Array<{ text: string; cited: boolean }> = [];
     for await (const event of stream) {
       if (event.type === "content_block_start") {
-        blockIds =
-          event.content_block.type === "text"
-            ? citedIds(event.content_block.citations, articles)
-            : [];
+        const citations = event.content_block.type === "text" ? event.content_block.citations : null;
+        blockIds = citedIds(citations, articles);
+        blockCited = hasCitation(citations);
+        blockText = "";
       } else if (event.type === "content_block_delta") {
         if (event.delta.type === "text_delta" && event.delta.text) {
           firstTokenMs ??= Date.now() - started;
           text += event.delta.text;
+          blockText += event.delta.text;
           yield { type: "delta", text: event.delta.text };
         } else if (event.delta.type === "citations_delta") {
+          blockCited ||= hasCitation([event.delta.citation]);
           for (const id of citedIds([event.delta.citation], articles)) {
             if (!blockIds.includes(id)) blockIds.push(id);
           }
         }
-      } else if (event.type === "content_block_stop" && blockIds.length > 0) {
+      } else if (event.type === "content_block_stop") {
         const mark = marker(blockIds);
-        text += mark;
+        if (blockText) blocks.push({ text: `${blockText}${mark}`, cited: blockCited });
         blockIds = [];
-        yield { type: "delta", text: mark };
+        blockText = "";
+        blockCited = false;
+        if (mark) {
+          text += mark;
+          yield { type: "delta", text: mark };
+        }
       }
     }
     const final = await stream.finalMessage();
@@ -531,6 +615,7 @@ export async function* writeAnswerStream(params: {
         stopReason: final.stop_reason,
         inputTokens: final.usage.input_tokens,
         outputTokens: final.usage.output_tokens,
+        uncitedSentences: uncitedFactSentences(blocks).map((sentence) => sentence.slice(0, 160)),
       })
     );
 

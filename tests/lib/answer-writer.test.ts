@@ -10,6 +10,7 @@ import {
   groundWrittenAnswer,
   noEvidenceAnswer,
   splitIntoBlocks,
+  uncitedFactSentences,
 } from "@/src/lib/answer-writer";
 import type { EvidenceArticle, EvidenceSet } from "@/src/lib/evidence";
 
@@ -102,6 +103,30 @@ describe("citation markers", () => {
       "text",
     ]);
     expect(request).not.toHaveProperty("output_config.format");
+  });
+});
+
+// Graders found uncited asides ("in 2000 the trustees' budgets…") in 3 of
+// the 5 answers that failed Supported; they are logged to track them.
+describe("uncitedFactSentences", () => {
+  it("finds uncited sentences that name a date or a name, not framing", () => {
+    expect(
+      uncitedFactSentences([
+        { text: "Tuition rose. [1960-02-02-2] ", cited: true },
+        { text: "In 2000 the trustees tied pay to tuition. Costs kept climbing.", cited: false },
+      ])
+    ).toEqual(["In 2000 the trustees tied pay to tuition."]);
+  });
+
+  it("counts a sentence cited when any block of it is, and skips headings and images", () => {
+    expect(
+      uncitedFactSentences([
+        { text: "In Feb. 1968, ", cited: false },
+        { text: "students marched [1968-02-07-3]", cited: true },
+        { text: ". Then in 1970 Gov. Rhodes spoke.\n\n## 1970s\n\n", cited: false },
+        { text: "![Marchers](https://img.example/1.jpg)\n\nMore followed.", cited: false },
+      ])
+    ).toEqual(["Then in 1970 Gov. Rhodes spoke."]);
   });
 });
 
