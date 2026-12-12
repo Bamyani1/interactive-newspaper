@@ -74,6 +74,18 @@ export const RAG_MODEL_CONFIG = {
     model: RAG_PREPARED_ANSWER_MODEL,
     effort: "high" as Effort,
   },
+  answerCheck: {
+    // Checks the written answer after it has streamed: the reader is
+    // already reading, so speed matters more than depth.
+    model: RAG_GENERATION_MODEL,
+    effort: "low" as Effort,
+    thinking: { type: "disabled" } as Anthropic.ThinkingConfigParam,
+  },
+  articleFacts: {
+    // Reads every article once, offline, through the Batch API.
+    model: RAG_GENERATION_MODEL,
+    effort: "medium" as Effort,
+  },
 } as const;
 
 /**

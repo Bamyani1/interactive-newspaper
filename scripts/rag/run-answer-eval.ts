@@ -32,6 +32,19 @@ interface EvalQuestion {
   question: string;
   followUpOf?: string;
   expectedSourceIdsAny?: string[];
+  /** The errors a targeted question is built to catch: date, type, holder, scope. */
+  targets?: string[];
+  /** What a correct answer says, read from the database; for the grader. */
+  truth?: string;
+}
+
+interface AnswerReviewMeta {
+  flags?: Array<{ kind: string; sentence: string; detail?: string }>;
+  cited?: number;
+  unsupported?: number;
+  contradicted?: number;
+  checkMs?: number;
+  archiveRecords?: string[];
 }
 
 interface SourceRow {
@@ -44,6 +57,8 @@ interface Row {
   id: string;
   type: string;
   question: string;
+  targets?: string[];
+  truth?: string;
   httpStatus?: number;
   outcome?: string;
   errorKind?: string;
@@ -103,6 +118,8 @@ async function ask(base: string, q: EvalQuestion, sessionId?: string): Promise<R
     id: q.id,
     type: q.type,
     question: q.question,
+    ...(q.targets ? { targets: q.targets } : {}),
+    ...(q.truth ? { truth: q.truth } : {}),
     stages: {},
     stageDetails: {},
     totalMs: 0,
@@ -193,8 +210,12 @@ async function main() {
     }
     const row = await ask(args.base, q, parent?.sessionId);
     rows.push(row);
+    const review = row.meta?.answerReview as AnswerReviewMeta | undefined;
     console.log(
-      `${q.id.padEnd(22)} ${String(row.outcome).padEnd(12)} first word ${String(row.firstDeltaMs ?? "-").padStart(6)}ms  total ${String(row.totalMs).padStart(6)}ms  cites ${row.citations.length}  ${row.confidence ?? ""}`
+      `${q.id.padEnd(26)} ${String(row.outcome).padEnd(12)} first word ${String(row.firstDeltaMs ?? "-").padStart(6)}ms  total ${String(row.totalMs).padStart(6)}ms  cites ${row.citations.length}  ${row.confidence ?? ""}` +
+        (review
+          ? `  check +${review.cited ?? 0} cited, ${review.unsupported ?? 0} unsupported, ${review.contradicted ?? 0} contradicted, ${review.flags?.length ?? 0} flags`
+          : "")
     );
     await sleep(args.pace);
   }
@@ -220,9 +241,19 @@ async function main() {
 
   const firsts = rows.map((r) => r.firstDeltaMs).filter((v): v is number => v !== undefined);
   const totals = rows.map((r) => r.totalMs);
+  const reviews = rows
+    .map((r) => r.meta?.answerReview as AnswerReviewMeta | undefined)
+    .filter((r): r is AnswerReviewMeta => Boolean(r));
+  const sum = (pick: (r: AnswerReviewMeta) => number | undefined) =>
+    reviews.reduce((total, r) => total + (pick(r) ?? 0), 0);
   console.log(
     `\nfirst word: median ${median(firsts)}ms · total: median ${median(totals)}ms · ` +
       `answered ${rows.filter((r) => r.outcome === "answered").length}/${rows.length}`
+  );
+  console.log(
+    `answer check: ${sum((r) => r.cited)} lines cited; flagged ${sum((r) => r.unsupported)} unsupported, ` +
+      `${sum((r) => r.contradicted)} contradicted, ${sum((r) => r.flags?.length)} flags in all; ` +
+      `median ${median(reviews.map((r) => r.checkMs ?? 0))}ms after the stream`
   );
   if (spendBefore !== null && spendAfter !== null) {
     console.log(
@@ -265,9 +296,33 @@ async function renderAnswers(
       )) as Array<{ id: string; edition_date: string; headline: string; body_plain: string }>)
     : [];
   const byId = new Map(articles.map((a) => [a.id, a]));
+  // Piece types, for grading type errors; the table may not exist yet.
+  const types = ids.length
+    ? ((await sql
+        .query(
+          "SELECT article_id, piece_type, piece_type_source, piece_type_confidence FROM article_facts WHERE article_id = ANY($1::text[])",
+          [ids]
+        )
+        .catch(() => [])) as Array<{
+        article_id: string;
+        piece_type: string | null;
+        piece_type_source: string | null;
+        piece_type_confidence: number | null;
+      }>)
+    : [];
+  const typeOf = new Map(
+    types
+      .filter((t) => t.piece_type)
+      .map((t) => [
+        t.article_id,
+        `${t.piece_type} (${t.piece_type_source}${t.piece_type_confidence !== null ? ` ${t.piece_type_confidence}` : ""})`,
+      ])
+  );
   const out = [`# Answer eval: ${label}`, ""];
   for (const row of rows) {
     out.push(`## ${row.id} (${row.type})`, "", `**Q:** ${row.question}`, "");
+    if (row.targets?.length) out.push(`**Traps:** ${row.targets.join(", ")}`, "");
+    if (row.truth) out.push(`**Truth:** ${row.truth}`, "");
     out.push(
       `outcome ${row.outcome} · confidence ${row.confidence ?? "-"} · first word ${row.firstDeltaMs ?? "-"}ms · total ${row.totalMs}ms · evidence ${row.evidence.length} · cited ${row.citations.length}` +
         (row.expectedFound === undefined ? "" : ` · expected source cited: ${row.expectedFound}`),
@@ -276,10 +331,40 @@ async function renderAnswers(
     if (row.errorMessage) out.push(`**Error:** ${row.errorKind} — ${row.errorMessage}`, "");
     if (row.answer) out.push("**A:**", "", row.answer, "");
     if (row.followUps.length) out.push(`**Follow-ups:** ${row.followUps.join(" | ")}`, "");
+    const review = row.meta?.answerReview as AnswerReviewMeta | undefined;
+    if (review) {
+      out.push(
+        `**Answer check:** ${review.cited ?? 0} cited; flagged ${review.unsupported ?? 0} unsupported, ${review.contradicted ?? 0} contradicted; ${review.checkMs ?? "-"}ms`,
+        ""
+      );
+      for (const flag of review.flags ?? []) {
+        out.push(`- flag ${flag.kind}${flag.detail ? ` (${flag.detail})` : ""}: ${flag.sentence}`);
+      }
+      if (review.flags?.length) out.push("");
+      if (review.archiveRecords?.length) {
+        out.push(
+          "<details><summary>Archive records the writer could cite</summary>",
+          "",
+          ...review.archiveRecords.map((line) => `- ${line}`),
+          "",
+          "</details>",
+          ""
+        );
+      }
+    }
+    const cited = new Set(row.citations.map((c) => c.id));
+    const uncitedEvidence = row.evidence.filter((e) => !cited.has(e.id));
+    if (uncitedEvidence.length) {
+      out.push(
+        `**Other evidence the writer read (for faithfulness):** ${uncitedEvidence.map((e) => `${e.id} ${e.headline}`).join(" · ")}`,
+        ""
+      );
+    }
     for (const citation of row.citations) {
       const article = byId.get(citation.id);
+      const type = typeOf.get(citation.id);
       out.push(
-        `<details><summary>${citation.id} — ${citation.editionDate} — ${citation.headline}</summary>`,
+        `<details><summary>${citation.id} — ${citation.editionDate} — ${citation.headline}${type ? ` — ${type}` : ""}</summary>`,
         "",
         article?.body_plain ?? "(not in this database)",
         "",

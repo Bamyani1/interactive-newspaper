@@ -1280,6 +1280,95 @@ export async function countMentionsByYear(
   );
 }
 
+export interface DecadeTimeline {
+  /** "1960s". */
+  decade: string;
+  /** Articles whose text matches the keyword query. */
+  articles: number;
+  /** Of those, the ones that carry photographs. */
+  withPhotos: number;
+  firstDate: string;
+  lastDate: string;
+  firstPhotoDate: string | null;
+  lastPhotoDate: string | null;
+}
+
+/**
+ * When the archive's articles on a topic ran, decade by decade, over every
+ * article rather than the handful the writer reads: the facts behind "first",
+ * "last", "from 1963 to 2001" and "only". Matches the keyword query the way
+ * countMentionsByYear does, whole words included.
+ */
+export async function topicTimeline(
+  ftsQuery: string,
+  options: {
+    startDate?: string;
+    endDate?: string;
+    category?: string;
+    signal?: AbortSignal;
+    timeoutMs?: number;
+  } = {}
+): Promise<DecadeTimeline[]> {
+  return runWithDbTimeout(
+    "topicTimeline",
+    async (signal) => {
+      const rows = (await sql.query(
+        `WITH q AS (SELECT websearch_to_tsquery('english', $1) AS value),
+         m AS (
+           SELECT a.edition_date,
+                  jsonb_array_length(coalesce(a.image_urls, '[]'::jsonb)) > 0 AS has_photo
+             FROM articles a CROSS JOIN q
+            WHERE a.search_vector @@ q.value
+              AND ($2::text IS NULL OR a.edition_date >= $2)
+              AND ($3::text IS NULL OR a.edition_date <= $3)
+              AND ($4::text IS NULL OR a.category = $4)
+              AND NOT EXISTS (
+                SELECT 1 FROM unnest($5::text[]) AS p(pattern)
+                 WHERE concat_ws(' ', a.headline, a.body_plain) !~* p.pattern
+              )
+         )
+         SELECT left(edition_date, 3) || '0s' AS decade,
+                COUNT(*)::int AS articles,
+                COUNT(*) FILTER (WHERE has_photo)::int AS with_photos,
+                MIN(edition_date) AS first_date,
+                MAX(edition_date) AS last_date,
+                MIN(edition_date) FILTER (WHERE has_photo) AS first_photo,
+                MAX(edition_date) FILTER (WHERE has_photo) AS last_photo
+           FROM m
+          GROUP BY 1
+          ORDER BY 1`,
+        [
+          ftsQuery,
+          options.startDate ?? null,
+          options.endDate ?? null,
+          options.category ?? null,
+          countWordPatterns(ftsQuery),
+        ],
+        { fetchOptions: { signal } }
+      )) as Array<{
+        decade: string;
+        articles: number;
+        with_photos: number;
+        first_date: string;
+        last_date: string;
+        first_photo: string | null;
+        last_photo: string | null;
+      }>;
+      return rows.map((row) => ({
+        decade: row.decade,
+        articles: Number(row.articles),
+        withPhotos: Number(row.with_photos),
+        firstDate: row.first_date,
+        lastDate: row.last_date,
+        firstPhotoDate: row.first_photo,
+        lastPhotoDate: row.last_photo,
+      }));
+    },
+    options.timeoutMs ?? HYBRID_SEARCH_TIMEOUT_MS,
+    options.signal
+  );
+}
+
 export interface PeriodHoldings {
   startDate: string;
   endDate: string;

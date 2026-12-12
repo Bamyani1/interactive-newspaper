@@ -73,6 +73,9 @@ export const CANONICAL_TABLES: ReadonlyArray<{ name: string; kind: "reseedable" 
   { name: "api_rate_bucket", kind: "runtime" },
   { name: "year_digests", kind: "runtime" },
   { name: "prepared_answers", kind: "runtime" },
+  // Model output paid for once (rag:facts --extract); a reseed leaves it, and
+  // its body hash marks rows whose article text has changed.
+  { name: "article_facts", kind: "runtime" },
 ];
 
 export interface MigrationFile {

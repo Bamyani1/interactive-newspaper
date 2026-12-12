@@ -5,7 +5,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Prose, ProseCodeBlock } from "@/shared/ui/primitives";
 import { InlineAnswerImage } from "./InlineAnswerImage";
-import { linkCitations } from "../lib/citations";
+import { ANSWER_NOTES, linkCitations, type AnswerNote } from "../lib/citations";
 
 interface MarkdownProps {
   children: string;
@@ -54,6 +54,15 @@ const renderPre: React.FC<React.HTMLAttributes<HTMLPreElement> & { node?: unknow
 // and the ask-citation-link class. External links open in a new tab with
 // the usual safety attributes.
 const renderAnchor: React.FC<AnchorProps> = ({ href, children, ...rest }) => {
+  if (href && href.startsWith("#ask-note-")) {
+    const note = ANSWER_NOTES[href.slice("#ask-note-".length) as AnswerNote];
+    if (!note) return <>{children}</>;
+    return (
+      <span className="ask-answer-note" title={note.title} aria-label={note.title}>
+        {children}
+      </span>
+    );
+  }
   if (href && href.startsWith("#ask-source-")) {
     // The href already carries the turn-scoped element id, so take it
     // whole rather than reassembling it from a parsed index.

@@ -6,11 +6,12 @@ import type Anthropic from "@anthropic-ai/sdk";
 import {
   answerConfidence,
   answerTextFromContent,
+  articleTitle,
+  buildWriterBrief,
   buildWriterRequest,
   groundWrittenAnswer,
   noEvidenceAnswer,
   splitIntoBlocks,
-  uncitedFactSentences,
 } from "@/src/lib/answer-writer";
 import type { EvidenceArticle, EvidenceSet } from "@/src/lib/evidence";
 
@@ -106,27 +107,111 @@ describe("citation markers", () => {
   });
 });
 
-// Graders found uncited asides ("in 2000 the trustees' budgets…") in 3 of
-// the 5 answers that failed Supported; they are logged to track them.
-describe("uncitedFactSentences", () => {
-  it("finds uncited sentences that name a date or a name, not framing", () => {
-    expect(
-      uncitedFactSentences([
-        { text: "Tuition rose. [1960-02-02-2] ", cited: true },
-        { text: "In 2000 the trustees tied pay to tuition. Costs kept climbing.", cited: false },
-      ])
-    ).toEqual(["In 2000 the trustees tied pay to tuition."]);
+const words = (word: string, count: number) =>
+  Array.from({ length: count }, (_, i) => `${word} sentence ${i}.`).join(" ");
+
+describe("what the writer reads", () => {
+  const letter = article("1967-01-11-4", 0, {
+    headline: "On the draft",
+    bodyPlain: "I write to answer the dean. Dec. 31 John Heinzerling",
+    facts: {
+      pieceType: "letter",
+      pieceTypeSource: "rule",
+      pieceTypeConfidence: null,
+      pieceTypeEvidence: "Editor, the Transcript:",
+      salutation: "Editor, the Transcript:",
+      dates: [{ text: "Dec. 31", date: "1966-12-31", role: "signed" }],
+      quotes: [{ text: "why should we fight", speaker: "Dean Smith", stance: "rebuts" }],
+      figures: [],
+    },
   });
 
-  it("counts a sentence cited when any block of it is, and skips headings and images", () => {
-    expect(
-      uncitedFactSentences([
-        { text: "In Feb. 1968, ", cited: false },
-        { text: "students marched [1968-02-07-3]", cited: true },
-        { text: ". Then in 1970 Gov. Rhodes spoke.\n\n## 1970s\n\n", cited: false },
-        { text: "![Marchers](https://img.example/1.jpg)\n\nMore followed.", cited: false },
-      ])
-    ).toEqual(["Then in 1970 Gov. Rhodes spoke."]);
+  it("titles an article with its kind, issue date, signed date and rebutted quotation", () => {
+    expect(articleTitle(letter)).toBe(
+      '[Letter to the editor] On the draft; issue of January 11, 1967; signed Dec. 31 (December 31, 1966); quotes Dean Smith (to rebut); rebuts "why should we fight" (Dean Smith)'
+    );
+  });
+
+  it("notes a month and day in the text that falls in the year before the issue", () => {
+    const news = article("1967-01-11-5", 0, { headline: "Vigil", bodyPlain: "On Dec. 28 students held a vigil." });
+    expect(articleTitle(news)).toBe(
+      'Vigil; issue of January 11, 1967; its "Dec. 28" is December 28, 1966'
+    );
+  });
+
+  it("keeps the words around a date the title names, however long the article", () => {
+    const long = article("1970-01-07-10", 0, {
+      headline: "ROTC",
+      bodyPlain: `${words("Opening", 80)} The faculty voted on the issue Dec. 1. ${words("Later", 300)}`,
+      matchedPassages: [words("Matched", 200)],
+    });
+    const request = buildWriterRequest({
+      question: "When did the faculty vote?",
+      questionType: "lookup",
+      visual: false,
+      evidence: evidence({ articles: [long] }),
+    });
+    const [result] = request.messages[0].content as Array<{ content: Array<{ text: string }> }>;
+    expect(result.content.map((b) => b.text).join(" ")).toContain("voted on the issue Dec. 1.");
+  });
+
+  it("puts a salutation the body lacks in its own citable block", () => {
+    const request = buildWriterRequest({
+      question: "Q?",
+      questionType: "lookup",
+      visual: false,
+      evidence: evidence({ articles: [letter] }),
+    });
+    const [result] = request.messages[0].content as Array<{ content: Array<{ text: string }> }>;
+    expect(result.content.map((b) => b.text).slice(0, 2)).toEqual([
+      "Headline: On the draft, Issue of January 11, 1967, section: News.",
+      "Editor, the Transcript:",
+    ]);
+  });
+
+  it("sends holdings and keyword counts as a citable Archive records result, not in the brief", () => {
+    const params = {
+      question: "Q?",
+      questionType: "broad" as const,
+      visual: false,
+      evidence: evidence({
+        periods: [{ startDate: "1950-01-01", endDate: "1959-12-31", label: "1950s" }],
+        holdings: [{ startDate: "1950-01-01", endDate: "1959-12-31", editionCount: 30, articleCount: 412 }],
+        mentionsByYear: {
+          query: "draft",
+          counts: [{ year: "1955", editions: 3, articles: 40, matchingArticles: 2 }],
+        },
+      }),
+    };
+    const content = buildWriterRequest(params).messages[0].content as Array<{
+      type: string;
+      source?: string;
+      content?: Array<{ text: string }>;
+    }>;
+    const records = content.find((b) => b.source === "archive-records");
+
+    expect(content.map((b) => b.source ?? b.type).slice(-2)).toEqual(["archive-records", "text"]);
+    expect(records?.content?.map((b) => b.text)).toEqual([
+      "1950s: the archive holds 30 issues (412 articles).",
+      expect.stringContaining('Articles that mention the words "draft"'),
+      "1955: 2 of 40 articles (3 issues in the archive).",
+    ]);
+    expect(buildWriterBrief(params)).not.toContain("the archive holds 30 issues");
+  });
+
+  it("marks a passage that cites the Archive records", () => {
+    const content = [
+      {
+        type: "text",
+        text: "The archive holds 30 issues from the 1950s.",
+        citations: [
+          { type: "search_result_location", search_result_index: 3, source: "archive-records" },
+        ],
+      },
+    ] as unknown as Anthropic.ContentBlock[];
+    expect(answerTextFromContent(content, evidence().articles)).toBe(
+      "The archive holds 30 issues from the 1950s. [archive]"
+    );
   });
 });
 

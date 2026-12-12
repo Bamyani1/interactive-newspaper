@@ -40,7 +40,7 @@ const BATCH_DISCOUNT = 0.5;
 
 const CHECK_PROMPT = `You check an answer written from student-newspaper articles before it is published.
 
-The answer marks the articles each passage rests on with bracketed article ids, like [1972-03-15-4]. The articles are given in full, followed by the brief the writer had (archive holdings and keyword counts in the brief are facts the answer may state without an article).
+The answer marks the articles each passage rests on with bracketed article ids, like [1972-03-15-4], and marks passages that rest on the archive's own records with [archive]. The articles are given in full, followed by the archive records and the brief the writer had (the archive records are facts about what the archive holds that the answer may state without an article).
 
 List every problem:
 - a statement the cited articles do not say, or say differently (wrong name, date, number, place, or who said it);
@@ -193,14 +193,18 @@ async function main() {
     let step = await steps.next();
     while (!step.done) step = await steps.next();
     item.gathered = step.value;
-    item.brief = writer.buildWriterBrief({
+    const records = writer.archiveRecordLines({
+      evidence: item.gathered.evidence,
+      requestedEditionDate: item.gathered.plan.editionDate,
+    });
+    item.brief = `${records.length > 0 ? `ARCHIVE RECORDS:\n${records.join("\n")}\n\n` : ""}${writer.buildWriterBrief({
       question: item.question,
       questionType: item.gathered.plan.questionType,
       visual: item.gathered.plan.mode === "visual",
       evidence: item.gathered.evidence,
       coverage: item.gathered.coverage,
       requestedEditionDate: item.gathered.plan.editionDate,
-    });
+    })}`;
     const e = item.gathered.evidence;
     console.log(
       `  ${index + 1}. ${item.gathered.plan.questionType} · ${e.periods.length} period(s) · ${e.articles.length} articles · ${item.question}`
