@@ -15,10 +15,13 @@ vi.mock("@/src/lib/cost-tracker", () => ({
 }));
 
 import {
+  classYearOf,
   fallbackFtsQuery,
   normalizeFtsQuery,
   parseReformulationResponse,
   reformulateQuery,
+  withClassYear,
+  type ReformulatedQuery,
 } from "@/src/lib/query-reformulator";
 
 const reply = (text: string) => ({
@@ -501,5 +504,49 @@ describe("fallbackFtsQuery", () => {
 
   it("falls back to the raw question when every token is a stopword", () => {
     expect(fallbackFtsQuery("What is it about?")).toBe("What is it about?");
+  });
+});
+
+// Readers' own questions in production were class lookups ("class of 1989",
+// "tell me aboiut the class of 89"); the planner spanned them 1981-1985 or
+// 1982-1985 for the class of 1985 by turns.
+describe("class years", () => {
+  const overview: ReformulatedQuery = {
+    embeddingQuery: "q",
+    ftsQuery: "1989",
+    mode: "text",
+    complexity: "complex",
+    coverageIntent: "exhaustive",
+    questionType: "overview",
+    startDate: "1986-01-01",
+    endDate: "1989-12-31",
+  };
+
+  it("reads the class from any common spelling", () => {
+    expect(classYearOf("class of 1989")).toBe(1989);
+    expect(classYearOf("tell me aboiut the class of 89")).toBe(1989);
+    expect(classYearOf("The Class of '66")).toBe(1966);
+    expect(classYearOf("class of ’05")).toBe(2005);
+    expect(classYearOf("the class of 1920")).toBeNull();
+    expect(classYearOf("events in 1989")).toBeNull();
+  });
+
+  it("spans the class's years on campus, August to June", () => {
+    expect(withClassYear(overview, "class of 1989")).toMatchObject({
+      classYear: 1989,
+      startDate: "1985-08-01",
+      endDate: "1989-06-30",
+    });
+  });
+
+  it("finds the class in a rewritten follow-up", () => {
+    const followUp = { ...overview, embeddingQuery: "photographs of the class of 1989" };
+    expect(withClassYear(followUp, "show me photos of them")).toMatchObject({ classYear: 1989 });
+  });
+
+  it("keeps a span the question sets elsewhere", () => {
+    const reunion = { ...overview, startDate: "1995-01-01", endDate: "1995-12-31" };
+    expect(withClassYear(reunion, "the class of 1970 at its 1995 reunion")).toBe(reunion);
+    expect(withClassYear(overview, "events in 1989")).toBe(overview);
   });
 });

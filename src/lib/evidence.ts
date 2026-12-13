@@ -11,6 +11,7 @@
 import type { ArticleFacts } from "@/src/lib/article-facts";
 import {
   countMentionsByYear,
+  fetchClassStories,
   fetchEditionArticles,
   fetchFrontPageArticles,
   queryPeriodHoldings,
@@ -105,6 +106,8 @@ const FRONT_PAGE_PER_EDITION = 3;
 const FRONT_PAGE_TARGET = 30;
 /** A stretch of years short enough to read issue by issue. */
 const FRONT_PAGE_MAX_YEARS = 5;
+/** A class's own stories, at most. */
+const CLASS_STORY_LIMIT = 8;
 const EDITION_ARTICLE_LIMIT = 40;
 /** Below this many keyword hits a lookup also tries typo-tolerant matching. */
 const FUZZY_FALLBACK_BELOW = 5;
@@ -288,22 +291,29 @@ export async function gatherEditionEvidence(params: {
  */
 export async function gatherFrontPageEvidence(params: {
   filters: RetrievalFilters;
+  /** A class's years: its own stories join the lead stories. */
+  classYear?: number;
+  /** Photographs asked for: only articles that have them. */
+  visual?: boolean;
   signal: AbortSignal;
   requestId: string;
 }): Promise<EvidenceSet | null> {
   const range = wholeRange(params.filters);
   if (!params.filters.startDate || yearSpan(range) > FRONT_PAGE_MAX_YEARS) return null;
   const started = Date.now();
-  const [front, holdings] = await Promise.all([
+  const [front, holdings, classOwn] = await Promise.all([
     fetchFrontPageArticles({
       startDate: range.startDate,
       endDate: range.endDate,
       perEdition: FRONT_PAGE_PER_EDITION,
       category: params.filters.category,
+      withImages: params.visual,
       signal: params.signal,
     }),
     holdingsFor([range], params.filters, params.signal, params.requestId),
+    params.classYear ? classStories(params.classYear, params) : Promise.resolve([]),
   ]);
+  const target = params.visual ? EVIDENCE_TARGET.visual : FRONT_PAGE_TARGET;
   // Every issue's lead story before any issue's second story.
   const byRank = new Map<number, PlacedArticle[]>();
   const rankInEdition = new Map<string, number>();
@@ -312,17 +322,24 @@ export async function gatherFrontPageEvidence(params: {
     rankInEdition.set(article.editionDate, rank);
     byRank.set(rank, [...(byRank.get(rank) ?? []), article]);
   }
+  const taken = new Set(classOwn.map((a) => a.id));
   const chosen: PlacedArticle[] = [];
   for (const rank of [...byRank.keys()].sort((a, b) => a - b)) {
-    const room = FRONT_PAGE_TARGET - chosen.length;
+    const room = target - classOwn.length - chosen.length;
     if (room <= 0) break;
-    chosen.push(...spread(byRank.get(rank) ?? [], room));
+    chosen.push(...spread((byRank.get(rank) ?? []).filter((a) => !taken.has(a.id)), room));
   }
+  const articles = [
+    ...classOwn.map((a) => placed(a, 0)),
+    ...chosen.map((a) => placed(a, 0)),
+  ];
+  // No photograph in the span: the ranked search looks wider.
+  if (params.visual && articles.length === 0) return null;
   return {
     kind: "front-pages",
     periods: [range],
     holdings,
-    articles: chosen.map((a) => placed(a, 0)).sort(byDate),
+    articles: articles.sort(byDate),
     nearest: [],
     method: "none",
     candidatesSearched: front.length,
@@ -330,6 +347,32 @@ export async function gatherFrontPageEvidence(params: {
     retrievalTimeMs: Date.now() - started,
     rerankTimeMs: 0,
   };
+}
+
+/** A class's own stories, from fetchClassStories; when that fails, none. */
+async function classStories(
+  year: number,
+  params: { filters: RetrievalFilters; visual?: boolean; signal: AbortSignal; requestId: string }
+): Promise<PlacedArticle[]> {
+  return fetchClassStories({
+    classYear: year,
+    limit: CLASS_STORY_LIMIT,
+    category: params.filters.category,
+    withImages: params.visual,
+    signal: params.signal,
+  }).catch((err) => {
+    console.warn(
+      JSON.stringify({
+        level: "warn",
+        route: "/api/ask",
+        requestId: params.requestId,
+        stage: "retrieve",
+        msg: "class stories unavailable; continuing without them",
+        err: err instanceof Error ? err.message : String(err),
+      })
+    );
+    return [];
+  });
 }
 
 interface ScoredPool {

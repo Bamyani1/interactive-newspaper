@@ -70,6 +70,12 @@ export interface ReformulatedQuery {
   impliedEndDate?: string;
   /** The one issue the question names ("the January 13, 1960 issue"). */
   editionDate?: string;
+  /**
+   * The class the question names ("the class of 1989"). startDate/endDate
+   * then span its years on campus, from August of its first year to June of
+   * its last.
+   */
+  classYear?: number;
   /** Sub-topics of a many-part question ("praise and criticism"), searched separately. */
   facets?: SearchFacet[];
   /**
@@ -361,7 +367,7 @@ export async function reformulateQuery(
       { signal: opts.signal, requestId: opts.requestId }
     );
 
-    return parseReformulationResponse(messageText(response), fallback);
+    return withClassYear(parseReformulationResponse(messageText(response), fallback), originalQuestion);
   } catch (err) {
     const quota = isQuotaError(err);
     const isTimeout = isAbortError(err);
@@ -384,8 +390,36 @@ export async function reformulateQuery(
     // request will 429 too, so tell the reader to come back rather than
     // spending the budget on an answer built from a weakened query.
     if (quota) throw new QuotaExhaustedError("reformulate", err);
-    return fallback;
+    return withClassYear(fallback, originalQuestion);
   }
+}
+
+/** The class a text names: "class of 1989", "Class of '89", "class of 89". Null for none. */
+export function classYearOf(text: string): number | null {
+  const match = /\bclass\s+of\s+['’‘]?(\d{4}|\d{2})\b/i.exec(text);
+  if (!match) return null;
+  const n = Number(match[1]);
+  const year = match[1].length === 4 ? n : n >= 50 ? 1900 + n : 2000 + n;
+  // A class whose years on campus overlap the archive's 1950-2006.
+  return year >= 1950 && year <= 2010 ? year : null;
+}
+
+/**
+ * A class year means the class's years on campus: August of its first year
+ * to June of its last ("the class of 1989" -> Aug. 1985-June 1989). The
+ * planner gave such questions four or five calendar years by turns; code
+ * fixes the span. The rewritten query names the class in a follow-up ("show
+ * photos of them"). A question that also names other years ("the class of
+ * 1970 at its 1995 reunion") keeps the planner's span.
+ */
+export function withClassYear(plan: ReformulatedQuery, question: string): ReformulatedQuery {
+  const year =
+    classYearOf(question) ?? (plan.reformulationDegraded ? null : classYearOf(plan.embeddingQuery));
+  if (year === null) return plan;
+  const startYear = plan.startDate ? Number(plan.startDate.slice(0, 4)) : year - 4;
+  const endYear = plan.endDate ? Number(plan.endDate.slice(0, 4)) : year;
+  if (startYear < year - 5 || endYear > year) return plan;
+  return { ...plan, classYear: year, startDate: `${year - 4}-08-01`, endDate: `${year}-06-30` };
 }
 
 function buildReformulatorInput(question: string, history?: ConversationTurn[]): string {

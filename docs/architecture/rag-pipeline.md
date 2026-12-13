@@ -26,6 +26,7 @@ question
   └─ plan (Haiku) ∥ search of the reader's own words
        ├─ edition  → that issue's articles in page order (nearest issue within 14 days)
        ├─ overview → front-page lead stories of each issue, for spans of 5 years or fewer
+       │             (a class year adds the class's own stories, and reads its issues even for photos)
        └─ otherwise → search each period → one rank of the whole pool → per-period quotas
             └─ write with citations (Sonnet) ∥ follow-up suggestions (Haiku)
 ```
@@ -38,7 +39,7 @@ The planner returns:
 - `mode`: `text` or `visual`;
 - `questionType`: `lookup`, `broad`, `count`, `edition` or `overview` (`complexity` is derived from it);
 - `coverageIntent`: `none`, `absence`, `count`, or `exhaustive`;
-- `startDate` / `endDate`: filters only from years the question states (a class year means its four school years);
+- `startDate` / `endDate`: filters only from years the question states. A class year is set in code, not by the planner, which gave "the class of 1985" 1981–1985 or 1982–1985 by turns: `withClassYear` reads "class of 1989", "class of '89" or "class of 89" from the question (or from the rewritten query in a follow-up) and spans August of the class's first year to June of its last, recording `classYear`. A question that also names other years ("its 1995 reunion") keeps the planner's span;
 - `periods`: for explicit comparisons, up to three spans;
 - `impliedStartDate` / `impliedEndDate`: a span the question implies without stating it ("after Title IX"), which picks the decades searched but never filters;
 - `editionDate`: the issue an `edition` question names;
@@ -146,6 +147,8 @@ Retrieval results are not cached. A timeout or abort never launches duplicate wo
 ## Periods, ranking and evidence
 
 `src/lib/evidence.ts` decides what the writer reads.
+
+**A class year.** An `overview` naming a class reads the front pages of its years, as any short span does, plus up to eight of the class's own stories (`fetchClassStories`): any naming the class (from the spring before it arrives, when its acceptances are reported), and headlines on its arrival in the fall of its first year and its commencement in the spring of its last. Headlines, not text: "freshman" and "graduates" in article text matched sports and staff news. A request for photographs reads the same issues, only articles with photographs, 15 in all; with none, the ranked search runs instead. The writer is told the question means the class's years and to tell them in order from arrival to graduation, since its usual rule (say first what the archive lacks) made it open with "no article about the class as a group". Readers' own questions in production on 2026-12-11 were mostly class years.
 
 **Periods.** A comparison keeps the periods it names. A `broad`, `count` or `overview` question over more than three years is split into decades (clipped to the stated range); with no years, every decade from 1950 to 2006, or for an implied span, that span plus the ten years before it. A lookup is one search over the whole range or the filter; a year the question states also covers the four months after it, since an early-January issue often reports the year before and replies follow into spring (caller filters stay exact).
 
@@ -297,7 +300,7 @@ npm run rag:health     # read-only serving-filter check
 npm run rag:smoke      # live: posts every landing prompt at /api/ask (about 1¢ per question)
 ```
 
-Answer quality and speed are measured with `npm run rag:answer-eval -- --yes --label <run>` against a running server: the 20 questions in `tests/api/rag-answer-eval-questions.json` (ten across the question types: broad, count, a missing issue, year overview, a misspelled lookup, a follow-up, a false premise, photos; and ten targeted questions that each set a date, type, holder or scope trap, with the truth read from the database), recorded to `evaluation/answers/<label>/` with the full text of every cited article, the Archive records and what the answer check changed, and graded by hand against `scripts/rag/answer-eval-rubric.md` (sentence by sentence since version 2: citation recall, unsupported claims, citation precision, and the four targeted error counts). It costs about $1.50–2 per run.
+Answer quality and speed are measured with `npm run rag:answer-eval -- --yes --label <run>` against a running server: the 24 questions in `tests/api/rag-answer-eval-questions.json` (ten across the question types: broad, count, a missing issue, year overview, a misspelled lookup, a follow-up, a false premise, photos; ten targeted questions that each set a date, type, holder or scope trap, with the truth read from the database; and four class years, three in readers' own words), recorded to `evaluation/answers/<label>/` with the full text of every cited article, the Archive records and what the answer check changed, and graded by hand against `scripts/rag/answer-eval-rubric.md` (sentence by sentence since version 2: citation recall, unsupported claims, citation precision, and the four targeted error counts). It costs about $1.50–2 per run.
 
 Live golden questions are opt-in:
 
