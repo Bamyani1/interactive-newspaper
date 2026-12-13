@@ -281,6 +281,23 @@ describe("what the writer reads", () => {
     ]);
   });
 
+  it("tells a class year as the class's years on campus", () => {
+    const front = evidence({ kind: "front-pages" });
+    const brief = buildWriterBrief({
+      question: "class of 1989",
+      questionType: "overview",
+      visual: true,
+      evidence: front,
+      classYear: 1989,
+    });
+    expect(brief).toContain("the class of 1989's years at Ohio Wesleyan, fall 1985 to spring 1989");
+    expect(brief).toContain("A photograph from those years fits the question.");
+    expect(brief).not.toContain("THE ISSUES");
+    expect(
+      buildWriterBrief({ question: "1989", questionType: "overview", visual: false, evidence: front })
+    ).toContain("THE ISSUES");
+  });
+
   it("caps a broad answer's length", () => {
     expect(
       buildWriterBrief({ question: "Q?", questionType: "broad", visual: false, evidence: evidence() })
