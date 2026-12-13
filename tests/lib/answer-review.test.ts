@@ -95,6 +95,56 @@ describe("answerSentences", () => {
     );
   });
 
+  it("waits for a later block of the same sentence that cites the same article", () => {
+    expect(
+      rawAnswerText([
+        piece('He called it "the only right faith,"', ["1988-12-07-2"]),
+        piece(" and he described"),
+        piece(" discrimination on campus.", ["1988-12-07-2"]),
+        piece(" It was Dec. 1", ["1969-12-03-1"]),
+        piece(" (1969). Anderson wrote", []),
+        piece(" a letter.", ["1969-12-03-1"]),
+      ])
+    ).toBe(
+      'He called it "the only right faith," and he described discrimination on campus. [1988-12-07-2] It was Dec. 1 [1969-12-03-1] (1969). Anderson wrote a letter. [1969-12-03-1]'
+    );
+  });
+
+  it("shows the Archive records' marker once a sentence, like an article's chip", () => {
+    expect(
+      rawAnswerText([
+        piece("Parking peaked in 1986.", [], true),
+        piece(" The 1980s led per issue.", [], true),
+        piece(" A columnist paid $15.", ["1986-10-17-27"]),
+        piece("\n\n- 1990s: 14 articles.", [], true),
+        piece("\n- 2000s: 22 articles.", [], true),
+        piece("\n\nIt peaked in 1986.", [], true),
+      ])
+    ).toBe(
+      "Parking peaked in 1986. [archive] The 1980s led per issue. [archive] A columnist paid $15. [1986-10-17-27]\n\n- 1990s: 14 articles. [archive]\n- 2000s: 22 articles. [archive]\n\nIt peaked in 1986. [archive]"
+    );
+  });
+
+  it("puts a block's chip after each sentence it covers, not just its last", () => {
+    expect(
+      rawAnswerText([
+        piece("Then it fell", ["1960-02-02-2"]),
+        piece(". Jim Wuwert '97 answered it in a letter. He wrote to Gen. Smith.", ["1996-01-24-9"]),
+      ])
+    ).toBe(
+      "Then it fell [1960-02-02-2]. Jim Wuwert '97 answered it in a letter. [1996-01-24-9] He wrote to Gen. Smith. [1996-01-24-9]"
+    );
+  });
+
+  it("shows the marker once for a sentence cited in two blocks", () => {
+    expect(
+      rawAnswerText([
+        piece("The 1980s had 77 articles,", [], true),
+        piece(" the most of any decade.", [], true),
+      ])
+    ).toBe("The 1980s had 77 articles, [archive] the most of any decade.");
+  });
+
   it("keeps the offsets of the text without markers", () => {
     const pieces = [piece("Tuition rose.", ["1960-02-02-2"]), piece(" Then it fell.")];
     const [first, second] = answerSentences(pieces);
@@ -196,6 +246,153 @@ describe("rankSources", () => {
   });
 });
 
+describe("reviewAnswer repairs in code", () => {
+  const signal = new AbortController().signal;
+  const rewrite = async (sentence: string, id: string, text: string[]) =>
+    (
+      await reviewAnswer({
+        pieces: [piece(sentence, [id])],
+        sources: [source(id, [`Headline, issue of ${id.slice(0, 10)}.`, ...text])],
+        signal,
+        requestId: "fix",
+      })
+    ).text;
+  function withArticle(base: ReviewSource, fields: Partial<EvidenceArticle>): ReviewSource {
+    return { ...base, article: { ...base.article!, ...fields } };
+  }
+
+  beforeEach(() => {
+    create.mockReset();
+    create.mockResolvedValue({
+      content: [{ type: "text", text: JSON.stringify({ items: [] }) }],
+      usage: { input_tokens: 10, output_tokens: 10 },
+    });
+  });
+
+  // Graders' remaining date errors: the writer used the issue's month or
+  // year though the cited text's note dated the event earlier.
+  it("rewrites an opening issue month from the note the cited article gives", async () => {
+    const vote = source("1975-03-06-2", [
+      "Details.",
+      "The Publications Board voted unanimously last week [Feb. 24–28, 1975] to drop the yearbook.",
+    ]);
+    const review = await reviewAnswer({
+      pieces: [
+        piece("In March 1975, the Publications Board voted unanimously to drop the yearbook.", [
+          "1975-03-06-2",
+        ]),
+      ],
+      sources: [vote],
+      signal,
+      requestId: "fix1",
+    });
+    expect(review.text).toBe(
+      "In late February 1975, the Publications Board voted unanimously to drop the yearbook. [1975-03-06-2]"
+    );
+    expect(review.flags).toContainEqual({
+      kind: "issue_month_corrected",
+      sentence: "In March 1975, the Publications Board voted unanimously to drop the yearbook.",
+      detail: "In late February 1975",
+    });
+  });
+
+  it("rewrites an opening issue year to the term a note on the same name gives", async () => {
+    expect(
+      await rewrite(
+        'In 1968, pickets carrying "Burn Draft Cards" signs met Gen. Curtis LeMay.',
+        "1968-01-31-4",
+        [
+          "While here, LeMay was met by pickets.",
+          "LeMay noted during his visit here last term [fall 1967] that professors cause unrest.",
+          "On Nov. 16 [1967] in Washington students turned in their draft cards.",
+        ]
+      )
+    ).toBe(
+      'In fall 1967, pickets carrying "Burn Draft Cards" signs met Gen. Curtis LeMay. [1968-01-31-4]'
+    );
+  });
+
+  it("leaves the issue date on the piece, a plan, a telling, or another matter", async () => {
+    const id = "1975-03-06-2";
+    const vote = "The Publications Board voted last week [Feb. 24–28, 1975] to drop the yearbook.";
+    const cases: Array<[string, string[]]> = [
+      ["In March 1975, the Transcript reported the board's vote.", [vote]],
+      ["In March 1975, the Publications Board was to vote again.", [vote]],
+      [
+        "In March 1975, students faced fines for parking.",
+        ["Dean Wolf told the Transcript last week [Feb. 24–28, 1975] that students parking illegally face fines."],
+      ],
+      [
+        "In March 1975, the yearbook staff resigned in protest.",
+        ["The Publications Board met last week [Feb. 24–28, 1975].", "The yearbook staff resigned in protest Monday."],
+      ],
+    ];
+    for (const [sentence, text] of cases) {
+      expect(await rewrite(sentence, id, text)).toBe(`${sentence} [${id}]`);
+    }
+  });
+
+  it("cites a line about an embedded photograph to the article with that photo", async () => {
+    const url = "https://img.example/1988-02-10/images/0001_Page 1_img1.webp";
+    const rally = withArticle(source("1988-02-10-12", ["Details.", "Body."]), {
+      imageUrls: [url],
+      imageCaptions: ["Senior Jonathan Morris and Trustee William E. Smith talk about divestment."],
+    });
+    const embed = "![Morris and Smith](https://img.example/1988-02-10/images/0001_Page%201_img1.webp)";
+    const review = await reviewAnswer({
+      pieces: [
+        piece(
+          `The photograph shows senior Jonathan Morris and Trustee William E. Smith talking about divestment.\n${embed}`
+        ),
+      ],
+      sources: [rally],
+      signal,
+      requestId: "fix4",
+    });
+    expect(review.text).toBe(
+      `The photograph shows senior Jonathan Morris and Trustee William E. Smith talking about divestment. [1988-02-10-12]\n${embed}`
+    );
+    expect(review.cited).toBe(1);
+  });
+
+  it("cites a line naming one article's writer before what they wrote", async () => {
+    const letter = withArticle(source("1989-02-01-12", ["Details.", "Body."]), {
+      byline: "Meridith Weiss '92",
+    });
+    const column = withArticle(source("1988-11-30-3", ["Details.", "Body."]), {
+      byline: "Thomas Andary",
+    });
+    const review = await reviewAnswer({
+      pieces: [
+        piece("Andary's column called it a crisis.", ["1988-11-30-3"]),
+        piece(" Meridith Weiss '92 answered him in a letter to the editor."),
+        piece(" A letter answered Weiss."),
+      ],
+      sources: [column, letter],
+      signal,
+      requestId: "fix5",
+    });
+    expect(review.text).toBe(
+      "Andary's column called it a crisis. [1988-11-30-3] Meridith Weiss '92 answered him in a letter to the editor. [1989-02-01-12] A letter answered Weiss."
+    );
+  });
+
+  it("picks between two pieces by one writer by the date the line gives", async () => {
+    const byline = "Jim Wuwert '97";
+    const october = withArticle(source("1995-10-25-19", ["Details.", "Body."]), { byline });
+    const january = withArticle(source("1996-01-24-9", ["Details.", "Body."]), { byline });
+    const review = await reviewAnswer({
+      pieces: [piece("Jim Wuwert '97 answered in a letter published January 24, 1996.")],
+      sources: [october, january],
+      signal,
+      requestId: "fix6",
+    });
+    expect(review.text).toBe(
+      "Jim Wuwert '97 answered in a letter published January 24, 1996. [1996-01-24-9]"
+    );
+  });
+});
+
 describe("reviewAnswer", () => {
   const tuition = source("1960-02-02-2", [
     "Headline: Tuition, Issue of February 2, 1960.",
@@ -250,6 +447,35 @@ describe("reviewAnswer", () => {
     });
     expect(create.mock.calls[0][0].messages[0].content).toContain("1980s: 38 articles");
     expect(review.text).toBe("The 1950s ran the most homecoming stories, 67 in 30 issues. [archive]");
+  });
+
+  // Graders found the check's wrong citations on summary lines: "The 1985
+  // coverage centered on…" cited to one unrelated story.
+  it("never offers an article for a line summing up coverage or a decade", async () => {
+    const records: ReviewSource = {
+      id: "archive-records",
+      title: "Archive records",
+      blocks: ["1950s: 67 articles in 30 issues."],
+    };
+    create.mockResolvedValue(reply([]));
+    const summary = await reviewAnswer({
+      pieces: [piece("The Transcript's 1985 coverage centered on Trustees and tuition.")],
+      sources: [tuition],
+      signal,
+      requestId: "r-sum",
+    });
+    expect(create).not.toHaveBeenCalled();
+    expect(summary.text).toBe("The Transcript's 1985 coverage centered on Trustees and tuition.");
+
+    await reviewAnswer({
+      pieces: [piece("By the 1960s Trustees kept raising tuition.")],
+      sources: [tuition, records],
+      signal,
+      requestId: "r-sum2",
+    });
+    const prompt = create.mock.calls[0][0].messages[0].content as string;
+    expect(prompt).toContain("1950s: 67 articles");
+    expect(prompt).not.toContain("Trustees raised tuition");
   });
 
   it("leaves the sentence alone when the quoted evidence isn't in the passage", async () => {

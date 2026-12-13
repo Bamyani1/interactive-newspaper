@@ -285,7 +285,7 @@ describe("answers without evidence", () => {
     expect(labels(events)).not.toContain("stage:generate");
     expect(mocks.writeAnswerStream).not.toHaveBeenCalled();
     expect(result).toMatchObject({ outcome: "no_evidence", confidence: "low" });
-    expect(result.answer).toMatch(/couldn't find/);
+    expect(result.answer).toMatch(/No article in the archive answers this/);
     expect(result.sourceArticles.map((s) => s.id)).toEqual(["1999-01-01-5"]);
   });
 

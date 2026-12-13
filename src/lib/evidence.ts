@@ -24,7 +24,11 @@ import {
   type YearMentionCount,
 } from "@/src/lib/db";
 import { embedQuery } from "@/src/lib/embeddings";
-import { fallbackFtsQuery, type ReformulatedQuery } from "@/src/lib/query-reformulator";
+import {
+  fallbackFtsQuery,
+  normalizeFtsQuery,
+  type ReformulatedQuery,
+} from "@/src/lib/query-reformulator";
 import { rerankArticles, voyageRelevanceScores, type RankedArticle } from "@/src/lib/reranker";
 import {
   retrieveCandidates,
@@ -433,6 +437,22 @@ export interface CandidatePool {
   retrievalTimeMs: number;
 }
 
+const PHOTO_WORDS_RE = /\b(?:photo(?:graph)?s?|photographed|photography|pictures?|images?|pics?)\b/gi;
+
+/**
+ * The words counted over the whole archive. Photographs are counted from the
+ * articles' images, never from the word: an article must contain every word
+ * counted, and few say "photograph".
+ */
+export function countedWords(ftsQuery: string): string {
+  return normalizeFtsQuery(
+    ftsQuery.replace(PHOTO_WORDS_RE, " ").replace(/"([^"]*)"/g, (_, inner: string) => {
+      const words = inner.replace(/\s+/g, " ").trim();
+      return words ? `"${words}"` : " ";
+    })
+  );
+}
+
 /**
  * Searches each period for the main query and its sub-topics and merges in
  * the speculative search on the raw question.
@@ -476,19 +496,21 @@ export async function collectCandidates(params: SearchParams): Promise<Candidate
       })
     )
   );
+  const counted = countedWords(plan.ftsQuery);
   const countsPromise =
-    plan.questionType === "count"
-      ? countMentionsByYear(plan.ftsQuery, {
+    plan.questionType === "count" && counted
+      ? countMentionsByYear(counted, {
           startDate: filters.startDate,
           endDate: filters.endDate,
           category: filters.category,
           signal,
         }).catch(() => null)
       : Promise.resolve(null);
-  // Broad and photo answers say when a topic ran; a sample can't tell them.
+  // Broad, photo and count answers say when a topic ran (first, last, its
+  // photographs); a sample can't tell them.
   const timelinePromise =
-    size !== "lookup" && plan.questionType !== "count" && plan.ftsQuery
-      ? topicTimeline(plan.ftsQuery, {
+    (size !== "lookup" || plan.questionType === "count") && counted
+      ? topicTimeline(counted, {
           startDate: filters.startDate,
           endDate: filters.endDate,
           category: filters.category,
@@ -537,9 +559,9 @@ export async function collectCandidates(params: SearchParams): Promise<Candidate
     holdings,
     candidates,
     seen: new Set(pool.keys()),
-    ...(counts ? { mentionsByYear: { query: plan.ftsQuery, counts } } : {}),
+    ...(counts ? { mentionsByYear: { query: counted, counts } } : {}),
     ...(timeline && timeline.length > 0
-      ? { topicTimeline: { query: plan.ftsQuery, decades: timeline } }
+      ? { topicTimeline: { query: counted, decades: timeline } }
       : {}),
     method: methodOf(results),
     visual,

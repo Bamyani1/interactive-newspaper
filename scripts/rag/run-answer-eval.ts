@@ -20,6 +20,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { flattenCitations, orderSourcesByCitation } from "@/src/features/ask-archive/lib/citations";
 import { ensureLocalShim } from "../db/lib/local-shim.mjs";
 import { loadLocalEnv } from "../lib/local-env";
 
@@ -329,7 +330,11 @@ async function renderAnswers(
       ""
     );
     if (row.errorMessage) out.push(`**Error:** ${row.errorKind} — ${row.errorMessage}`, "");
-    if (row.answer) out.push("**A:**", "", row.answer, "");
+    // Chips as the site shows them: [n] is the n-th source, numbered in the
+    // order the answer first cites them.
+    const numbered = orderSourcesByCitation(row.sources, row.answer ?? "");
+    const number = new Map(numbered.map((source, i) => [source.id, i + 1]));
+    if (row.answer) out.push("**A:**", "", flattenCitations(row.answer, number), "");
     if (row.followUps.length) out.push(`**Follow-ups:** ${row.followUps.join(" | ")}`, "");
     const review = row.meta?.answerReview as AnswerReviewMeta | undefined;
     if (review) {
@@ -364,7 +369,7 @@ async function renderAnswers(
       const article = byId.get(citation.id);
       const type = typeOf.get(citation.id);
       out.push(
-        `<details><summary>${citation.id} — ${citation.editionDate} — ${citation.headline}${type ? ` — ${type}` : ""}</summary>`,
+        `<details><summary>${number.has(citation.id) ? `[${number.get(citation.id)}] ` : ""}${citation.id} — ${citation.editionDate} — ${citation.headline}${type ? ` — ${type}` : ""}</summary>`,
         "",
         article?.body_plain ?? "(not in this database)",
         "",
