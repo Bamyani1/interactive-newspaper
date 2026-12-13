@@ -1,53 +1,912 @@
 {
-  "generatedAt": null,
-  "model": null,
+  "generatedAt": "2026-12-13T22:43:10.356Z",
+  "model": "claude-haiku-5-5",
   "buildings": {
     "elliott-hall": {
-      "stories": [],
+      "stories": [
+        {
+          "articleId": "1980-02-14-24",
+          "editionDate": "1980-02-14",
+          "headline": "Historic plate depicts 'Mansion House' scene",
+          "kind": "about",
+          "reason": "Elliott Hall's origins as the Mansion House health resort are traced through a historic Staffordshire china plate."
+        },
+        {
+          "articleId": "1980-10-09-19",
+          "editionDate": "1980-10-09",
+          "headline": "3 OWU Buildings Listed As Architectural Landmarks",
+          "kind": "about",
+          "reason": "Elliott Hall, a former hotel from 1833, is listed as a historic Greek Revival landmark and was moved once."
+        },
+        {
+          "articleId": "1990-08-23-6",
+          "editionDate": "1990-08-23",
+          "headline": "Elliott Hall close to completion",
+          "kind": "about",
+          "reason": "Elliott Hall's renovation, funded by a $1 million gift, is nearing completion this fall."
+        },
+        {
+          "articleId": "1990-10-24-7",
+          "editionDate": "1990-10-24",
+          "headline": "University President David Warren Holds the Ribbon",
+          "kind": "about",
+          "reason": "Elliott Hall is rededicated after a $1.2 million gift from alumni funded its renovation."
+        },
+        {
+          "articleId": "1995-09-06-2",
+          "editionDate": "1995-09-06",
+          "headline": "Gray Chapel roof collapses two weeks before school begins",
+          "kind": "about",
+          "reason": "Summer rains and a plugged air conditioner caused roof leaks and repairs in Elliott Hall after renovation."
+        }
+      ],
       "excluded": []
     },
     "stuyvesant-hall": {
-      "stories": [],
+      "stories": [
+        {
+          "articleId": "1959-01-14-60",
+          "editionDate": "1959-01-14",
+          "headline": "'Bermuda' Hop Planned",
+          "kind": "moment",
+          "reason": "Students plan a Bermuda shorts dance in Stuyvesant Hall, though no date is set yet."
+        },
+        {
+          "articleId": "1965-04-28-19",
+          "editionDate": "1965-04-28",
+          "headline": "Local Youth Charged For Window Peeping",
+          "kind": "moment",
+          "reason": "A peeping suspect is caught on a car hood looking into a Stuyvesant Hall shower room."
+        },
+        {
+          "articleId": "1970-04-08-51",
+          "editionDate": "1970-04-08",
+          "headline": "Bars Insure Safety In Women's Dorm",
+          "kind": "about",
+          "reason": "Security bars are installed on ground floor windows of Stuyvesant Hall to protect women residents from disturbances."
+        },
+        {
+          "articleId": "1980-01-31-5",
+          "editionDate": "1980-01-31",
+          "headline": "New Stuy Security Policy; ID's Checked After 11:30",
+          "kind": "about",
+          "reason": "Stuyvesant Hall adopts new security rules restricting after-11:30 p.m. entry to residents and escorted guests."
+        },
+        {
+          "articleId": "1983-02-03-2",
+          "editionDate": "1983-02-03",
+          "headline": "Stuy Test Furniture Arrives",
+          "kind": "about",
+          "reason": "Test furniture for Stuyvesant Hall rooms arrives, and trustees will decide whether to refurnish the hall."
+        },
+        {
+          "articleId": "1983-02-24-1",
+          "editionDate": "1983-02-24",
+          "headline": "No Off-Campus, Austin Saved",
+          "kind": "about",
+          "reason": "Stuyvesant Hall will close for a year of major renovation starting 1984-85, with all new furniture bought for its rooms."
+        },
+        {
+          "articleId": "1983-09-15-33",
+          "editionDate": "1983-09-15",
+          "headline": "Stuy Safer, Stylish After Renovations",
+          "kind": "about",
+          "reason": "Stuyvesant Hall gets a large renovation with fresh paint, fire doors, new beds, desks, and parking repairs."
+        },
+        {
+          "articleId": "1987-10-14-5",
+          "editionDate": "1987-10-14",
+          "headline": "Stuy Latest Fire Alarm Victim",
+          "kind": "about",
+          "reason": "Repeated false fire alarms in Stuyvesant Hall anger residents, who complain of cold nights and lost sleep."
+        },
+        {
+          "articleId": "1988-04-13-4",
+          "editionDate": "1988-04-13",
+          "headline": "This is where the Stuyvesant fountain stood",
+          "kind": "about",
+          "reason": "A courtyard fountain at Stuyvesant Hall was toppled by students in March 1988 and its history is recounted."
+        },
+        {
+          "articleId": "1996-03-20-7",
+          "editionDate": "1996-03-20",
+          "headline": "Community damage costs high for Stuy residents",
+          "kind": "about",
+          "reason": "Stuyvesant Hall has the campus's highest community damage charges, and residents question the fines."
+        },
+        {
+          "articleId": "1997-08-27-0",
+          "editionDate": "1997-08-27",
+          "headline": "OWU takes on a new look",
+          "kind": "about",
+          "reason": "Stuyvesant Hall gets a summer facelift with repainting, new plumbing, stair wells, and internet outlets."
+        },
+        {
+          "articleId": "2000-02-02-11",
+          "editionDate": "2000-02-02",
+          "headline": "Health Center, Student Fitness Center To Move To Stuyvesant Cafeteria",
+          "kind": "about",
+          "reason": "The old Stuyvesant cafeteria is being renovated to hold the health center and a fitness center."
+        }
+      ],
       "excluded": []
     },
     "sanborn-hall": {
-      "stories": [],
+      "stories": [
+        {
+          "articleId": "1950-03-15-13",
+          "editionDate": "1950-03-15",
+          "headline": "Chamber Music Concert Saturday",
+          "kind": "moment",
+          "reason": "Internationally famed Pascal String Quartet opens the chamber music festival in Sanborn Hall."
+        },
+        {
+          "articleId": "1960-05-04-60",
+          "editionDate": "1960-05-04",
+          "headline": "Quartet Outstanding",
+          "kind": "moment",
+          "reason": "Alard String Quartet gives a moving, well-received concert in Sanborn Hall."
+        },
+        {
+          "articleId": "1978-09-14-1",
+          "editionDate": "1978-09-14",
+          "headline": "OWU receives $200,000 Kresge challenge grant",
+          "kind": "about",
+          "reason": "Sanborn Hall will be remodeled and expanded with money from the Renaissance in Music Drive."
+        },
+        {
+          "articleId": "1980-02-07-1",
+          "editionDate": "1980-02-07",
+          "headline": "Board to Vote on 13% Fee Hike",
+          "kind": "about",
+          "reason": "The university plans a renovation of Sanborn Hall with new lighting, rewiring, acoustics, and a stairwell."
+        },
+        {
+          "articleId": "1980-02-21-16",
+          "editionDate": "1980-02-21",
+          "headline": "Sanborn Renovation",
+          "kind": "about",
+          "reason": "Sanborn Hall gets a $595,000 renovation of its auditorium, practice rooms, and library, finishing in 1981."
+        },
+        {
+          "articleId": "1980-10-16-19",
+          "editionDate": "1980-10-16",
+          "headline": "Music program grows with Presser addition",
+          "kind": "about",
+          "reason": "Sanborn Hall gets a new Presser Hall addition and a continuing renovation of its heating, plumbing, and electrical systems."
+        },
+        {
+          "articleId": "1981-03-05-36",
+          "editionDate": "1981-03-05",
+          "headline": "Sanborn Finished by 1982",
+          "kind": "about",
+          "reason": "Sanborn Hall's remodeling is one-third done, with completion now expected by September 1982."
+        },
+        {
+          "articleId": "1982-02-18-1",
+          "editionDate": "1982-02-18",
+          "headline": "Total Costs Top $8,800 If Approved By Trustees",
+          "kind": "about",
+          "reason": "Trustees weigh $165,000 to $170,000 to finish remodeling Sanborn Hall, begun in 1980."
+        },
+        {
+          "articleId": "1982-09-30-25",
+          "editionDate": "1982-09-30",
+          "headline": "Sanborn Auditorium Nearly Completed",
+          "kind": "about",
+          "reason": "Sanborn Hall's auditorium nears completion, with costs and remaining work reported before a music convention."
+        },
+        {
+          "articleId": "1982-10-14-68",
+          "editionDate": "1982-10-14",
+          "headline": "Nearly Finished",
+          "kind": "about",
+          "reason": "Renovation work at Sanborn Hall, with supplies still outside, is nearing completion for a music convention."
+        },
+        {
+          "articleId": "1999-01-20-8",
+          "editionDate": "1999-01-20",
+          "headline": "Chinese leader to speak on human rights",
+          "kind": "moment",
+          "reason": "Exiled Chinese dissident Harry Wu speaks in Sanborn Hall on human rights in China."
+        },
+        {
+          "articleId": "2005-11-03-10",
+          "editionDate": "2005-11-03",
+          "headline": "Students To Perform Scenes From 7 Operas",
+          "kind": "moment",
+          "reason": "Opera Scenes performances from six operas are staged in Sanborn Hall's Jemison Auditorium."
+        }
+      ],
       "excluded": []
     },
     "edwards-gym": {
-      "stories": [],
+      "stories": [
+        {
+          "articleId": "1950-03-01-42",
+          "editionDate": "1950-03-01",
+          "headline": "Millhon Breaks Edwards Gym Record With 54",
+          "kind": "moment",
+          "reason": "Jud Millhon sets a scoring record with 54 points in a basketball win over Ohio Northern."
+        },
+        {
+          "articleId": "1968-10-09-30",
+          "editionDate": "1968-10-09",
+          "headline": "Gym, Pool Open For Student Use",
+          "kind": "about",
+          "reason": "Edwards Gym opens for daily evening student recreation until winter sports practice begins."
+        },
+        {
+          "articleId": "1970-02-18-12",
+          "editionDate": "1970-02-18",
+          "headline": "From The Cage",
+          "kind": "about",
+          "reason": "Trustees approve renovating Edwards Gym and building a new gym, which this columnist opposes as wasteful."
+        },
+        {
+          "articleId": "1974-01-10-4",
+          "editionDate": "1974-01-10",
+          "headline": "June 30th Goal Set For New Gym Fund",
+          "kind": "about",
+          "reason": "Plans to renovate Edwards Gym for $250,000 and connect it to a new physical education center."
+        },
+        {
+          "articleId": "1977-11-10-17",
+          "editionDate": "1977-11-10",
+          "headline": "Edwards Gym renovation 80% complete, says Wynne",
+          "kind": "about",
+          "reason": "Edwards Gym's $180,000 renovation is 80 percent complete, with a new weight room and locker facilities planned."
+        },
+        {
+          "articleId": "1978-09-14-30",
+          "editionDate": "1978-09-14",
+          "headline": "Nautilus machines, weights to arrive next month",
+          "kind": "about",
+          "reason": "Edwards Gym's renovated basement will host new Nautilus machines and free weights for conditioning."
+        },
+        {
+          "articleId": "1978-09-14-1",
+          "editionDate": "1978-09-14",
+          "headline": "OWU receives $200,000 Kresge challenge grant",
+          "kind": "about",
+          "reason": "Edwards Gymnasium renovation costs exceed the Rickey Center fund allotment, so the first floor will need more fundraising."
+        },
+        {
+          "articleId": "1981-05-21-17",
+          "editionDate": "1981-05-21",
+          "headline": "Locker rooms to be redone",
+          "kind": "about",
+          "reason": "Trustees vote to redecorate Edwards Gym locker rooms, which are called in deplorable condition."
+        },
+        {
+          "articleId": "1982-01-14-31",
+          "editionDate": "1982-01-14",
+          "headline": "Gym Gets New Lockers",
+          "kind": "about",
+          "reason": "Edwards Gymnasium's locker rooms get new lockers, carpeting, flooring and repainted benches over winter break."
+        },
+        {
+          "articleId": "1982-02-18-1",
+          "editionDate": "1982-02-18",
+          "headline": "Total Costs Top $8,800 If Approved By Trustees",
+          "kind": "about",
+          "reason": "Plans to remodel Edwards Gym are cut from $1 million to cheaper $532,000 and $600,000 options."
+        },
+        {
+          "articleId": "1992-04-09-6",
+          "editionDate": "1992-04-09",
+          "headline": "Athletic Budget Cuts Create Problems",
+          "kind": "about",
+          "reason": "Budget cuts shorten Edwards Gym hours and cancel swim sessions after work-study staff layoffs."
+        },
+        {
+          "articleId": "1999-04-21-29",
+          "editionDate": "1999-04-21",
+          "headline": "WCSA to Abandon Casino Night, Raise Funds Through Magic Wishes",
+          "kind": "about",
+          "reason": "Student government abandons its fundraiser for Edwards Gym renovation and turns to wishes and prayers for money."
+        }
+      ],
       "excluded": []
     },
     "sturges-hall": {
-      "stories": [],
+      "stories": [
+        {
+          "articleId": "1960-02-24-40",
+          "editionDate": "1960-02-24",
+          "headline": "70 Attend Phi Upsilon Banquet, Hear Alumna",
+          "kind": "moment",
+          "reason": "Home economics honor society banquet held in Sturges Hall, with an alumna speaking to about 70 members."
+        },
+        {
+          "articleId": "1972-10-05-21",
+          "editionDate": "1972-10-05",
+          "headline": "Trustees To Hear Building Reports",
+          "kind": "about",
+          "reason": "Trustees hear that Sturges Hall is sound and may be remodeled for English and Humanities."
+        },
+        {
+          "articleId": "1980-10-09-19",
+          "editionDate": "1980-10-09",
+          "headline": "3 OWU Buildings Listed As Architectural Landmarks",
+          "kind": "about",
+          "reason": "Sturges Hall, built in 1855, is a National Register landmark and twin of Elliott Hall."
+        },
+        {
+          "articleId": "1981-02-05-39",
+          "editionDate": "1981-02-05",
+          "headline": "Poet attracts over 60 with 'Worms",
+          "kind": "moment",
+          "reason": "Over 60 students and faculty crowd Sturges Hall for visiting poet Colette Inez's reading."
+        },
+        {
+          "articleId": "1982-01-28-14",
+          "editionDate": "1982-01-28",
+          "headline": "Phone lines in 3 buildings blocked by dirt",
+          "kind": "moment",
+          "reason": "Dirt in telephone lines briefly knocked out calls to some extensions in Sturges Hall."
+        },
+        {
+          "articleId": "1982-02-11-20",
+          "editionDate": "1982-02-11",
+          "headline": "Dunn Poetry Attracts 40",
+          "kind": "moment",
+          "reason": "Poet Stephen Dunn reads his poems to about 40 students and faculty in Sturges Hall."
+        },
+        {
+          "articleId": "1990-04-04-47",
+          "editionDate": "1990-04-04",
+          "headline": "Poet Yusef Komunyakaa on campus",
+          "kind": "moment",
+          "reason": "Poet Yusef Komunyakaa gives a free public poetry reading in Sturges Hall room 009."
+        }
+      ],
       "excluded": []
     },
     "slocum-library": {
-      "stories": [],
+      "stories": [
+        {
+          "articleId": "1951-01-10-64",
+          "editionDate": "1951-01-10",
+          "headline": "Library Open Sundays",
+          "kind": "about",
+          "reason": "Slocum Library's main reading room opens on two Sunday afternoons for students working on papers."
+        },
+        {
+          "articleId": "1955-05-25-19",
+          "editionDate": "1955-05-25",
+          "headline": "Over-Crowded Libe Demands More Space",
+          "kind": "about",
+          "reason": "Library director says overcrowded Slocum Library needs an addition, more shelving, and study space."
+        },
+        {
+          "articleId": "1956-01-11-47",
+          "editionDate": "1956-01-11",
+          "headline": "Slocum Library Awarded $1,000",
+          "kind": "about",
+          "reason": "Slocum Library receives $1,000 to continue its cooperative periodical-sharing project with Denison and Kenyon libraries."
+        },
+        {
+          "articleId": "1961-01-11-31",
+          "editionDate": "1961-01-11",
+          "headline": "SC Votes On Hours Rec For Slocum Libe",
+          "kind": "about",
+          "reason": "Students propose opening Slocum Library Sunday evenings with full facilities, and Student Council debates the change."
+        },
+        {
+          "articleId": "1962-10-31-1",
+          "editionDate": "1962-10-31",
+          "headline": "SG Petitions Seek 'Slocum On Sunday'",
+          "kind": "about",
+          "reason": "Student senators push to open Slocum Library Sunday nights, with petitions and administration weighing costs."
+        },
+        {
+          "articleId": "1963-01-16-4",
+          "editionDate": "1963-01-16",
+          "headline": "Sunday Night At The Library",
+          "kind": "about",
+          "reason": "Slocum Library opens on Sunday nights for students to study, after a student petition."
+        },
+        {
+          "articleId": "1966-02-09-3",
+          "editionDate": "1966-02-09",
+          "headline": "Trustees Return To Deliberate 'Routine Affairs'",
+          "kind": "about",
+          "reason": "Trustees will consider approving space plans for Slocum Library at the Winter Homecoming meeting."
+        },
+        {
+          "articleId": "1971-04-29-7",
+          "editionDate": "1971-04-29",
+          "headline": "Higher Costs Plague WSLN",
+          "kind": "about",
+          "reason": "WSLN radio studio remodeling in Slocum Hall runs over budget and behind schedule, with antenna and wiring delays."
+        },
+        {
+          "articleId": "1987-04-29-5",
+          "editionDate": "1987-04-29",
+          "headline": "Ceiling mentors change in time",
+          "kind": "about",
+          "reason": "Columnist critiques the figures painted on Slocum Library's ceiling and suggests replacing them with modern choices."
+        },
+        {
+          "articleId": "1989-10-25-4",
+          "editionDate": "1989-10-25",
+          "headline": "Microlab Proposed for Slocum Hall",
+          "kind": "about",
+          "reason": "Administration reviews a proposal to convert about a third of Slocum's study space into a computer microlab."
+        },
+        {
+          "articleId": "1992-01-23-1",
+          "editionDate": "1992-01-23",
+          "headline": "WSLN And Journalism Department, Victims Of Slocum Thefts",
+          "kind": "moment",
+          "reason": "Burglars break into Slocum Hall over winter break, stealing equipment from the radio station and journalism offices."
+        },
+        {
+          "articleId": "2000-11-29-7",
+          "editionDate": "2000-11-29",
+          "headline": "PresBall set for Friday",
+          "kind": "moment",
+          "reason": "The annual President's Ball fills Slocum Hall with decorations, and its future there depends on moving the tables."
+        }
+      ],
       "excluded": []
     },
     "gray-chapel": {
-      "stories": [],
+      "stories": [
+        {
+          "articleId": "1950-12-06-36",
+          "editionDate": "1950-12-06",
+          "headline": "Tower Studio Hits Airwaves",
+          "kind": "about",
+          "reason": "Student radio station's new tower studio in Gray Chapel begins broadcasting programs over WRFD-FM."
+        },
+        {
+          "articleId": "1962-10-31-15",
+          "editionDate": "1962-10-31",
+          "headline": "Huxley Says Man 'On Knife Edge'",
+          "kind": "moment",
+          "reason": "Packed crowd hears author Aldous Huxley lecture on population, the Cold War, and mankind's dangers."
+        },
+        {
+          "articleId": "1978-09-14-1",
+          "editionDate": "1978-09-14",
+          "headline": "OWU receives $200,000 Kresge challenge grant",
+          "kind": "about",
+          "reason": "Gray Chapel will be remodeled and receive a Klais organ, with a new architect chosen."
+        },
+        {
+          "articleId": "1980-02-07-11",
+          "editionDate": "1980-02-07",
+          "headline": "Klais Organ Finds a Home in Gray Chapel",
+          "kind": "about",
+          "reason": "A new Klais organ, named for Rexford Keller, is installed in Gray Chapel ahead of its September dedication."
+        },
+        {
+          "articleId": "1980-02-28-8",
+          "editionDate": "1980-02-28",
+          "headline": "Chapel Roof Settlement Due Soon",
+          "kind": "about",
+          "reason": "Gray Chapel's roof, damaged by winter winds, is under dispute between the university and its contractor."
+        },
+        {
+          "articleId": "1980-04-17-3",
+          "editionDate": "1980-04-17",
+          "headline": "OWU To Pay Part Of Bill For New Rickey Roof",
+          "kind": "about",
+          "reason": "Gray Chapel's roof is failing from defective shingles, and the university is withholding payments and seeking repairs."
+        },
+        {
+          "articleId": "1980-04-17-17",
+          "editionDate": "1980-04-17",
+          "headline": "\"Due to This Small Leak in the Gray Chapel Roof, We Are Forced to Change This Course to 'Aquatic Environment; Rubber Rafts Are Now Available in the Bookstore!!",
+          "kind": "about",
+          "reason": "A roof leak in Gray Chapel forces a satirical change to a course, so the building's condition is the story."
+        },
+        {
+          "articleId": "1980-09-18-24",
+          "editionDate": "1980-09-18",
+          "headline": "New Gray Chapel Seats Make Ministers See Red",
+          "kind": "about",
+          "reason": "Newly renovated Gray Chapel seats bled red dye onto ministers' clothing; the University cleaned them at no cost."
+        },
+        {
+          "articleId": "1980-09-25-7",
+          "editionDate": "1980-09-25",
+          "headline": "Organ premiere set",
+          "kind": "about",
+          "reason": "Gray Chapel gains a new $450,000 Klais pipe organ, dedicated and inaugurated with a concert."
+        },
+        {
+          "articleId": "1982-02-11-22",
+          "editionDate": "1982-02-11",
+          "headline": "Gray Chapel accoustics lauded",
+          "kind": "about",
+          "reason": "Singer Jonathan Edwards praises the chapel's sound, turning off mics for a song to show its acoustics."
+        },
+        {
+          "articleId": "1995-09-06-2",
+          "editionDate": "1995-09-06",
+          "headline": "Gray Chapel roof collapses two weeks before school begins",
+          "kind": "about",
+          "reason": "Heavy rains damaged Gray Chapel's ceiling and roof, prompting temporary repairs and engineering inspections."
+        },
+        {
+          "articleId": "2005-11-03-9",
+          "editionDate": "2005-11-03",
+          "headline": "Night With Lynch 'A Little Bit Special'",
+          "kind": "moment",
+          "reason": "Comedian Stephen Lynch performs a raunchy, energetic concert to a crowd of 400 to 500 in Gray Chapel."
+        }
+      ],
       "excluded": []
     },
     "merrick-hall": {
-      "stories": [],
+      "stories": [
+        {
+          "articleId": "1980-10-09-19",
+          "editionDate": "1980-10-09",
+          "headline": "3 OWU Buildings Listed As Architectural Landmarks",
+          "kind": "about",
+          "reason": "Merrick Hall, built in 1868, is a National Register landmark and rare French Renaissance example."
+        },
+        {
+          "articleId": "1981-10-29-12",
+          "editionDate": "1981-10-29",
+          "headline": "City Council Sees Changes Proposed by Karlsberger",
+          "kind": "about",
+          "reason": "Karlsberger plan proposes renovating and expanding Merrick Hall as the first priority."
+        },
+        {
+          "articleId": "1982-02-18-1",
+          "editionDate": "1982-02-18",
+          "headline": "Total Costs Top $8,800 If Approved By Trustees",
+          "kind": "about",
+          "reason": "Two Columbus firms propose buying, remodeling and returning Merrick Hall to the University in 15 years."
+        },
+        {
+          "articleId": "1982-05-13-7",
+          "editionDate": "1982-05-13",
+          "headline": "Trustees to Discuss Merrick, Computer",
+          "kind": "about",
+          "reason": "Trustees will discuss renovating Merrick Hall, with estimated costs rising to $1.2 million."
+        },
+        {
+          "articleId": "1982-10-07-18",
+          "editionDate": "1982-10-07",
+          "headline": "Merrick Undergoes Repairs",
+          "kind": "about",
+          "reason": "Merrick Hall gets window and roof repairs, while its $300,000 renovation funding was withdrawn and its future use studied."
+        },
+        {
+          "articleId": "1996-09-04-18",
+          "editionDate": "1996-09-04",
+          "headline": "Funding needed for Merrick Hall rennovation",
+          "kind": "about",
+          "reason": "Merrick Hall, closed as unsafe for 10 years, may be renovated for $1.5 million, but funding is lacking."
+        },
+        {
+          "articleId": "1999-03-03-1",
+          "editionDate": "1999-03-03",
+          "headline": "Merrick to be renovated into student apartments",
+          "kind": "about",
+          "reason": "Proposal to renovate Merrick Hall into apartment-style student housing, with a forum and polls."
+        },
+        {
+          "articleId": "1999-03-03-11",
+          "editionDate": "1999-03-03",
+          "headline": "Merrick Would Contribute More as Academic Building",
+          "kind": "about",
+          "reason": "Opinion argues Merrick Hall's renovation should create classrooms instead of apartment-style student housing."
+        },
+        {
+          "articleId": "1999-03-03-5",
+          "editionDate": "1999-03-03",
+          "headline": "Dear Editor,",
+          "kind": "about",
+          "reason": "A freshman urges renovating the neglected Merrick Hall into upperclassmen apartment-style housing."
+        },
+        {
+          "articleId": "1999-04-21-10",
+          "editionDate": "1999-04-21",
+          "headline": "Cozzens: Merrick as academic building not an option",
+          "kind": "about",
+          "reason": "Students and administrators debate whether Merrick Hall becomes an academic or residential building, or is torn down."
+        },
+        {
+          "articleId": "2000-10-25-14",
+          "editionDate": "2000-10-25",
+          "headline": "B & G assesses Merrick Hall",
+          "kind": "about",
+          "reason": "Buildings and Grounds finds hobos, pirate treasure, and plans for abandoned Merrick Hall's future."
+        },
+        {
+          "articleId": "2006-04-20-23",
+          "editionDate": "2006-04-20",
+          "headline": "Historic Merrick, Vacant Since '80s, to Be Renovated",
+          "kind": "about",
+          "reason": "Merrick Hall's federally funded exterior renovation, its history, and its vacancy since the 1980s are the story."
+        }
+      ],
       "excluded": []
     },
     "edgar-hall": {
-      "stories": [],
+      "stories": [
+        {
+          "articleId": "1955-01-12-32",
+          "editionDate": "1955-01-12",
+          "headline": "Office Sets Interviews",
+          "kind": "moment",
+          "reason": "The Placement Office moves into renovated Edgar Hall, with new walls and interviews run from there."
+        },
+        {
+          "articleId": "1978-09-14-1",
+          "editionDate": "1978-09-14",
+          "headline": "OWU receives $200,000 Kresge challenge grant",
+          "kind": "about",
+          "reason": "Edgar Hall's second floor is being rebuilt so the Economics Department can use it by Spring term."
+        },
+        {
+          "articleId": "1982-10-07-18",
+          "editionDate": "1982-10-07",
+          "headline": "Merrick Undergoes Repairs",
+          "kind": "about",
+          "reason": "A space study recommends selling Edgar Hall, the most saleable building because of its location."
+        },
+        {
+          "articleId": "1985-02-08-1",
+          "editionDate": "1985-02-08",
+          "headline": "City Looks at Buying Edgar",
+          "kind": "about",
+          "reason": "The city of Delaware may buy Edgar Hall, which the University may sell as excess space."
+        },
+        {
+          "articleId": "1986-10-03-0",
+          "editionDate": "1986-10-03",
+          "headline": "Delaware planners to get help from economic, business center",
+          "kind": "about",
+          "reason": "Edgar Hall's former development offices are renovated into a new Center for Economics and Business."
+        },
+        {
+          "articleId": "1987-02-06-2",
+          "editionDate": "1987-02-06",
+          "headline": "Fine art facilities inadequate, may be hazardous to students",
+          "kind": "about",
+          "reason": "Edgar, a former underwear factory, houses unsafe fine arts classrooms and is a renovation option."
+        },
+        {
+          "articleId": "1999-04-21-10",
+          "editionDate": "1999-04-21",
+          "headline": "Cozzens: Merrick as academic building not an option",
+          "kind": "about",
+          "reason": "Plans to refit Edgar Hall as a fine arts building are approved, and selling it is ruled out."
+        },
+        {
+          "articleId": "2000-10-11-1",
+          "editionDate": "2000-10-11",
+          "headline": "Trustees Decide Fate of $1 Million",
+          "kind": "about",
+          "reason": "Trustees approved up to $3 million for renovating Edgar Hall, with an anonymous donor covering any extra costs."
+        },
+        {
+          "articleId": "2001-09-05-8",
+          "editionDate": "2001-09-05",
+          "headline": "Art classes get new home in renovated Edgar Hall",
+          "kind": "about",
+          "reason": "Edgar Hall is renovated and now houses the art department's studios, offices, and facilities."
+        },
+        {
+          "articleId": "2001-10-10-3",
+          "editionDate": "2001-10-10",
+          "headline": "OWU trustees propose market research program",
+          "kind": "about",
+          "reason": "Edgar Hall opens with a ribbon cutting, showcasing the fine arts department's new facility."
+        }
+      ],
       "excluded": []
     },
     "student-observatory": {
-      "stories": [],
+      "stories": [
+        {
+          "articleId": "1954-01-13-0",
+          "editionDate": "1954-01-13",
+          "headline": "Observatory Opens Mon. For Eclipse",
+          "kind": "moment",
+          "reason": "Students and public can use the observatory's telescopes to watch the 1954 total lunar eclipse."
+        },
+        {
+          "articleId": "1980-10-30-32",
+          "editionDate": "1980-10-30",
+          "headline": "80-year-old telescope refurbished by Decker",
+          "kind": "about",
+          "reason": "Volunteer Larry Decker refurbishes the 80-year-old telescope in Student Observatory, repainting it bright blue."
+        },
+        {
+          "articleId": "2004-10-27-4",
+          "editionDate": "2004-10-27",
+          "headline": "Club to Give View of Lunar Eclipse",
+          "kind": "moment",
+          "reason": "Astronomy Club hosts a free lunar eclipse viewing at the Student Observatory tonight."
+        }
+      ],
       "excluded": []
     },
     "selby-stadium": {
-      "stories": [],
+      "stories": [
+        {
+          "articleId": "1950-05-24-5",
+          "editionDate": "1950-05-24",
+          "headline": "Night Football For Wesleyan In Near Future?",
+          "kind": "about",
+          "reason": "Editorial debates lighting Selby Field for night games to fill its half-empty stands."
+        },
+        {
+          "articleId": "1950-10-25-47",
+          "editionDate": "1950-10-25",
+          "headline": "Reveal Survey Results Of Night Football Study",
+          "kind": "about",
+          "reason": "Students and faculty debate installing about $20,000 in lights at Selby Field to host night football games."
+        },
+        {
+          "articleId": "1967-04-12-38",
+          "editionDate": "1967-04-12",
+          "headline": "Thinclads Take Third; Shively Sets Records",
+          "kind": "moment",
+          "reason": "John Shively sets a new Selby Field three-mile record in a triangular track meet."
+        },
+        {
+          "articleId": "1978-09-14-10",
+          "editionDate": "1978-09-14",
+          "headline": "Quiet summer for security",
+          "kind": "moment",
+          "reason": "Thieves broke into Selby Stadium twice over the summer, stealing uniforms and equipment worth about $700."
+        },
+        {
+          "articleId": "1986-04-25-18",
+          "editionDate": "1986-04-25",
+          "headline": "Tracksters get new track",
+          "kind": "about",
+          "reason": "A new track is finished, and officials now plan costly repairs to the deteriorating stadium, which trustees call an eyesore."
+        },
+        {
+          "articleId": "1986-10-31-13",
+          "editionDate": "1986-10-31",
+          "headline": "Keep up the Effort",
+          "kind": "about",
+          "reason": "Editorial says Selby Stadium renovation is likely, since trustees made it a priority after the new track."
+        },
+        {
+          "articleId": "1987-09-09-18",
+          "editionDate": "1987-09-09",
+          "headline": "Selby Stadium Gets A Facelift",
+          "kind": "about",
+          "reason": "Selby Stadium is being rebuilt with new concrete, aluminum bleachers, a press box, and locker room."
+        },
+        {
+          "articleId": "1987-12-09-14",
+          "editionDate": "1987-12-09",
+          "headline": "Foreign Students In Selby",
+          "kind": "about",
+          "reason": "Foreign students stay in Selby Stadium over Christmas break, since dorms close to them during the holiday."
+        },
+        {
+          "articleId": "1988-09-21-16",
+          "editionDate": "1988-09-21",
+          "headline": "Alumnus' cartoons auctioned",
+          "kind": "about",
+          "reason": "Alumnus cartoon auction raises money for the $2 million renovation of Selby Stadium."
+        },
+        {
+          "articleId": "1990-01-17-17",
+          "editionDate": "1990-01-17",
+          "headline": "University Challenged To Match Anonymous Gift",
+          "kind": "about",
+          "reason": "An anonymous $300,000 challenge gift will fund interior renovation of Selby Stadium, including locker rooms and a training room."
+        },
+        {
+          "articleId": "1998-03-18-4",
+          "editionDate": "1998-03-18",
+          "headline": "Letter To The Editor",
+          "kind": "about",
+          "reason": "Selby Stadium is being refurbished to house 19 students, easing crowded six-person rooms."
+        },
+        {
+          "articleId": "2002-02-27-24",
+          "editionDate": "2002-02-27",
+          "headline": "Men's Lacrosse Stages Comeback Victory",
+          "kind": "moment",
+          "reason": "Lacrosse team completes a wild comeback over Lynchburg in a game played at Selby Field."
+        }
+      ],
       "excluded": []
     },
     "monnett-hall": {
-      "stories": [],
+      "stories": [
+        {
+          "articleId": "1950-05-10-56",
+          "editionDate": "1950-05-10",
+          "headline": "What Weakling On Austin Fourth Gave Up And Bought A Fan?",
+          "kind": "about",
+          "reason": "Students on Monnett's fourth floor suffer through sweltering, airless summer rooms, with the linoleum going gooey by afternoon."
+        },
+        {
+          "articleId": "1950-09-27-40",
+          "editionDate": "1950-09-27",
+          "headline": "Monnett Improvements",
+          "kind": "about",
+          "reason": "Monnett Hall gets new ground-floor changes after last summer's interior renovation, including a smoker and women's rooms."
+        },
+        {
+          "articleId": "1955-05-25-20",
+          "editionDate": "1955-05-25",
+          "headline": "High Bids Flush Bathroom Plans",
+          "kind": "about",
+          "reason": "Plans to add four bathrooms to Monnett Hall are postponed after bids exceed the budget."
+        },
+        {
+          "articleId": "1957-01-09-4",
+          "editionDate": "1957-01-09",
+          "headline": "Coeds Seek Later Hours",
+          "kind": "about",
+          "reason": "Monnett residents debate later weekend closing hours for their dormitory, led by a house council committee."
+        },
+        {
+          "articleId": "1962-02-14-14",
+          "editionDate": "1962-02-14",
+          "headline": "Our Obscurities",
+          "kind": "about",
+          "reason": "Satirical opinion piece tours the laundry housed there, comparing its machines and work to Dante's Inferno."
+        },
+        {
+          "articleId": "1964-01-15-22",
+          "editionDate": "1964-01-15",
+          "headline": "New Meal Plan Starts In Monnett Tonight",
+          "kind": "about",
+          "reason": "Monnett Hall starts continuous dinner service, letting students enter the dining room any time."
+        },
+        {
+          "articleId": "1966-11-02-48",
+          "editionDate": "1966-11-02",
+          "headline": "OWU Building For Future",
+          "kind": "about",
+          "reason": "Monnett Hall, a founding building, is being renovated with a modern interior and traditional exterior."
+        },
+        {
+          "articleId": "1970-01-28-21",
+          "editionDate": "1970-01-28",
+          "headline": "Monnett's Reflection Of The Past",
+          "kind": "about",
+          "reason": "Monnett Hall's lobby holds a historic Victorian mirror frame once owned by First Lady Lucy Webb Hayes."
+        },
+        {
+          "articleId": "1978-09-14-14",
+          "editionDate": "1978-09-14",
+          "headline": "Three plans offered to save Monnett Hall",
+          "kind": "about",
+          "reason": "Three contractors propose renovating Monnett Hall, which faces demolition after the fire department condemned it."
+        },
+        {
+          "articleId": "1982-05-06-50",
+          "editionDate": "1982-05-06",
+          "headline": "Monnett... A Tradition Liveson",
+          "kind": "about",
+          "reason": "Monnett Hall's history is told: closed for fire hazard in 1968, demolished in 1978, now an empty lot."
+        },
+        {
+          "articleId": "1986-04-11-6",
+          "editionDate": "1986-04-11",
+          "headline": "Monnett is old, new",
+          "kind": "about",
+          "reason": "Monnett Hall, built in 1859 as a women's school, was torn down in the 1970s; the story traces its history."
+        },
+        {
+          "articleId": "1987-04-08-8",
+          "editionDate": "1987-04-08",
+          "headline": "Window preserves romance memories",
+          "kind": "about",
+          "reason": "A 1903 engagement ring story and a names-scratched window in the demolished Monnett Hall."
+        }
+      ],
       "excluded": []
     }
   }
