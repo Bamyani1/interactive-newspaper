@@ -1,0 +1,93 @@
+.layer {
+  pointer-events: none;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.building {
+  outline: none;
+}
+
+/* the outline is only a hit area; nothing is drawn on the art */
+.hit {
+  fill: transparent;
+  pointer-events: all;
+  cursor: pointer;
+}
+
+/* the selected building stays in full light; the sheet around it dims */
+.spot {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 500ms ease;
+}
+
+.spotOn {
+  opacity: 1;
+}
+
+.spotClear {
+  stop-color: #2b2016;
+  stop-opacity: 0;
+}
+
+/* a warm umber, so the toned paper darkens like paper in shadow, not grey */
+.spotDim {
+  stop-color: #2b2016;
+  stop-opacity: 0.38;
+}
+
+/* name pennant, cut like the map's own banners: paper, inked edge, notched ends */
+.pennant {
+  position: fixed;
+  z-index: 30;
+  transform: translate(-50%, calc(-100% - 12px));
+  filter: var(--inked) drop-shadow(0 6px 8px rgb(8 20 20 / 0.35));
+  pointer-events: none;
+  white-space: nowrap;
+  animation: pennant-in 160ms ease-out;
+}
+
+.pennantFace {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55em;
+  padding: 0.35rem 1.5rem 0.4rem;
+  background: var(--paper);
+  color: var(--ink);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.75rem) 50%, 100% 100%, 0 100%, 0.75rem 50%);
+}
+
+.pennantName {
+  font-family: var(--font-caps), serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: 0.03em;
+}
+
+.pennantYear {
+  font-family: var(--font-serif), serif;
+  font-style: italic;
+  font-size: var(--step-0);
+  color: var(--ink-soft);
+  font-variant-numeric: oldstyle-nums;
+}
+
+@keyframes pennant-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-100% - 6px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pennant {
+    animation: none;
+  }
+}

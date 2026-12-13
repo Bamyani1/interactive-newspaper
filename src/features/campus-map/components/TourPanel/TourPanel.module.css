@@ -1,0 +1,309 @@
+/* Tours live on the map's orange song cards; the button is one of its
+   pointing signboards ("To Columbus"). */
+.glyph {
+  width: 1.05rem;
+  height: 1.05rem;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 0;
+}
+
+/* ---------- the signboard ---------- */
+.tourButton {
+  display: inline-block;
+  padding: 0;
+  filter: var(--inked) drop-shadow(0 8px 10px rgb(8 20 20 / 0.45));
+}
+
+.signFace {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.55rem 1.15rem 0.6rem 1.7rem;
+  background: var(--song);
+  color: var(--ink);
+  clip-path: polygon(0.9rem 0, 100% 0, 100% 100%, 0.9rem 100%, 0 50%);
+  transition: background 140ms ease;
+}
+
+.tourButton:hover .signFace {
+  background: #f6b465;
+}
+
+.tourButton:focus-visible {
+  outline: none;
+}
+
+.tourButton:focus-visible .signFace {
+  background: var(--gold);
+}
+
+.tourText {
+  font-family: var(--font-caps), serif;
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.panel {
+  position: relative;
+}
+
+/* ---------- a song card ---------- */
+.selector,
+.activePanel {
+  background: var(--song);
+  color: var(--ink);
+  border-radius: 2px;
+  box-shadow: var(--shadow-card);
+}
+
+.selector::before,
+.activePanel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1.6px solid var(--ink);
+  border-radius: 2px;
+  filter: url(#inked);
+  pointer-events: none;
+}
+
+.selector::after,
+.activePanel::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid var(--ink);
+  pointer-events: none;
+}
+
+/* list of tours, dropping from the top-right corner */
+.selector {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(22rem, calc(100vw - 1.4rem));
+  max-height: calc(100dvh - var(--header-offset-total) - 2.2rem);
+  overflow-y: auto;
+  padding: 1rem 1.1rem 0.8rem;
+}
+
+.selectorHeader {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.5rem;
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.selectorHeader h3 {
+  font-family: var(--font-caps), serif;
+  font-size: var(--step-1);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.closeButton,
+.exitButton {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  color: var(--ink);
+}
+
+.closeButton .glyph,
+.exitButton .glyph {
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.closeButton:hover,
+.exitButton:hover {
+  background: rgb(255 255 255 / 0.3);
+}
+
+.tourList {
+  position: relative;
+  z-index: 1;
+  display: grid;
+}
+
+.tourCard {
+  display: block;
+  width: 100%;
+  padding: 0.7rem 0.4rem 0.75rem;
+  text-align: left;
+  background: transparent;
+  border-bottom: 1px dotted var(--ink);
+}
+
+.tourCard:last-child {
+  border-bottom: none;
+}
+
+.tourCard:hover {
+  background: rgb(255 255 255 / 0.25);
+}
+
+.tourCard h4 {
+  font-family: var(--font-caps), serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.tourDescription {
+  margin-top: 0.2rem;
+  font-size: var(--step--1);
+  line-height: 1.45;
+}
+
+.tourMeta {
+  margin-top: 0.35rem;
+  font-size: var(--step--1);
+  font-style: italic;
+}
+
+/* ---------- running tour: a song card along the bottom ---------- */
+.activePanel {
+  position: fixed;
+  left: 50%;
+  bottom: 1.1rem;
+  transform: translateX(-50%);
+  width: min(36rem, calc(100vw - 2.2rem));
+  padding: 0.95rem 1.25rem 0.8rem;
+  z-index: 25;
+}
+
+.activePanel > * {
+  position: relative;
+  z-index: 1;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tourTitle {
+  font-family: var(--font-caps), serif;
+  font-weight: 700;
+  font-size: var(--step-1);
+  letter-spacing: 0.03em;
+}
+
+.stops {
+  display: flex;
+  gap: 5px;
+  margin: 0.45rem 0 0.4rem;
+  list-style: none;
+}
+
+.stops li {
+  flex: 1;
+  height: 4px;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+}
+
+.stops .stopDone {
+  background: rgb(30 53 54 / 0.45);
+}
+
+.stops .stopNow {
+  background: var(--ink);
+}
+
+.progressText {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  font-size: var(--step--1);
+  font-style: italic;
+}
+
+.stopName {
+  font-style: normal;
+  font-family: var(--font-caps), serif;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.pausedBadge {
+  font-weight: 700;
+}
+
+.narration,
+.completeMessage {
+  margin: 0.5rem 0 0.7rem;
+  line-height: 1.55;
+  max-width: 34em;
+}
+
+.completeMessage {
+  font-style: italic;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.controlButton {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+}
+
+.controlButton:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.3);
+}
+
+.controlButton:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.playPause {
+  background: var(--ribbon);
+  color: var(--paper);
+}
+
+.playPause:hover:not(:disabled) {
+  background: var(--crimson);
+}
+
+.keyboardHints {
+  display: flex;
+  justify-content: center;
+  gap: 1.2rem;
+  margin-top: 0.5rem;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 0.75rem;
+  color: rgb(30 53 54 / 0.75);
+}
+
+@media (max-width: 720px) {
+  .activePanel {
+    bottom: 0.7rem;
+    width: calc(100vw - 1.4rem);
+  }
+
+  .keyboardHints {
+    display: none;
+  }
+}

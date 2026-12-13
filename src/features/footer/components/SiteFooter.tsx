@@ -22,6 +22,12 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ primaryAction, className
           <span className="site-footer__separator" aria-hidden="true">
             •
           </span>
+          <Link href="/map" className="site-footer__link">
+            Campus map
+          </Link>
+          <span className="site-footer__separator" aria-hidden="true">
+            •
+          </span>
           <Link href="/about" className="site-footer__link">
             About
           </Link>

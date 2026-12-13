@@ -16,9 +16,10 @@ describe("SiteFooter", () => {
     vi.clearAllMocks();
   });
 
-  it("renders About and Contact links with expected destinations", () => {
+  it("renders Campus map, About and Contact links with expected destinations", () => {
     render(<SiteFooter />);
 
+    expect(screen.getByRole("link", { name: "Campus map" })).toHaveAttribute("href", "/map");
     expect(screen.getByRole("link", { name: "About" })).toHaveAttribute("href", "/about");
     expect(screen.getByRole("link", { name: "Contact" })).toHaveAttribute("href", "/contact");
   });
@@ -28,7 +29,7 @@ describe("SiteFooter", () => {
 
     const separators = container.querySelectorAll(".site-footer__separator[aria-hidden='true']");
 
-    expect(separators).toHaveLength(2);
+    expect(separators).toHaveLength(3);
   });
 
   it("renders primaryAction when provided and omits it by default", () => {
