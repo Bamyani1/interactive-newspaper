@@ -171,6 +171,39 @@ describe("DetailPlacard", () => {
       expect(onOpenStory).toHaveBeenCalledWith(stories[0]);
     });
 
+    it("shows the building photo with its caption and date, and opens its story", () => {
+      const onOpenStory = vi.fn();
+      const photo = {
+        articleId: "1988-08-24-1",
+        editionDate: "1988-08-24",
+        headline: "NC 5: Sports World",
+        src: "https://example.test/gray.webp",
+        caption: "Gray Chapel from the south lawn",
+      };
+      render(
+        <DetailPlacard
+          location={mockLocation}
+          isOpen={true}
+          onClose={mockOnClose}
+          photo={photo}
+          onOpenStory={onOpenStory}
+        />
+      );
+      expect(screen.getByRole("img", { name: photo.caption })).toHaveAttribute("src", photo.src);
+      expect(screen.getByText(/The Transcript, Aug 24, 1988/)).toBeInTheDocument();
+      fireEvent.click(
+        screen.getByRole("button", { name: /open the story with this photo: nc 5/i })
+      );
+      expect(onOpenStory).toHaveBeenCalledWith(photo);
+    });
+
+    it("shows no photo when the building has none", () => {
+      render(
+        <DetailPlacard location={mockLocation} isOpen={true} onClose={mockOnClose} photo={null} />
+      );
+      expect(screen.queryByRole("img")).not.toBeInTheDocument();
+    });
+
     it("shows no story section for a building without stories", () => {
       render(<DetailPlacard location={mockLocation} isOpen={true} onClose={mockOnClose} />);
       expect(

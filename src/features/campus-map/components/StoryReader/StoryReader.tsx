@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { markExplicitEditionNavigation } from "@/shared/navigation/editionNavigation";
-import { formatStoryDate, type BuildingStory } from "@/features/campus-map/lib/stories";
+import { formatStoryDate, type StoryRef } from "@/features/campus-map/lib/stories";
 import styles from "./StoryReader.module.css";
 
 interface EditionArticle {
@@ -22,7 +22,7 @@ interface EditionArticle {
 }
 
 export interface StoryReaderProps {
-  story: BuildingStory | null;
+  story: StoryRef | null;
   onClose: () => void;
 }
 

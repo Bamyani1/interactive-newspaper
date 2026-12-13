@@ -8,7 +8,12 @@
  */
 
 import { useEffect, useCallback } from "react";
-import { formatStoryDate, type BuildingStory } from "@/features/campus-map/lib/stories";
+import {
+  formatStoryDate,
+  type BuildingPhoto,
+  type BuildingStory,
+  type StoryRef,
+} from "@/features/campus-map/lib/stories";
 import styles from "./DetailPlacard.module.css";
 
 export interface LocationDetails {
@@ -31,8 +36,10 @@ export interface DetailPlacardProps {
   onClose: () => void;
   /** Transcript stories picked for this building */
   stories?: BuildingStory[];
-  /** Called when a story is chosen */
-  onOpenStory?: (story: BuildingStory) => void;
+  /** A Transcript photo of the building */
+  photo?: BuildingPhoto | null;
+  /** Called when a story, or the photo's story, is chosen */
+  onOpenStory?: (story: StoryRef) => void;
 }
 
 export function DetailPlacard({
@@ -40,6 +47,7 @@ export function DetailPlacard({
   isOpen,
   onClose,
   stories = [],
+  photo = null,
   onOpenStory,
 }: DetailPlacardProps) {
   // Handle Escape key to close
@@ -104,6 +112,23 @@ export function DetailPlacard({
                 </p>
               )}
             </header>
+
+            {photo && (
+              <figure className={styles.photo}>
+                <button
+                  type="button"
+                  className={styles.photoButton}
+                  onClick={() => onOpenStory?.(photo)}
+                  aria-label={`Open the story with this photo: ${photo.headline}`}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element -- archive scans of any size, served as-is */}
+                  <img src={photo.src} alt={photo.caption} />
+                </button>
+                <figcaption className={styles.photoCaption}>
+                  {photo.caption} <span>The Transcript, {formatStoryDate(photo.editionDate)}</span>
+                </figcaption>
+              </figure>
+            )}
 
             {/* Description */}
             <div className={styles.description}>

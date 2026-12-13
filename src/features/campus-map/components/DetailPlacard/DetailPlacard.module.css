@@ -174,6 +174,54 @@
   }
 }
 
+/* ---------- A Transcript photo of the building ---------- */
+.photo {
+  margin: 0 0 1.1rem;
+}
+
+.photoButton {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: 11rem;
+  object-fit: cover;
+  outline: 1px solid var(--ink);
+  outline-offset: 3px;
+  filter: sepia(0.18) contrast(1.05);
+  transition: filter 160ms ease;
+}
+
+.photoButton:hover img {
+  filter: none;
+}
+
+.photoCaption {
+  margin-top: 0.6rem;
+  font-size: var(--step--1);
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+.photoCaption span {
+  display: block;
+  margin-top: 0.15rem;
+  font-style: normal;
+}
+
+@media (max-width: 720px) {
+  .photo img {
+    height: 8.5rem;
+  }
+}
+
 /* ---------- Transcript stories about the building ---------- */
 .stories {
   margin-top: 1.3rem;

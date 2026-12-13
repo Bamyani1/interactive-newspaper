@@ -164,7 +164,8 @@ export function buildStoriesFile(
   const buildings: BuildingStoriesFile["buildings"] = {};
   for (const id of Object.keys(BUILDING_NAMES)) {
     const excluded = previous.buildings[id]?.excluded ?? [];
-    buildings[id] = { stories: pickStories(byBuilding[id] ?? [], excluded), excluded };
+    const photo = previous.buildings[id]?.photo ?? null;
+    buildings[id] = { stories: pickStories(byBuilding[id] ?? [], excluded), excluded, photo };
   }
   return { generatedAt, model, buildings };
 }

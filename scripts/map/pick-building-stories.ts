@@ -326,6 +326,13 @@ async function writeOutputs(sql: Sql, state: State) {
       `Verdicts: about ${t.about ?? 0}, moment ${t.moment ?? 0}, passing ${t.passing ?? 0}, not this building ${t.not_this_building ?? 0}.`,
       ""
     );
+    const photo = next.buildings[id].photo;
+    lines.push(
+      photo
+        ? `Photo (chosen by hand, kept on reruns): [${photo.caption}](${encodeURI(photo.src)}) from "${photo.headline}", ${photo.editionDate} \`${photo.articleId}\``
+        : "Photo: none",
+      ""
+    );
     for (const s of stories) {
       lines.push(
         `- **${s.editionDate}** [${s.headline}](http://localhost:3000/edition/${s.editionDate}) (${s.kind}): ${s.reason} \`${s.articleId}\``
@@ -339,10 +346,13 @@ async function writeOutputs(sql: Sql, state: State) {
   console.log(`Picked ${total} stories. Wrote ${STORIES_PATH} and ${REVIEW_PATH}.`);
 }
 
-/** Every picked story must exist, on the same date, in the target database. */
+/** Every picked story and photo must exist, on the same date, in the target database. */
 async function checkPicks(sql: Sql) {
   const file = JSON.parse(readFileSync(STORIES_PATH, "utf8")) as BuildingStoriesFile;
-  const picks = Object.values(file.buildings).flatMap((b) => b.stories);
+  const picks = Object.values(file.buildings).flatMap((b) => [
+    ...b.stories,
+    ...(b.photo ? [b.photo] : []),
+  ]);
   const found = new Map(
     (
       (await sql.query(`SELECT id, edition_date FROM articles WHERE id = ANY($1::text[])`, [
@@ -353,7 +363,7 @@ async function checkPicks(sql: Sql) {
   const missing = picks.filter((p) => found.get(p.articleId) !== p.editionDate);
   for (const p of missing)
     console.log(`  missing: ${p.articleId} (${p.editionDate}) ${p.headline}`);
-  console.log(`Check: ${picks.length - missing.length} of ${picks.length} picks found.`);
+  console.log(`Check: ${picks.length - missing.length} of ${picks.length} picks and photos found.`);
   if (missing.length > 0) process.exitCode = 1;
 }
 

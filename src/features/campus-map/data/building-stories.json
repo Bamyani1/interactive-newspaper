@@ -40,7 +40,14 @@
           "reason": "Summer rains and a plugged air conditioner caused roof leaks and repairs in Elliott Hall after renovation."
         }
       ],
-      "excluded": []
+      "excluded": [],
+      "photo": {
+        "articleId": "1980-10-09-19",
+        "editionDate": "1980-10-09",
+        "headline": "3 OWU Buildings Listed As Architectural Landmarks",
+        "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1980-10-09/images/0006_Page 6_img1.webp",
+        "caption": "Elliott Hall"
+      }
     },
     "stuyvesant-hall": {
       "stories": [
@@ -129,7 +136,14 @@
           "reason": "The old Stuyvesant cafeteria is being renovated to hold the health center and a fitness center."
         }
       ],
-      "excluded": []
+      "excluded": [],
+      "photo": {
+        "articleId": "1983-01-20-0",
+        "editionDate": "1983-01-20",
+        "headline": "Here At Last",
+        "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1983-01-20/images/0001_Page 1_img1.webp",
+        "caption": "Local children sled down Stuyvesant hill after the first snowfall of the term."
+      }
     },
     "sanborn-hall": {
       "stories": [
@@ -218,7 +232,14 @@
           "reason": "Opera Scenes performances from six operas are staged in Sanborn Hall's Jemison Auditorium."
         }
       ],
-      "excluded": []
+      "excluded": [],
+      "photo": {
+        "articleId": "1982-10-14-68",
+        "editionDate": "1982-10-14",
+        "headline": "Nearly Finished",
+        "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1982-10-14/images/0021_Page 21_img3.webp",
+        "caption": "A view of Sanborn Hall during its renovation project."
+      }
     },
     "edwards-gym": {
       "stories": [
@@ -307,7 +328,14 @@
           "reason": "Student government abandons its fundraiser for Edwards Gym renovation and turns to wishes and prayers for money."
         }
       ],
-      "excluded": []
+      "excluded": [],
+      "photo": {
+        "articleId": "1961-01-11-23",
+        "editionDate": "1961-01-11",
+        "headline": "Heavyweight Bob White Is Shown Grappling",
+        "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1961-01-11/images/0010_Page 10_img1.webp",
+        "caption": "Heavyweight Bob White is shown grappling with Muskingum's Phil Wenger in Edwards Gym Saturday."
+      }
     },
     "sturges-hall": {
       "stories": [
@@ -361,7 +389,14 @@
           "reason": "Poet Yusef Komunyakaa gives a free public poetry reading in Sturges Hall room 009."
         }
       ],
-      "excluded": []
+      "excluded": [],
+      "photo": {
+        "articleId": "1981-01-29-1",
+        "editionDate": "1981-01-29",
+        "headline": "Winter Wonderland??",
+        "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1981-01-29/images/0001_Page 1_img1.webp",
+        "caption": "Three freshmen, Teresa Godfrey, Keith Connor and Liz Peterson, outside in the low fifties temperatures in front of Sturges."
+      }
     },
     "slocum-library": {
       "stories": [
@@ -450,7 +485,14 @@
           "reason": "The annual President's Ball fills Slocum Hall with decorations, and its future there depends on moving the tables."
         }
       ],
-      "excluded": []
+      "excluded": [],
+      "photo": {
+        "articleId": "1963-01-16-4",
+        "editionDate": "1963-01-16",
+        "headline": "Sunday Night At The Library",
+        "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1963-01-16/images/0001_Page 1_img1.webp",
+        "caption": "Students studying in the main reading room of the library on a Sunday night."
+      }
     },
     "gray-chapel": {
       "stories": [
@@ -539,7 +581,14 @@
           "reason": "Comedian Stephen Lynch performs a raunchy, energetic concert to a crowd of 400 to 500 in Gray Chapel."
         }
       ],
-      "excluded": []
+      "excluded": [],
+      "photo": {
+        "articleId": "1988-08-24-1",
+        "editionDate": "1988-08-24",
+        "headline": "NC 5: Sports World",
+        "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1988-08-24/images/0001_Page 1_img1.webp",
+        "caption": "Gray Chapel"
+      }
     },
     "merrick-hall": {
       "stories": [
@@ -628,7 +677,14 @@
           "reason": "Merrick Hall's federally funded exterior renovation, its history, and its vacancy since the 1980s are the story."
         }
       ],
-      "excluded": []
+      "excluded": [],
+      "photo": {
+        "articleId": "2006-04-20-23",
+        "editionDate": "2006-04-20",
+        "headline": "Historic Merrick, Vacant Since '80s, to Be Renovated",
+        "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/2006-04-20/images/0004_Page Page 4_img1.webp",
+        "caption": "An exterior view of Merrick Hall, a 19th-century stone building."
+      }
     },
     "edgar-hall": {
       "stories": [
@@ -703,7 +759,14 @@
           "reason": "Edgar Hall opens with a ribbon cutting, showcasing the fine arts department's new facility."
         }
       ],
-      "excluded": []
+      "excluded": [],
+      "photo": {
+        "articleId": "2001-09-05-8",
+        "editionDate": "2001-09-05",
+        "headline": "Art classes get new home in renovated Edgar Hall",
+        "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/2001-09-05/images/0005_Page 5_img1.webp",
+        "caption": "The exterior of the newly renovated Edgar Hall building."
+      }
     },
     "student-observatory": {
       "stories": [
@@ -729,7 +792,8 @@
           "reason": "Astronomy Club hosts a free lunar eclipse viewing at the Student Observatory tonight."
         }
       ],
-      "excluded": []
+      "excluded": [],
+      "photo": null
     },
     "selby-stadium": {
       "stories": [
@@ -818,7 +882,14 @@
           "reason": "Lacrosse team completes a wild comeback over Lynchburg in a game played at Selby Field."
         }
       ],
-      "excluded": []
+      "excluded": [],
+      "photo": {
+        "articleId": "1986-04-25-18",
+        "editionDate": "1986-04-25",
+        "headline": "Tracksters get new track",
+        "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1986-04-25/images/0007_Page 7_img1.webp",
+        "caption": "Aerial view of the Gauthier Track"
+      }
     },
     "monnett-hall": {
       "stories": [
@@ -907,7 +978,14 @@
           "reason": "A 1903 engagement ring story and a names-scratched window in the demolished Monnett Hall."
         }
       ],
-      "excluded": []
+      "excluded": [],
+      "photo": {
+        "articleId": "1987-04-08-8",
+        "editionDate": "1987-04-08",
+        "headline": "Window preserves romance memories",
+        "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1987-04-08/images/0004_Page 4_img1.webp",
+        "caption": "A historical photo of Monnett Hall, taken in 1972."
+      }
     }
   }
 }

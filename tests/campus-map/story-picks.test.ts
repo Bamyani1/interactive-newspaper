@@ -129,11 +129,18 @@ describe("pickStories", () => {
 });
 
 describe("buildStoriesFile", () => {
-  it("covers every building and keeps earlier exclusions", () => {
+  it("covers every building and keeps earlier exclusions and photos", () => {
+    const photo = {
+      articleId: "1988-08-24-1",
+      editionDate: "1988-08-24",
+      headline: "NC 5: Sports World",
+      src: "https://example.test/gray.webp",
+      caption: "Gray Chapel",
+    };
     const previous = {
       generatedAt: null,
       model: null,
-      buildings: { "gray-chapel": { stories: [], excluded: ["x"] } },
+      buildings: { "gray-chapel": { stories: [], excluded: ["x"], photo } },
     };
     const next = buildStoriesFile(
       previous,
@@ -143,6 +150,8 @@ describe("buildStoriesFile", () => {
     );
     expect(Object.keys(next.buildings).sort()).toEqual(Object.keys(BUILDING_NAMES).sort());
     expect(next.buildings["gray-chapel"].excluded).toEqual(["x"]);
+    expect(next.buildings["gray-chapel"].photo).toEqual(photo);
+    expect(next.buildings["selby-stadium"].photo).toBeNull();
     expect(next.buildings["gray-chapel"].stories.map((s) => s.articleId)).toEqual(["y"]);
     expect(next.model).toBe("claude-haiku-5-5");
   });

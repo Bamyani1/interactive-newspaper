@@ -17,7 +17,7 @@ import { ViewSwitches, ZoomControls } from "@/features/campus-map/components/Map
 import { Title } from "@/features/campus-map/components/MapChrome/Title";
 import { StoryReader } from "@/features/campus-map/components/StoryReader";
 import { BUILDINGS, BUILDING_BY_ID } from "@/features/campus-map/lib/buildings";
-import { storiesFor, type BuildingStory } from "@/features/campus-map/lib/stories";
+import { photoFor, storiesFor, type StoryRef } from "@/features/campus-map/lib/stories";
 import { cancelFlight, flyToBuilding } from "@/features/campus-map/lib/focus";
 import type { MapTiles } from "@/features/campus-map/lib/tiles";
 
@@ -44,7 +44,7 @@ function CampusMapView({ tiles }: { tiles: MapTiles }) {
   const [viewer, setViewerState] = useState<OpenSeadragon.Viewer | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [showOriginal, setShowOriginal] = useState(false);
-  const [story, setStory] = useState<BuildingStory | null>(null);
+  const [story, setStory] = useState<StoryRef | null>(null);
   const { setViewer, activeTour, currentStopIndex, isPaused, pauseTour } = useTour();
 
   const handleReady = useCallback(
@@ -129,6 +129,7 @@ function CampusMapView({ tiles }: { tiles: MapTiles }) {
       <DetailPlacard
         location={selected}
         stories={selected ? storiesFor(selected.id) : []}
+        photo={selected ? photoFor(selected.id) : null}
         isOpen={!!selected && !story}
         onClose={() => setSelectedId(null)}
         onOpenStory={setStory}

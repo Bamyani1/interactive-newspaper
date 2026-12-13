@@ -16,10 +16,21 @@ export interface BuildingStory {
   reason: string;
 }
 
+/** What the reader needs to open a story */
+export type StoryRef = Pick<BuildingStory, "articleId" | "editionDate" | "headline">;
+
+/** A Transcript photo of the building, chosen by hand; opens its story */
+export interface BuildingPhoto extends StoryRef {
+  src: string;
+  caption: string;
+}
+
 export interface BuildingStoryList {
   stories: BuildingStory[];
   /** Article ids removed in review; reruns never bring them back */
   excluded: string[];
+  /** Shown on the building's card; reruns keep it */
+  photo: BuildingPhoto | null;
 }
 
 export interface BuildingStoriesFile {
@@ -32,6 +43,10 @@ const data = storiesData as BuildingStoriesFile;
 
 export function storiesFor(buildingId: string): BuildingStory[] {
   return data.buildings[buildingId]?.stories ?? [];
+}
+
+export function photoFor(buildingId: string): BuildingPhoto | null {
+  return data.buildings[buildingId]?.photo ?? null;
 }
 
 /** "1960-01-13" as "Jan 13, 1960", pinned to UTC so the day never shifts. */

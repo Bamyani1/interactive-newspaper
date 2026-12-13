@@ -27,12 +27,16 @@ async function findBuilding(page: Page, query: string) {
 }
 
 test.describe("campus map", () => {
-  test("opens a building's card from search and closes it", async ({ page }) => {
+  test("opens a building's card, with its photo and stories, and closes it", async ({ page }) => {
     await openMap(page);
     await expect(page).toHaveTitle(/Campus map, 1936/);
     await findBuilding(page, "Gray Chapel");
     const card = page.getByRole("dialog");
     await expect(card.getByRole("heading", { name: "Gray Chapel" })).toBeVisible();
+    await expect(
+      card.getByRole("button", { name: /open the story with this photo/i })
+    ).toBeVisible();
+    await expect(card.getByRole("heading", { name: "From the Transcript" })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(card).toBeHidden();
   });
