@@ -449,6 +449,35 @@ describe("reviewAnswer", () => {
     expect(review.text).toBe("The 1950s ran the most homecoming stories, 67 in 30 issues. [archive]");
   });
 
+  // Graders found the check's wrong citations on summary lines: "The 1985
+  // coverage centered on…" cited to one unrelated story.
+  it("never offers an article for a line summing up coverage or a decade", async () => {
+    const records: ReviewSource = {
+      id: "archive-records",
+      title: "Archive records",
+      blocks: ["1950s: 67 articles in 30 issues."],
+    };
+    create.mockResolvedValue(reply([]));
+    const summary = await reviewAnswer({
+      pieces: [piece("The Transcript's 1985 coverage centered on Trustees and tuition.")],
+      sources: [tuition],
+      signal,
+      requestId: "r-sum",
+    });
+    expect(create).not.toHaveBeenCalled();
+    expect(summary.text).toBe("The Transcript's 1985 coverage centered on Trustees and tuition.");
+
+    await reviewAnswer({
+      pieces: [piece("By the 1960s Trustees kept raising tuition.")],
+      sources: [tuition, records],
+      signal,
+      requestId: "r-sum2",
+    });
+    const prompt = create.mock.calls[0][0].messages[0].content as string;
+    expect(prompt).toContain("1950s: 67 articles");
+    expect(prompt).not.toContain("Trustees raised tuition");
+  });
+
   it("leaves the sentence alone when the quoted evidence isn't in the passage", async () => {
     create.mockResolvedValue(
       reply([

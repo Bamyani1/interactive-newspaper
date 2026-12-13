@@ -318,6 +318,13 @@ const MONTH_NAMES = [
 ];
 /** A line about what is absent: an article can't show that; only the Archive records can. */
 const NEGATION_RE = /\b(?:not|no|never|none|nothing|neither|nor|without)\b|n['’]t\b/i;
+/**
+ * A line summing up coverage, the archive or a decade ("The 1985 coverage
+ * centered on…"): no one article states it, and the check cited such lines
+ * to unrelated articles.
+ */
+const SUMMARY_RE =
+  /\b(?:coverage|articles|pieces|stories|photographs|photos|surviving|fit best|decades?)\b|\b(?:1[89]|20)\d0s\b/i;
 /** At least this many words of quoted evidence before the check adds a citation. */
 const CITE_EVIDENCE_WORDS = 5;
 const TYPE_WORDS: Array<[PieceType, RegExp]> = [
@@ -652,6 +659,14 @@ function contentWords(text: string): Set<string> {
   return new Set(tokens(text).filter((t) => /^[a-z]/.test(t) && t.length >= 4));
 }
 
+/** The share of a sentence's longer words, framing names aside, that the passages print. */
+export function wordShare(sentence: string, passages: string[]): number {
+  const words = [...contentWords(sentence.replace(FRAMING_NAMES, " "))];
+  if (words.length === 0) return 1;
+  const printed = contentWords(passages.join("\n"));
+  return words.filter((w) => printed.has(w)).length / words.length;
+}
+
 /** The names a sentence gives outside quotations ("LeMay", "Publications Board"), lowercased. */
 function sentenceNames(sentence: string): Set<string> {
   const words = sentence
@@ -976,9 +991,9 @@ export async function reviewAnswer(params: {
     if (sentence.text.startsWith("#") || sentence.text.startsWith("![")) continue;
     const offerArchive =
       archiveSource && (ARCHIVE_CLAIM_RE.test(sentence.text) || QUANTITY_RE.test(sentence.text));
-    const negated = NEGATION_RE.test(sentence.text);
-    if (negated && !offerArchive) continue;
-    const ranked = negated ? [] : rankSources(sentence.text, articleSources);
+    const archiveOnly = NEGATION_RE.test(sentence.text) || SUMMARY_RE.test(sentence.text);
+    if (archiveOnly && !offerArchive) continue;
+    const ranked = archiveOnly ? [] : rankSources(sentence.text, articleSources);
     const passages = new Map<string, { source: ReviewSource; text: string }>();
     ranked.forEach((source, i) => {
       passages.set(letters(i), {
