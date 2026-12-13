@@ -1,0 +1,154 @@
+/*
+ * The map keeps its own look, with colours taken from the 1936 print itself.
+ * Everything is scoped to this root so none of it reaches the rest of the
+ * site (docs/design/carve-outs.md).
+ */
+.main {
+  --surface: #1e3536; /* the map's teal ink, as the room around the sheet */
+  --surface-raised: #26423f;
+  --ink: #1e3536;
+  --ink-soft: #4d625f;
+  --paper: #f3ead6; /* the restored sheet */
+  --paper-deep: #e8dcc0;
+  --crimson: #c4223f; /* the title ribbon */
+  --ribbon: #c9375b; /* the ribbon as printed, a little pinker */
+  --ribbon-back: #93203f; /* its reverse side, in the folds */
+  --gold: #eaa43c; /* roofs and stars */
+  --song: #f0a24c; /* the song cards' orange */
+
+  --radius-card: 3px;
+  --shadow-card: 0 10px 24px -12px rgb(8 20 20 / 0.65);
+  /* an inked outline that follows any clip-path shape (put it on the parent) */
+  --inked: drop-shadow(0 0 0.7px var(--ink)) drop-shadow(0 0 0.7px var(--ink));
+
+  --font-serif: var(--font-map-serif);
+  --font-caps: var(--font-map-caps);
+  --font-sans: var(--font-map-sans);
+
+  --step--1: 0.875rem;
+  --step-0: 1rem;
+  --step-1: 1.25rem;
+  --step-2: 1.6rem;
+  --step-3: 2.1rem;
+
+  /* below the site's fixed header */
+  position: fixed;
+  top: var(--header-offset-total);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: var(--step-0);
+  line-height: 1.5;
+}
+
+.main button,
+.main input {
+  font: inherit;
+  color: inherit;
+}
+
+.main button {
+  cursor: pointer;
+}
+
+.main :focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main *,
+  .main *::before,
+  .main *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.viewer {
+  position: absolute;
+  inset: 0;
+}
+
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: rgb(243 234 214 / 0.7);
+  font-style: italic;
+}
+
+/* ---------- top: title, search, tours ---------- */
+.top {
+  position: absolute;
+  top: 1.1rem;
+  left: 1.1rem;
+  right: 1.1rem;
+  display: grid;
+  grid-template-columns: 1fr minmax(16rem, 26rem) 1fr;
+  align-items: center;
+  gap: 1rem;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.top > * {
+  pointer-events: auto;
+}
+
+.masthead {
+  justify-self: start;
+}
+
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.tours {
+  justify-self: end;
+}
+
+/* ---------- bottom: print switches, zoom ---------- */
+.bottomLeft {
+  position: absolute;
+  left: 1.1rem;
+  bottom: 1.1rem;
+  z-index: 20;
+}
+
+.bottomRight {
+  position: absolute;
+  right: 1.1rem;
+  bottom: 1.1rem;
+  z-index: 20;
+}
+
+@media (max-width: 720px) {
+  .top {
+    top: 0.7rem;
+    left: 0.7rem;
+    right: 0.7rem;
+    grid-template-columns: 1fr auto;
+    gap: 0.55rem;
+  }
+
+  .search {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .bottomLeft {
+    left: 0.7rem;
+    bottom: 0.7rem;
+  }
+
+  .bottomRight {
+    display: none; /* pinch to zoom */
+  }
+}

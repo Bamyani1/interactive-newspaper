@@ -1,0 +1,230 @@
+{
+    "locations": [
+        {
+            "id": "elliott-hall",
+            "name": "Elliott Hall",
+            "shortName": "Elliott",
+            "coordinates": {
+                "x": 0.8825,
+                "y": 0.5144
+            },
+            "yearBuilt": 1833,
+            "yearAcquired": 1842,
+            "shortDescription": "The oldest building on campus and OWU's founding home. Ohio's oldest collegiate Greek Revival structure.",
+            "longDescription": "Originally constructed in 1833 as the Mansion House Hotel, this Greek Revival landmark became the sole building of the fledgling university when it opened in 1842.",
+            "tags": [
+                "founding",
+                "historic",
+                "academic",
+                "national-register"
+            ],
+            "tours": [
+                "founding-walk"
+            ]
+        },
+        {
+            "id": "stuyvesant-hall",
+            "name": "Stuyvesant Hall",
+            "shortName": "Stuyvesant",
+            "coordinates": {
+                "x": 0.6162,
+                "y": 0.5104
+            },
+            "yearBuilt": 1930,
+            "shortDescription": "A stately residence hall from the 1930s era of campus expansion.",
+            "longDescription": "Built in 1930, Stuyvesant Hall represents the university's growth during the early 20th century.",
+            "tags": [
+                "residence",
+                "historic"
+            ],
+            "tours": []
+        },
+        {
+            "id": "sanborn-hall",
+            "name": "Sanborn Hall",
+            "shortName": "Sanborn",
+            "coordinates": {
+                "x": 0.5240,
+                "y": 0.4716
+            },
+            "yearBuilt": 1906,
+            "shortDescription": "A significant academic building on the historic campus core.",
+            "longDescription": "Sanborn Hall has served the university's academic needs for over a century.",
+            "tags": [
+                "academic",
+                "historic"
+            ],
+            "tours": []
+        },
+        {
+            "id": "edwards-gym",
+            "name": "Edwards Gymnasium",
+            "shortName": "Edwards Gym",
+            "coordinates": {
+                "x": 0.8672,
+                "y": 0.5857
+            },
+            "yearBuilt": 1905,
+            "shortDescription": "The university's early athletic facility and gathering space.",
+            "longDescription": "Edwards Gymnasium served as the center of athletic life on campus for generations.",
+            "tags": [
+                "athletics",
+                "historic"
+            ],
+            "tours": []
+        },
+        {
+            "id": "sturges-hall",
+            "name": "Sturges Hall",
+            "shortName": "Sturges",
+            "coordinates": {
+                "x": 0.8517,
+                "y": 0.5489
+            },
+            "yearBuilt": 1855,
+            "shortDescription": "One of the earliest campus buildings, originally serving as the university's first dedicated library.",
+            "longDescription": "Built in 1855, Sturges Hall represents an important milestone in Ohio Wesleyan's growth.",
+            "tags": [
+                "founding",
+                "historic",
+                "academic",
+                "library",
+                "national-register"
+            ],
+            "tours": [
+                "founding-walk"
+            ]
+        },
+        {
+            "id": "slocum-library",
+            "name": "Slocum Library",
+            "shortName": "Slocum",
+            "coordinates": {
+                "x": 0.8384,
+                "y": 0.5207
+            },
+            "yearBuilt": 1898,
+            "shortDescription": "A historic academic building continuing the campus's tradition of classical architecture.",
+            "longDescription": "Completed in 1898, Slocum Hall extended the university's footprint as enrollment grew.",
+            "tags": [
+                "historic",
+                "academic",
+                "library"
+            ],
+            "tours": []
+        },
+        {
+            "id": "gray-chapel",
+            "name": "Gray Chapel",
+            "shortName": "Chapel",
+            "coordinates": {
+                "x": 0.8180,
+                "y": 0.4780
+            },
+            "yearBuilt": 1893,
+            "shortDescription": "A premier concert hall within University Hall, home to the Central Ohio Symphony and the magnificent Klais Organ.",
+            "longDescription": "Gray Chapel, nestled within University Hall, is one of the region's finest concert venues.",
+            "tags": [
+                "landmark",
+                "arts",
+                "music",
+                "spiritual"
+            ],
+            "tours": [
+                "founding-walk"
+            ]
+        },
+        {
+            "id": "merrick-hall",
+            "name": "Merrick Hall",
+            "shortName": "Merrick",
+            "coordinates": {
+                "x": 0.8530,
+                "y": 0.4626
+            },
+            "yearBuilt": 1873,
+            "shortDescription": "A historic academic building named after a university benefactor.",
+            "longDescription": "Merrick Hall has served various academic departments throughout its long history.",
+            "tags": [
+                "historic",
+                "academic"
+            ],
+            "tours": []
+        },
+        {
+            "id": "edgar-hall",
+            "name": "Edgar Hall",
+            "shortName": "Edgar",
+            "coordinates": {
+                "x": 0.7880,
+                "y": 0.4364
+            },
+            "yearBuilt": 1895,
+            "shortDescription": "A distinguished academic building from the late 19th century.",
+            "longDescription": "Edgar Hall contributes to the classical architectural character of the campus.",
+            "tags": [
+                "historic",
+                "academic"
+            ],
+            "tours": []
+        },
+        {
+            "id": "student-observatory",
+            "name": "Student Observatory",
+            "shortName": "Observatory",
+            "coordinates": {
+                "x": 0.5461,
+                "y": 0.5159
+            },
+            "yearBuilt": 1880,
+            "shortDescription": "The historic astronomical observatory used for student research and stargazing.",
+            "longDescription": "The Student Observatory represents OWU's long tradition of scientific education and research.",
+            "tags": [
+                "science",
+                "historic",
+                "astronomy"
+            ],
+            "tours": []
+        },
+        {
+            "id": "selby-stadium",
+            "name": "Selby Stadium",
+            "shortName": "Selby",
+            "coordinates": {
+                "x": 0.9275,
+                "y": 0.4110
+            },
+            "yearBuilt": 1929,
+            "shortDescription": "Among the oldest Olympic-spec athletic facilities in the nation, home to Battling Bishops football and track.",
+            "longDescription": "Opened in 1929 at a cost of $160,000, Selby Stadium was named for trustee George D. Selby. With 9,100 seats, it remains one of the nation's oldest facilities built to original Olympic specifications. The first football game was a 52-0 victory over Marietta.",
+            "tags": [
+                "athletics",
+                "historic",
+                "national-register"
+            ],
+            "tours": [
+                "battling-bishops"
+            ]
+        },
+        {
+            "id": "monnett-hall",
+            "name": "Monnett Hall",
+            "shortName": "Monnett",
+            "coordinates": {
+                "x": 0.4855,
+                "y": 0.4530
+            },
+            "yearBuilt": 1857,
+            "shortDescription": "Historic women's dormitory, center of the Ohio Wesleyan Female College.",
+            "longDescription": "Named after benefactress Mary Monnett Bain, this building housed the Ohio Wesleyan Female College starting in 1857. After the Female College merged with OWU in 1877, Monnett Hall became the primary women's dormitory for nearly a century.",
+            "tags": [
+                "residence",
+                "historic",
+                "women-education"
+            ],
+            "tours": [
+                "campus-life"
+            ]
+        }
+    ]
+}

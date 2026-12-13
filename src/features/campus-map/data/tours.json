@@ -1,0 +1,108 @@
+{
+    "tours": [
+        {
+            "id": "founding-walk",
+            "title": "The Founding Walk",
+            "subtitle": "Experience OWU's Origins",
+            "color": "#CC0000",
+            "description": "Journey through the buildings that shaped Ohio Wesleyan's first century. From the Mansion House Hotel to the iconic bell tower, experience the founding spirit of this historic campus.",
+            "estimatedDuration": "5 minutes",
+            "coverImage": "/images/tours/founding-walk.jpg",
+            "stops": [
+                {
+                    "locationId": "elliott-hall",
+                    "narration": "In 1842, citizens of Delaware purchased the grand Mansion House Hotel and transformed it into the birthplace of Ohio Wesleyan University. For its first decade, this single building was the entire campus.",
+                    "pauseDuration": 6000
+                },
+                {
+                    "locationId": "sturges-hall",
+                    "narration": "By 1855, the growing university needed a dedicated library. Sturges Hall rose to meet this need, joining Elliott Hall as part of the 'Doric front' that defined the campus's Greek Revival character.",
+                    "pauseDuration": 5000
+                },
+                {
+                    "locationId": "gray-chapel",
+                    "narration": "In 1893, University Hall crowned the campus with its magnificent 148-foot bell tower—the defining symbol of Ohio Wesleyan. Within lies Gray Chapel, home to the 4,522-pipe Klais Organ that has moved generations of students and visitors.",
+                    "pauseDuration": 7000
+                }
+            ]
+        },
+        {
+            "id": "academic-core",
+            "title": "The Academic Core",
+            "subtitle": "Where Knowledge Takes Shape",
+            "color": "#1E3A5F",
+            "description": "Explore the scholarly heart of Ohio Wesleyan, from the oldest building in Ohio's collegiate Greek Revival tradition to halls that have educated generations.",
+            "estimatedDuration": "6 minutes",
+            "coverImage": "/images/tours/academic-core.jpg",
+            "stops": [
+                {
+                    "locationId": "elliott-hall",
+                    "narration": "Elliott Hall, constructed in 1833 as the Mansion House Hotel, is Ohio's oldest collegiate Greek Revival building. Today it houses international studies, politics, history, and anthropology—continuing its legacy as the intellectual heart of OWU.",
+                    "pauseDuration": 6000
+                },
+                {
+                    "locationId": "sturges-hall",
+                    "narration": "Built in 1855 as OWU's first dedicated library, this red-brick Greek Revival gem now houses the English and Comparative Literature departments. It stands on the National Register of Historic Places.",
+                    "pauseDuration": 5000
+                },
+                {
+                    "locationId": "slocum-library",
+                    "narration": "Completed in 1898, Slocum Hall features a stunning 70-foot by 20-foot leaded glass ceiling with 18 glass portraits. It served as the university library until 1966 and now houses administrative offices.",
+                    "pauseDuration": 5000
+                },
+                {
+                    "locationId": "merrick-hall",
+                    "narration": "Named for President Frederick Merrick, this 1873 'Eclectic Elizabethan' masterpiece originally housed science and a natural history museum. After 25 years of closure, it reopened in 2015 as 'The Connection' academic center.",
+                    "pauseDuration": 5000
+                },
+                {
+                    "locationId": "edgar-hall",
+                    "narration": "Since 1895, Edgar Hall has been home to the Fine Arts and Education departments. Its studios for painting, ceramics, and printmaking continue to nurture creative minds.",
+                    "pauseDuration": 5000
+                }
+            ]
+        },
+        {
+            "id": "campus-life",
+            "title": "Campus Life",
+            "subtitle": "Home Away from Home",
+            "color": "#C9A227",
+            "description": "Discover where generations of OWU students have lived, learned, and created lifelong memories in these historic residence halls.",
+            "estimatedDuration": "4 minutes",
+            "coverImage": "/images/tours/campus-life.jpg",
+            "stops": [
+                {
+                    "locationId": "monnett-hall",
+                    "narration": "Named for benefactress Mary Monnett Bain, this 1857 building was the heart of the Ohio Wesleyan Female College. When the colleges merged in 1877, Monnett Hall became the primary women's dormitory—a role it held for nearly a century.",
+                    "pauseDuration": 6000
+                },
+                {
+                    "locationId": "stuyvesant-hall",
+                    "narration": "When Stuyvesant Hall opened in 1930, it was a national model for college dormitories. Built with a million-dollar gift from Mr. and Mrs. Frank Stuyvesant, its bell tower and innovative suite design set a new standard for campus living.",
+                    "pauseDuration": 6000
+                }
+            ]
+        },
+        {
+            "id": "battling-bishops",
+            "title": "Battling Bishops",
+            "subtitle": "Home of the Battling Bishops",
+            "color": "#2D5A3D",
+            "description": "Experience the athletic heritage of Ohio Wesleyan, from the gymnasium that hosted Ohio's first basketball championships to one of the nation's oldest Olympic-specification stadiums.",
+            "estimatedDuration": "3 minutes",
+            "coverImage": "/images/tours/battling-bishops.jpg",
+            "stops": [
+                {
+                    "locationId": "edwards-gym",
+                    "narration": "Dedicated in February 1906 and named for trustee John Edwards, this 1,800-seat arena hosted OWU's first basketball games and Ohio high school championships. Renovated in 2015, it remains the heart of Battling Bishops basketball.",
+                    "pauseDuration": 6000
+                },
+                {
+                    "locationId": "selby-stadium",
+                    "narration": "This 1929 marvel, built for $160,000, is among the oldest Olympic-specification athletic facilities in the nation. Named for trustee George D. Selby, its 9,100 seats have witnessed generations of Battling Bishops victories—starting with a 52-0 triumph over Marietta.",
+                    "pauseDuration": 6000
+                }
+            ]
+        }
+    ]
+}

@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useId, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { Calendar, ChevronDown, MessageCircleQuestion, Search } from "lucide-react";
+import { Calendar, ChevronDown, Map as MapIcon, MessageCircleQuestion, Search } from "lucide-react";
 import { ThemeModeToggle } from "@/features/theme";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useArchive } from "@/features/archive";
@@ -224,6 +224,19 @@ export const TimeControls: React.FC<TimeControlsProps> = ({ currentDate: routeDa
       </div>
 
       <div className="time-controls-date-group flex items-center gap-0.5 sm:gap-2 flex-shrink-0">
+        {/* not on phones: the title needs the room; the footer links the map there */}
+        <Link
+          href="/map"
+          className={`hidden sm:flex items-center justify-center min-w-[44px] min-h-[44px] text-xs font-mono rounded-sm transition-colors focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)] ${
+            pathname?.startsWith("/map")
+              ? "text-[var(--color-accent-text)] bg-[var(--color-accent)]/10"
+              : "opacity-70 hover:opacity-100 hover:bg-[var(--color-accent)]/8"
+          }`}
+          aria-label="Campus map, 1936"
+          aria-current={pathname?.startsWith("/map") ? "page" : undefined}
+        >
+          <MapIcon className="w-4 h-4" />
+        </Link>
         <Link
           href="/ask"
           className={`flex items-center justify-center min-w-[44px] min-h-[44px] text-xs font-mono rounded-sm transition-colors focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)] ${

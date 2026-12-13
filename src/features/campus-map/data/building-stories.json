@@ -1,0 +1,54 @@
+{
+  "generatedAt": null,
+  "model": null,
+  "buildings": {
+    "elliott-hall": {
+      "stories": [],
+      "excluded": []
+    },
+    "stuyvesant-hall": {
+      "stories": [],
+      "excluded": []
+    },
+    "sanborn-hall": {
+      "stories": [],
+      "excluded": []
+    },
+    "edwards-gym": {
+      "stories": [],
+      "excluded": []
+    },
+    "sturges-hall": {
+      "stories": [],
+      "excluded": []
+    },
+    "slocum-library": {
+      "stories": [],
+      "excluded": []
+    },
+    "gray-chapel": {
+      "stories": [],
+      "excluded": []
+    },
+    "merrick-hall": {
+      "stories": [],
+      "excluded": []
+    },
+    "edgar-hall": {
+      "stories": [],
+      "excluded": []
+    },
+    "student-observatory": {
+      "stories": [],
+      "excluded": []
+    },
+    "selby-stadium": {
+      "stories": [],
+      "excluded": []
+    },
+    "monnett-hall": {
+      "stories": [],
+      "excluded": []
+    }
+  }
+}

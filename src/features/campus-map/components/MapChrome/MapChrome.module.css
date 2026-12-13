@@ -1,0 +1,199 @@
+/* Controls are cut from the map's own paper: cream, an inked outline with a
+   slight hand wobble, and the inner rule the map puts round its cards. */
+.card {
+  position: relative;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 2px;
+  box-shadow: var(--shadow-card);
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1.6px solid var(--ink);
+  border-radius: 2px;
+  filter: url(#inked);
+  pointer-events: none;
+}
+
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgb(30 53 54 / 0.38);
+  pointer-events: none;
+}
+
+/* ---------- search ---------- */
+.search {
+  composes: card;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 0.95rem;
+  width: 1.05rem;
+  height: 1.05rem;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.searchInput {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 0.7rem 1rem 0.7rem 2.6rem;
+  background: transparent;
+  border: none;
+  font-family: var(--font-serif), serif;
+  font-size: var(--step-0);
+  color: var(--ink);
+}
+
+.searchInput::placeholder {
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+.searchInput:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -6px;
+}
+
+.results {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  max-height: min(60vh, 26rem);
+  overflow-y: auto;
+  padding: 0.5rem;
+  list-style: none;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.6px solid var(--ink);
+  border-radius: 2px;
+  box-shadow: var(--shadow-card);
+}
+
+.result {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px dotted rgb(30 53 54 / 0.4);
+  cursor: pointer;
+}
+
+.result:last-child {
+  border-bottom: none;
+}
+
+.resultActive {
+  background: rgb(234 164 60 / 0.3);
+}
+
+.resultName {
+  font-family: var(--font-caps), serif;
+  font-weight: 500;
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+}
+
+.resultYear {
+  font-family: var(--font-serif), serif;
+  font-style: italic;
+  color: var(--ink-soft);
+  font-variant-numeric: oldstyle-nums;
+}
+
+.empty {
+  padding: 0.6rem;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+/* ---------- zoom ---------- */
+.zoom {
+  composes: card;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+}
+
+.zoomButton {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  color: var(--ink);
+}
+
+.zoomButton + .zoomButton {
+  border-top: 1px solid rgb(30 53 54 / 0.38);
+}
+
+.zoomButton svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.zoomButton:hover {
+  background: rgb(234 164 60 / 0.3);
+}
+
+.zoomButton:focus-visible {
+  outline-offset: -3px;
+}
+
+/* ---------- print switch ---------- */
+.switches {
+  composes: card;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.45rem;
+  font-family: var(--font-caps), serif;
+  font-weight: 500;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+}
+
+.segmented {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 2px;
+}
+
+.segment {
+  padding: 0.3rem 0.7rem 0.35rem;
+  border-radius: 2px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.segment:hover {
+  background: rgb(234 164 60 / 0.3);
+}
+
+.segment[aria-checked="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
