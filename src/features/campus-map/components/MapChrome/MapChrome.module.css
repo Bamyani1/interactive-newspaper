@@ -126,7 +126,6 @@
 .zoom {
   composes: card;
   display: flex;
-  flex-direction: column;
   padding: 4px;
 }
 
@@ -141,7 +140,7 @@
 }
 
 .zoomButton + .zoomButton {
-  border-top: 1px solid rgb(30 53 54 / 0.38);
+  border-left: 1px solid rgb(30 53 54 / 0.38);
 }
 
 .zoomButton svg {
@@ -160,103 +159,4 @@
 
 .zoomButton:focus-visible {
   outline-offset: -3px;
-}
-
-/* ---------- print switch ---------- */
-.switches {
-  composes: card;
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  padding: 0.45rem;
-  font-family: var(--font-caps), serif;
-  font-weight: 500;
-  font-size: 0.95rem;
-  letter-spacing: 0.02em;
-}
-
-.segmented {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  gap: 2px;
-}
-
-.segment {
-  padding: 0.3rem 0.7rem 0.35rem;
-  border-radius: 2px;
-  color: var(--ink);
-  white-space: nowrap;
-}
-
-.segment:hover {
-  background: rgb(234 164 60 / 0.3);
-}
-
-.segment[aria-checked="true"] {
-  background: var(--ink);
-  color: var(--paper);
-}
-
-/* ---------- compare: the original left of the line, the restored print right ---------- */
-.compare {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  z-index: 15;
-  width: 0;
-  border-left: 2px solid var(--paper);
-  box-shadow: 0 0 0 1px var(--ink);
-  pointer-events: none;
-}
-
-.compareHandle {
-  position: absolute;
-  top: 50%;
-  left: -1.4rem;
-  display: grid;
-  place-items: center;
-  width: 2.8rem;
-  height: 2.8rem;
-  margin-top: -1.4rem;
-  border-radius: 50%;
-  background: var(--paper);
-  color: var(--ink);
-  box-shadow:
-    0 0 0 1.6px var(--ink),
-    var(--shadow-card);
-  cursor: ew-resize;
-  pointer-events: auto;
-  touch-action: none;
-}
-
-.compareHandle svg {
-  width: 1.2rem;
-  height: 1.2rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.compareLabel {
-  position: absolute;
-  top: 50%;
-  margin-top: 2.2rem;
-  padding: 0.15rem 0.55rem;
-  background: var(--ink);
-  color: var(--paper);
-  font-family: var(--font-caps), serif;
-  font-size: var(--step--1);
-  white-space: nowrap;
-  border-radius: 2px;
-}
-
-.compareLabel[data-side="left"] {
-  right: 0.7rem;
-}
-
-.compareLabel[data-side="right"] {
-  left: 0.7rem;
 }

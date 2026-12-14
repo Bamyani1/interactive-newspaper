@@ -17,14 +17,6 @@ import OpenSeadragon from "openseadragon";
 import { IMAGE, type Building } from "@/features/campus-map/lib/buildings";
 import styles from "./BuildingLayer.module.css";
 
-/** A mark on the sheet for a spot-it game, in image pixels */
-export interface MapMark {
-  key: string;
-  x: number;
-  y: number;
-  kind: "miss" | "hit" | "answer";
-}
-
 export interface BuildingLayerProps {
   viewer: OpenSeadragon.Viewer;
   buildings: Building[];
@@ -36,9 +28,6 @@ export interface BuildingLayerProps {
   counts?: Record<string, number> | null;
   /** A tour's stops in order, in image pixels, and how far along it is */
   route?: { points: [number, number][]; current: number } | null;
-  marks?: MapMark[];
-  /** While set, a tap on the sheet goes here (image pixels) instead of selecting */
-  onAim?: ((x: number, y: number) => void) | null;
 }
 
 /** Something pinned to one point of the sheet that keeps its screen size as the map zooms. */
@@ -76,12 +65,6 @@ function Pin({
   return el ? createPortal(children, el) : null;
 }
 
-const MARK_CLASS: Record<MapMark["kind"], string> = {
-  miss: styles.markMiss,
-  hit: styles.markHit,
-  answer: styles.markAnswer,
-};
-
 /** A gently bowed line from a to b, like a route inked by hand */
 function leg([x1, y1]: [number, number], [x2, y2]: [number, number]) {
   const mx = (x1 + x2) / 2 - (y2 - y1) * 0.12;
@@ -103,8 +86,6 @@ export function BuildingLayer({
   glow = null,
   counts = null,
   route = null,
-  marks = [],
-  onAim = null,
 }: BuildingLayerProps) {
   const [host, setHost] = useState<HTMLDivElement | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
@@ -162,12 +143,6 @@ export function BuildingLayer({
   useEffect(() => {
     const click = (event: OpenSeadragon.CanvasClickEvent) => {
       if (!event.quick) return;
-      if (onAim) {
-        const pt = viewer.viewport.pointFromPixel(event.position, true);
-        event.preventDefaultAction = true;
-        onAim(pt.x * IMAGE.width, pt.y * IMAGE.width);
-        return;
-      }
       // OSD captures the pointer, so the event's own target is the canvas
       const e = event.originalEvent as MouseEvent;
       const target = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-building]");
@@ -180,7 +155,7 @@ export function BuildingLayer({
     return () => {
       viewer.removeHandler("canvas-click", click);
     };
-  }, [viewer, onSelect, onAim]);
+  }, [viewer, onSelect]);
 
   // big outlines underneath, so a small building inside one stays clickable
   const layered = useMemo(
@@ -248,7 +223,7 @@ export function BuildingLayer({
             {layered.map((b) => (
               <g
                 key={b.id}
-                className={`${styles.building} ${onAim ? styles.aiming : ""}`}
+                className={styles.building}
                 data-building={b.id}
                 role="button"
                 tabIndex={0}
@@ -304,12 +279,7 @@ export function BuildingLayer({
             </span>
           </Pin>
         ))}
-      {marks.map((m) => (
-        <Pin key={m.key} viewer={viewer} x={m.x} y={m.y} className={styles.markPin}>
-          <span className={`${styles.mark} ${MARK_CLASS[m.kind]}`} />
-        </Pin>
-      ))}
-      {named && pennant && named.id !== selectedId && !onAim && (
+      {named && pennant && named.id !== selectedId && (
         <div
           className={styles.pennant}
           style={{ left: pennant.x, top: pennant.y }}

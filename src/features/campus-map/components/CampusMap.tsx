@@ -13,17 +13,11 @@ import { TourProvider, useTour } from "@/features/campus-map/context/TourContext
 import { TourButton, TourDock } from "@/features/campus-map/components/TourPanel";
 import { DetailPlacard } from "@/features/campus-map/components/DetailPlacard";
 import { BuildingSearch } from "@/features/campus-map/components/MapChrome/BuildingSearch";
-import {
-  CompareDivider,
-  ViewSwitches,
-  ZoomControls,
-  type PrintView,
-} from "@/features/campus-map/components/MapChrome/MapControls";
+import { ZoomControls } from "@/features/campus-map/components/MapChrome/MapControls";
 import { Title } from "@/features/campus-map/components/MapChrome/Title";
 import { StoryReader } from "@/features/campus-map/components/StoryReader";
 import { Timeline } from "@/features/campus-map/components/Timeline";
 import { SinceList } from "@/features/campus-map/components/SinceList";
-import type { MapMark } from "@/features/campus-map/components/BuildingLayer";
 import {
   BUILDINGS,
   BUILDING_BY_ID,
@@ -33,7 +27,7 @@ import {
 import { photoFor, storiesFor, type StoryRef } from "@/features/campus-map/lib/stories";
 import { glowFor, loadMentions, photosFor, type MentionsFile } from "@/features/campus-map/lib/archive";
 import { cancelFlight, flyToBuilding } from "@/features/campus-map/lib/focus";
-import { SPOT_TRIES, stopPoint } from "@/features/campus-map/lib/tours";
+import { stopPoint } from "@/features/campus-map/lib/tours";
 import { track } from "@/features/campus-map/lib/track";
 import type { MapTiles } from "@/features/campus-map/lib/tiles";
 
@@ -67,8 +61,6 @@ function placardInsets(listOpen: boolean) {
 function CampusMapView({ tiles }: { tiles: MapTiles }) {
   const [viewer, setViewerState] = useState<OpenSeadragon.Viewer | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [view, setView] = useState<PrintView>("restored");
-  const [compareAt, setCompareAt] = useState(0.5);
   const [story, setStoryState] = useState<StoryRef | null>(null);
   /** the year slider or the since-1936 list, when open */
   const [panel, setPanel] = useState<"years" | "since" | null>(null);
@@ -76,7 +68,7 @@ function CampusMapView({ tiles }: { tiles: MapTiles }) {
   const [year, setYear] = useState<string>(FIRST_YEAR);
   const [playing, setPlaying] = useState(false);
   const tour = useTour();
-  const { setViewer, activeTour, currentStopIndex, finished, results, setMenuOpen, exitTour } = tour;
+  const { setViewer, activeTour, currentStopIndex, menuOpen, setMenuOpen, exitTour } = tour;
 
   const handleReady = useCallback(
     (v: OpenSeadragon.Viewer) => {
@@ -135,6 +127,16 @@ function CampusMapView({ tiles }: { tiles: MapTiles }) {
     }
   }
 
+  // the tours list takes the right-hand column from a card or a story
+  const [menuShown, setMenuShown] = useState(menuOpen);
+  if (menuShown !== menuOpen) {
+    setMenuShown(menuOpen);
+    if (menuOpen) {
+      setSelectedId(null);
+      setStoryState(null);
+    }
+  }
+
   const openPanel = (p: "years" | "since") => {
     const next = panel === p ? null : p;
     setPanel(next);
@@ -144,11 +146,6 @@ function CampusMapView({ tiles }: { tiles: MapTiles }) {
       if (!mentions) loadMentions().then(setMentions, () => setPanel(null));
     }
     if (next === "since") track("map_since_open", {});
-  };
-
-  const changeView = (v: PrintView) => {
-    setView(v);
-    if (v === "compare") track("map_compare_open", {});
   };
 
   // the year slider
@@ -174,29 +171,15 @@ function CampusMapView({ tiles }: { tiles: MapTiles }) {
     [counts]
   );
 
-  // a tour's route, and its spot-it game
-  const stop = activeTour && !finished ? activeTour.stops[currentStopIndex] : null;
+  // a tour's route
+  const stop = activeTour ? activeTour.stops[currentStopIndex] : null;
   const route = useMemo(() => {
     if (!activeTour) return null;
     const points = activeTour.stops
       .map(stopPoint)
       .filter((p): p is [number, number] => p !== null);
-    return { points, current: finished ? points.length : currentStopIndex };
-  }, [activeTour, currentStopIndex, finished]);
-  const spot = stop?.game.type === "spot" ? stop.game : null;
-  const spotResult = results[currentStopIndex];
-  const spotOpen = !!spot && !spotResult?.correct && (spotResult?.taps?.length ?? 0) < SPOT_TRIES;
-  const marks = useMemo<MapMark[]>(() => {
-    if (!spot) return [];
-    const spotTaps = spotResult?.taps ?? [];
-    const m: MapMark[] = spotTaps
-      .filter((_, i) => !(spotResult?.correct && i === spotTaps.length - 1))
-      .map(([x, y], i) => ({ key: `tap-${i}`, x, y, kind: "miss" }));
-    if (spotResult?.correct) m.push({ key: "hit", x: spot.target.x, y: spot.target.y, kind: "hit" });
-    else if (spotTaps.length >= SPOT_TRIES)
-      m.push({ key: "answer", x: spot.target.x, y: spot.target.y, kind: "answer" });
-    return m;
-  }, [spot, spotResult]);
+    return { points, current: currentStopIndex };
+  }, [activeTour, currentStopIndex]);
 
   const tourStopId = stop?.placeId ?? null;
   const highlighted = selectedId ?? tourStopId;
@@ -210,8 +193,17 @@ function CampusMapView({ tiles }: { tiles: MapTiles }) {
         }
       : null;
 
+  // what holds the right-hand column (on a phone, the sheet)
+  const side = story || activeTour || menuOpen ? "wide" : selected ? "card" : undefined;
+
   return (
-    <main id="main-content" tabIndex={-1} className={styles.main}>
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className={styles.main}
+      data-side={side}
+      data-sheet={side || panel ? "" : undefined}
+    >
       {/* a slight hand-drawn wobble for the controls' ink outlines */}
       <svg className={styles.defs} aria-hidden="true">
         <filter id="inked" x="-2%" y="-10%" width="104%" height="120%">
@@ -225,16 +217,7 @@ function CampusMapView({ tiles }: { tiles: MapTiles }) {
         </filter>
       </svg>
       <div className={styles.viewer}>
-        <MapViewer
-          tileSources={tiles.restored}
-          originalSource={tiles.original}
-          showOriginal={view === "original"}
-          compareAt={view === "compare" && !activeTour ? compareAt : null}
-          onReady={handleReady}
-        />
-        {view === "compare" && !activeTour && viewer && (
-          <CompareDivider at={compareAt} onMove={setCompareAt} />
-        )}
+        <MapViewer tileSources={tiles.restored} sheet={tiles.sheet} onReady={handleReady} />
       </div>
 
       {viewer && (
@@ -246,8 +229,6 @@ function CampusMapView({ tiles }: { tiles: MapTiles }) {
           glow={glow}
           counts={counts}
           route={route}
-          marks={marks}
-          onAim={spotOpen ? tour.tap : null}
         />
       )}
 
@@ -283,38 +264,39 @@ function CampusMapView({ tiles }: { tiles: MapTiles }) {
               Built since 1936
             </button>
           </div>
-          <ViewSwitches view={view} onView={changeView} />
         </div>
       )}
       <div className={styles.bottomRight}>
         <ZoomControls viewer={viewer} />
       </div>
 
-      {panel === "years" && !activeTour && (
-        <Timeline
-          mentions={mentions}
-          year={year}
-          onYear={setYear}
-          playing={playing}
-          onPlaying={setPlaying}
-          leaders={leaders}
-          onPick={select}
-          onClose={() => {
-            setPanel(null);
-            setPlaying(false);
-          }}
-        />
-      )}
-      {panel === "since" && !activeTour && (
-        <SinceList
-          entries={SINCE_1936}
-          selectedId={selectedId}
-          onPick={select}
-          onClose={() => setPanel(null)}
-        />
-      )}
+      <div className={styles.under}>
+        {panel === "years" && !activeTour && (
+          <Timeline
+            mentions={mentions}
+            year={year}
+            onYear={setYear}
+            playing={playing}
+            onPlaying={setPlaying}
+            leaders={leaders}
+            onPick={select}
+            onClose={() => {
+              setPanel(null);
+              setPlaying(false);
+            }}
+          />
+        )}
+        {panel === "since" && !activeTour && (
+          <SinceList
+            entries={SINCE_1936}
+            selectedId={selectedId}
+            onPick={select}
+            onClose={() => setPanel(null)}
+          />
+        )}
+      </div>
 
-      <TourDock onOpenStory={setStory} />
+      <TourDock onOpenStory={setStory} hidden={!!story} />
 
       <DetailPlacard
         location={selected}
@@ -327,7 +309,11 @@ function CampusMapView({ tiles }: { tiles: MapTiles }) {
         onOpenStory={setStory}
         onAsk={(id) => track("map_ask", { place: id })}
       />
-      <StoryReader story={story} onClose={() => setStory(null)} />
+      <StoryReader
+        story={story}
+        onClose={() => setStory(null)}
+        backLabel={activeTour ? "Back to the tour" : undefined}
+      />
     </main>
   );
 }

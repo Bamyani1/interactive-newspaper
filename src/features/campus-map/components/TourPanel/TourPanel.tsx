@@ -2,17 +2,14 @@
 
 /**
  * Tours: the "Tours" sign in the header, and the docked panel it opens. The
- * panel lists the tours with the reader's passport of stamps, then walks a
- * tour one stop at a time: the place, what the paper said, a game, and a
- * stamp at the end. The reader sets the pace.
+ * panel lists the tours, then walks a tour one stop at a time: the place and
+ * what the paper said about it. The reader sets the pace.
  */
 
 import { useEffect, useRef } from "react";
 import { useTour } from "@/features/campus-map/context/TourContext";
 import { BUILDING_BY_ID } from "@/features/campus-map/lib/buildings";
 import { formatStoryDate, type StoryRef } from "@/features/campus-map/lib/stories";
-import { SPOT_TRIES, type Tour } from "@/features/campus-map/lib/tours";
-import { GameCard } from "./GameCard";
 import styles from "./TourPanel.module.css";
 
 function CloseGlyph() {
@@ -41,23 +38,8 @@ export function TourButton() {
   );
 }
 
-/** A passport stamp: inked when earned, a dotted ring when not yet */
-function Stamp({ tour, earned, big = false }: { tour: Tour; earned?: { score: number; of: number }; big?: boolean }) {
-  return (
-    <span
-      className={`${styles.stamp} ${earned ? styles.stampInked : styles.stampBlank} ${big ? styles.stampBig : ""}`}
-      aria-label={earned ? `${tour.stamp} stamp, ${earned.score} of ${earned.of}` : `${tour.stamp} stamp, not yet earned`}
-      role="img"
-    >
-      <span className={styles.stampWord}>{tour.stamp}</span>
-      <span className={styles.stampSmall}>{earned ? `${earned.score}/${earned.of}` : "OWU 1936"}</span>
-    </span>
-  );
-}
-
 function TourMenu() {
-  const { tours, passport, startTour, setMenuOpen } = useTour();
-  const earned = tours.filter((t) => passport[t.id]).length;
+  const { tours, startTour, setMenuOpen } = useTour();
   return (
     <div className={styles.menu}>
       <div className={styles.dockHead}>
@@ -67,8 +49,7 @@ function TourMenu() {
         </button>
       </div>
       <p className={styles.menuIntro}>
-        Walk the 1936 map with stories from The Transcript. Every stop has a quick game. Finish a
-        tour to stamp your passport.
+        Walk the 1936 map with stories from The Transcript, one stop at a time.
       </p>
       <ul className={styles.tourList}>
         {tours.map((t) => (
@@ -79,111 +60,32 @@ function TourMenu() {
                 <span className={styles.tourBlurb}>{t.blurb}</span>
                 <span className={styles.tourMeta}>{t.stops.length} stops</span>
               </span>
-              <Stamp tour={t} earned={passport[t.id]} />
             </button>
           </li>
         ))}
       </ul>
-      <p className={styles.passportLine}>
-        Your passport: {earned} of {tours.length} stamps.
-      </p>
-    </div>
-  );
-}
-
-function Finish({ onAnother }: { onAnother: () => void }) {
-  const { activeTour, score, passport, tours, exitTour, prevStop } = useTour();
-  if (!activeTour) return null;
-  const of = activeTour.stops.length;
-  const line =
-    score === of
-      ? "A perfect score. The Transcript would like a word about joining the staff."
-      : score >= of / 2
-        ? "Nicely done. You know your way around 1936."
-        : "You saw it all, and that's what counts. Try another tour.";
-  return (
-    <div className={styles.finish}>
-      <p className={styles.finishKicker}>{activeTour.title}: done</p>
-      <Stamp tour={activeTour} earned={{ score, of }} big />
-      <p className={styles.finishScore}>
-        You got {score} of {of}.
-      </p>
-      <p className={styles.finishLine}>{line}</p>
-      <h3 className={styles.passportTitle}>Your passport</h3>
-      <ul className={styles.passport}>
-        {tours.map((t) => (
-          <li key={t.id}>
-            <Stamp tour={t} earned={passport[t.id]} />
-          </li>
-        ))}
-      </ul>
-      <div className={styles.finishActions}>
-        <button className={styles.primary} onClick={onAnother}>
-          Take another tour
-        </button>
-        <button className={styles.secondary} onClick={exitTour}>
-          Back to the map
-        </button>
-        <button className={styles.textButton} onClick={prevStop}>
-          Back to the last stop
-        </button>
-      </div>
     </div>
   );
 }
 
 function Stop({ onOpenStory }: { onOpenStory: (story: StoryRef) => void }) {
-  const {
-    activeTour,
-    currentStopIndex,
-    results,
-    score,
-    goToStop,
-    nextStop,
-    prevStop,
-    answer,
-    exitTour,
-  } = useTour();
+  const { activeTour, currentStopIndex, goToStop, nextStop, prevStop, exitTour } = useTour();
   const body = useRef<HTMLDivElement>(null);
 
-  const stopGame = activeTour?.stops[currentStopIndex]?.game;
-  const stopResult = results[currentStopIndex];
-
-  // each stop starts at its top; a spot-it game on a phone starts at the game,
-  // since the sheet shrinks to leave room for tapping the map
+  // each stop starts at its top
   useEffect(() => {
-    const el = body.current;
-    if (!el) return;
-    el.scrollTop = stopGame?.type === "spot" && window.innerWidth <= 720 ? el.scrollHeight : 0;
-  }, [currentStopIndex, stopGame]);
-
-  // once a game is played, keep its answer in view
-  useEffect(() => {
-    if (!stopResult) return;
-    const el = body.current;
-    if (el) requestAnimationFrame(() => (el.scrollTop = el.scrollHeight));
-  }, [stopResult]);
+    if (body.current) body.current.scrollTop = 0;
+  }, [currentStopIndex]);
 
   if (!activeTour) return null;
   const stop = activeTour.stops[currentStopIndex];
   const place = BUILDING_BY_ID.get(stop.placeId);
   const last = currentStopIndex === activeTour.stops.length - 1;
-  const result = results[currentStopIndex];
-  const played =
-    stop.game.type === "spot"
-      ? !!result?.correct || (result?.taps?.length ?? 0) >= SPOT_TRIES
-      : !!result;
 
   return (
     <>
       <div className={styles.dockHead}>
         <p className={styles.tourTitle}>{activeTour.title}</p>
-        <span className={styles.score} aria-label={`Score: ${score}`}>
-          <svg viewBox="0 0 20 20" aria-hidden="true">
-            <path d="M10 2l2.4 5.2 5.6.6-4.2 3.8 1.2 5.6L10 14.4 5 17.2l1.2-5.6L2 7.8l5.6-.6z" />
-          </svg>
-          {score}
-        </span>
         <button className={styles.closeButton} onClick={exitTour} aria-label="Leave the tour">
           <CloseGlyph />
         </button>
@@ -191,12 +93,11 @@ function Stop({ onOpenStory }: { onOpenStory: (story: StoryRef) => void }) {
       <nav className={styles.progress} aria-label="Stops">
         <ol>
           {activeTour.stops.map((s, i) => {
-            const r = results[i];
             return (
               <li key={i}>
                 <button
                   className={`${styles.dot} ${i === currentStopIndex ? styles.dotNow : ""} ${
-                    r?.correct ? styles.dotRight : r ? styles.dotPlayed : ""
+                    i < currentStopIndex ? styles.dotPlayed : ""
                   }`}
                   onClick={() => goToStop(i)}
                   aria-current={i === currentStopIndex ? "step" : undefined}
@@ -241,8 +142,6 @@ function Stop({ onOpenStory }: { onOpenStory: (story: StoryRef) => void }) {
             </figcaption>
           </figure>
         )}
-
-        <GameCard key={currentStopIndex} game={stop.game} result={result} onAnswer={answer} />
       </div>
 
       <div className={styles.footer}>
@@ -250,39 +149,32 @@ function Stop({ onOpenStory }: { onOpenStory: (story: StoryRef) => void }) {
           Back
         </button>
         <button className={styles.primary} onClick={nextStop}>
-          {last ? "Finish the tour" : played ? "Next stop" : "Skip to the next stop"}
+          {last ? "Finish the tour" : "Next stop"}
         </button>
       </div>
     </>
   );
 }
 
-/** The docked panel: the tour list, a stop, or the stamp at the end */
-export function TourDock({ onOpenStory }: { onOpenStory: (story: StoryRef) => void }) {
-  const { activeTour, finished, menuOpen, setMenuOpen, exitTour, currentStopIndex, results } =
-    useTour();
+/** The docked panel: the tour list, or a stop */
+export function TourDock({
+  onOpenStory,
+  hidden = false,
+}: {
+  onOpenStory: (story: StoryRef) => void;
+  /** kept, but out of sight, while a story from a stop is open */
+  hidden?: boolean;
+}) {
+  const { activeTour, menuOpen } = useTour();
   if (!activeTour && !menuOpen) return null;
-  const game = activeTour && !finished ? activeTour.stops[currentStopIndex]?.game : null;
-  const taps = results[currentStopIndex]?.taps?.length ?? 0;
-  const aiming = game?.type === "spot" && !results[currentStopIndex]?.correct && taps < SPOT_TRIES;
   return (
     <section
-      className={`${styles.dock} ${aiming ? styles.dockAiming : ""}`}
+      className={styles.dock}
+      hidden={hidden}
       aria-label={activeTour ? `Tour: ${activeTour.title}` : "Guided tours"}
       data-tour-panel
     >
-      {!activeTour ? (
-        <TourMenu />
-      ) : finished ? (
-        <Finish
-          onAnother={() => {
-            exitTour();
-            setMenuOpen(true);
-          }}
-        />
-      ) : (
-        <Stop onOpenStory={onOpenStory} />
-      )}
+      {activeTour ? <Stop onOpenStory={onOpenStory} /> : <TourMenu />}
     </section>
   );
 }

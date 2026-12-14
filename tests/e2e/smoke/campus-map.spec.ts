@@ -46,19 +46,32 @@ test.describe("campus map", () => {
     await expect(card).toBeHidden();
   });
 
-  test("takes a guided tour: a stop, its game, the next stop", async ({ page }) => {
+  test("takes a guided tour, one stop at a time", async ({ page }) => {
     await openMap(page);
     await page.getByRole("button", { name: "Take a guided tour" }).click();
     await page.getByRole("button", { name: /The Founding Walk/ }).click();
     const tour = page.getByRole("region", { name: "Tour: The Founding Walk" });
     await expect(tour.getByText("Stop 1 of 5")).toBeVisible();
-    await expect(tour.getByRole("region", { name: "Your turn" })).toBeVisible();
-    await tour.getByRole("button", { name: "False" }).click();
-    await expect(tour.getByText("Right!")).toBeVisible();
+    // the story takes the tour panel's place, and goes back to it
+    await tour.getByRole("button", { name: "Read the whole story" }).click();
+    await expect(tour).toBeHidden();
+    await page.getByRole("button", { name: "Back to the tour" }).click();
+    await expect(tour.getByText("Stop 1 of 5")).toBeVisible();
     await tour.getByRole("button", { name: "Next stop" }).click();
     await expect(tour.getByText("Stop 2 of 5")).toBeVisible();
     await tour.getByRole("button", { name: "Leave the tour" }).click();
     await expect(page.getByRole("button", { name: "Take a guided tour" })).toBeVisible();
+  });
+
+  test("shows one panel at a time beside the map", async ({ page }) => {
+    await openMap(page);
+    await page.getByRole("combobox", { name: "Find a place" }).fill("Gray Chapel");
+    await page.keyboard.press("Enter");
+    const card = page.getByRole("dialog");
+    await expect(card.getByRole("heading", { name: "Gray Chapel" })).toBeVisible();
+    await page.getByRole("button", { name: "Take a guided tour" }).click();
+    await expect(page.getByRole("region", { name: "Guided tours" })).toBeVisible();
+    await expect(card).toBeHidden();
   });
 
   test("lights the campus by year, and lists what was built since", async ({ page }) => {
@@ -71,20 +84,6 @@ test.describe("campus map", () => {
     await page.getByRole("button", { name: "Built since 1936" }).click();
     await page.getByRole("button", { name: /Beeghly Library/ }).click();
     await expect(page.getByRole("dialog").getByRole("heading", { name: "Beeghly Library" })).toBeVisible();
-  });
-
-  test("switches between the restored print, the original scan and both", async ({ page }) => {
-    await openMap(page);
-    await page.getByRole("radio", { name: "Compare" }).click();
-    await expect(
-      page.getByRole("slider", { name: "Compare the original scan with the restored print" })
-    ).toBeVisible();
-    const original = page.getByRole("radio", { name: "Original scan" });
-    await original.click();
-    await expect(original).toHaveAttribute("aria-checked", "true");
-    const restored = page.getByRole("radio", { name: "Restored print" });
-    await restored.click();
-    await expect(restored).toHaveAttribute("aria-checked", "true");
   });
 
   test("is linked from the site header on wide screens", async ({ page, isMobile }) => {

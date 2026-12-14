@@ -101,10 +101,11 @@ export function Timeline({
               aria-label="Year"
               aria-valuetext={year ?? undefined}
             />
-          </div>
-          <div className={styles.scale} aria-hidden="true">
-            <span>{years[0]}</span>
-            <span>{years[years.length - 1]}</span>
+            {/* in the same grid as the slider, so its ends sit under the slider's */}
+            <div className={styles.scale} aria-hidden="true">
+              <span>{years[0]}</span>
+              <span>{years[years.length - 1]}</span>
+            </div>
           </div>
 
           <p className={styles.note}>

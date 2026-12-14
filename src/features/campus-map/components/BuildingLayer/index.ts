@@ -1,2 +1,2 @@
 export { BuildingLayer } from "./BuildingLayer";
-export type { MapMark, BuildingLayerProps } from "./BuildingLayer";
+export type { BuildingLayerProps } from "./BuildingLayer";

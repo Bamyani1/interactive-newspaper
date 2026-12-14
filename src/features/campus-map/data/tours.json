@@ -4,7 +4,6 @@
       "id": "founding-walk",
       "title": "The Founding Walk",
       "blurb": "A smelly spring, a hotel turned college, a twin library and a White House mirror.",
-      "stamp": "Founder",
       "stops": [
         {
           "placeId": "sulphur-spring",
@@ -15,12 +14,6 @@
             "editionDate": "1988-04-06",
             "headline": "The smells of spring",
             "quote": "The water was known as \"health giving although odiferous waters\". Mud baths were the usual way of using the water to its fullest."
-          },
-          "game": {
-            "type": "truefalse",
-            "statement": "By the 1980s the spring had stopped smelling.",
-            "answer": false,
-            "explain": "Not a chance. In 1988 the paper warned that warm weather would bring \"a foul smell\" to campus from the spring behind Phillips Hall."
           }
         },
         {
@@ -32,18 +25,6 @@
             "editionDate": "1980-02-14",
             "headline": "Historic plate depicts 'Mansion House' scene",
             "quote": "The plates, titled \"White Sulphur Springs, Town of Delaware, Ohio, 22 Miles from the City of Columbus,\" are dated between 1833-35."
-          },
-          "game": {
-            "type": "pick",
-            "question": "Where were the Mansion House souvenir plates made?",
-            "options": [
-              "England",
-              "France",
-              "Cincinnati",
-              "Delaware"
-            ],
-            "answer": 0,
-            "explain": "Potters in Staffordshire printed the scene. Only one or two dozen plates are thought to survive, and Beeghly Library owns a light-blue one."
           }
         },
         {
@@ -55,18 +36,6 @@
             "editionDate": "1964-02-19",
             "headline": "Architectural Facade Hodgepodge at OWU",
             "quote": "In the 1850's, when Ohio Wesleyan was an all-male college and cows and hogs overran University grounds, the campus at least presented a unified appearance."
-          },
-          "game": {
-            "type": "year",
-            "question": "When was Sturges Hall built?",
-            "options": [
-              1833,
-              1855,
-              1893,
-              1898
-            ],
-            "answer": 1855,
-            "explain": "Back then Elliott and Sturges flanked Thomson Chapel in a tidy row called the \"Doric Front,\" facing Sandusky Street."
           }
         },
         {
@@ -78,18 +47,6 @@
             "editionDate": "1980-10-09",
             "headline": "3 OWU Buildings Listed As Architectural Landmarks",
             "quote": "The construction of University Hall in 1891, according to former University President James Bashford, quoted in Hubbart's book, was \"the greatest undertaking since the opening of the college in 1844.\""
-          },
-          "game": {
-            "type": "pick",
-            "question": "What happened to Elliott Hall to make room?",
-            "options": [
-              "It was moved",
-              "It was torn down",
-              "It burned",
-              "It became the chapel"
-            ],
-            "answer": 0,
-            "explain": "Elliott was shifted in 1891 to its spot east of Slocum. Thomson Chapel was less lucky: it was torn down, and Slocum Library went up in its place."
           }
         },
         {
@@ -101,16 +58,6 @@
             "editionDate": "1970-01-28",
             "headline": "Monnett's Reflection Of The Past",
             "quote": "Reed said scraps of letters he has studied indicate the Monnett women \"took out their jackknives and went to work\" to form the massive frame."
-          },
-          "game": {
-            "type": "spot",
-            "question": "Find the sign that says \"Wesleyan goes co-ed 1877.\"",
-            "target": {
-              "x": 6980,
-              "y": 5592,
-              "r": 300
-            },
-            "explain": "The artist got the date right. In 1877 the Female College merged with the men's school on the east campus, and OWU went co-ed."
           }
         }
       ]
@@ -119,7 +66,6 @@
       "id": "game-day",
       "title": "Game Day",
       "blurb": "The Little Giant's house, his stadium, a pep rally at the spring and a 54-point night.",
-      "stamp": "Game Day",
       "stops": [
         {
           "placeId": "gauthier-home",
@@ -130,18 +76,6 @@
             "editionDate": "1950-03-22",
             "headline": "Gauthier In 30th Year As Mentor Of Ohio Wesleyan Track Teams",
             "quote": "Gauthier was graduated from Michigan State in 1914 where he starred for the Spartan backfield for three years, although he carried only 133 pounds on his 5-foot 6-inch frame."
-          },
-          "game": {
-            "type": "year",
-            "question": "In what year did Gauthier's Bishops beat mighty Michigan?",
-            "options": [
-              1921,
-              1928,
-              1936,
-              1947
-            ],
-            "answer": 1928,
-            "explain": "The score was 17–7, the high point of 26 seasons that went 120 wins, 98 losses and 14 ties."
           }
         },
         {
@@ -153,12 +87,6 @@
             "editionDate": "1950-05-24",
             "headline": "Night Football For Wesleyan In Near Future?",
             "quote": "Now the bug-a-boo of all entertainment, television, threatens to wipe out all but the most loyal student, alumni and faculty partisans."
-          },
-          "game": {
-            "type": "truefalse",
-            "statement": "While Ohio State played Michigan on TV, another Ohio college game drew just 174 fans.",
-            "answer": true,
-            "explain": "Otterbein and Hiram played to 174 people. Otterbein usually drew 4,000, and its coach said more than one TV set had 200 fans crowded around it."
           }
         },
         {
@@ -170,16 +98,6 @@
             "editionDate": "1980-10-16",
             "headline": "Homecoming: A changing tradition at OWU",
             "quote": "The Semi-Weekly Gazette reported a rally at the sulphur spring where the football team \"presented some songs\" and coach George Gauthier addressed the students and alumni before the win over Western Reserve."
-          },
-          "game": {
-            "type": "spot",
-            "question": "That Homecoming, Gray Chapel's tower wore red and black streamers. Find the tower.",
-            "target": {
-              "x": 12349,
-              "y": 7080,
-              "r": 400
-            },
-            "explain": "Homecoming kept growing. In 1950 Saturday classes were called off so everyone could see the fraternity house decorations."
           }
         },
         {
@@ -191,18 +109,6 @@
             "editionDate": "1950-03-01",
             "headline": "Millhon Breaks Edwards Gym Record With 54",
             "quote": "The score at the final whistle rested at 95-81 in one of the fastest moving contests ever staged on the local boards."
-          },
-          "game": {
-            "type": "pick",
-            "question": "How many points did Millhon score that night?",
-            "options": [
-              "34",
-              "44",
-              "54",
-              "64"
-            ],
-            "answer": 2,
-            "explain": "Fifty-four. He made 22 of 32 shots from the field and 10 of 12 free throws."
           }
         },
         {
@@ -214,18 +120,6 @@
             "editionDate": "1950-02-22",
             "headline": "Diamond Men Make Good Record Despite Long, Turbulent History",
             "quote": "The baseball had to be wrapped with tape so it would last the entire game."
-          },
-          "game": {
-            "type": "pick",
-            "question": "OWU's first baseball game, in 1864, beat a Delaware town team. What was the score?",
-            "options": [
-              "3–2",
-              "12–10",
-              "46–43",
-              "101–0"
-            ],
-            "answer": 2,
-            "explain": "It was 46–43, so no wonder the ball needed tape. By 1950, OWU baseball had 395 wins."
           }
         }
       ]
@@ -234,7 +128,6 @@
       "id": "dorm-life",
       "title": "Dorm Life",
       "blurb": "A toppled fountain, a fourth floor that melted, a dorm called a pit and beds in a stadium.",
-      "stamp": "Lights Out",
       "stops": [
         {
           "placeId": "stuyvesant-hall",
@@ -245,16 +138,6 @@
             "editionDate": "1988-04-13",
             "headline": "This is where the Stuyvesant fountain stood",
             "quote": "Bargdill said that one of the students playfully pushed the other into the fountain. When he tried to regain his balance by pushing off of the structure, it toppled over."
-          },
-          "game": {
-            "type": "spot",
-            "question": "Find Stuy's tiny neighbor, the Student Observatory.",
-            "target": {
-              "x": 8235,
-              "y": 7754,
-              "r": 250
-            },
-            "explain": "A 1980 story put it \"near Stuyvesant Hall.\" Its telescope dates from about 1897."
           }
         },
         {
@@ -266,18 +149,6 @@
             "editionDate": "1950-05-10",
             "headline": "What Weakling On Austin Fourth Gave Up And Bought A Fan?",
             "quote": "By two in the afternoon, the linoleum on Monnett fourth has reached a gooey consistency."
-          },
-          "game": {
-            "type": "pick",
-            "question": "A first-floor girl says it's just as hot downstairs. What does the fourth-floor girl moan?",
-            "options": [
-              "\"It isn't the heat, it's the altitude!\"",
-              "\"Pass the ice cream!\"",
-              "\"I'm moving to Stuy!\"",
-              "\"Somebody call Dad!\""
-            ],
-            "answer": 0,
-            "explain": "And the story's last line? Somebody \"chickened out and sent home for an electric fan.\""
           }
         },
         {
@@ -289,18 +160,6 @@
             "editionDate": "1980-01-31",
             "headline": "Luxury of Austin gone, condition declines",
             "quote": "Austin, who lived in a suite in Monnett with his wife and three sons, was affectionately called \"Floppy\" after the noise made by his slippers which effectively revealed his presence to residents."
-          },
-          "game": {
-            "type": "pick",
-            "question": "A resident called Austin \"a pit.\" What did President Thomas Wenzlau say?",
-            "options": [
-              "\"It's apparently a very popular pit.\"",
-              "\"We'll fix it by Friday.\"",
-              "\"Pits build character.\"",
-              "\"Then move to Stuy.\""
-            ],
-            "answer": 0,
-            "explain": "In 1923 it was OWU's most expensive educational building, and 250 women scrambled for rooms."
           }
         },
         {
@@ -312,12 +171,6 @@
             "editionDate": "1981-01-22",
             "headline": "Flora Beth Cunningham",
             "quote": "\"There wasn't much to do,\" Cunningham said. \"If you weren't in a sorority or fraternity, you were out of it.\""
-          },
-          "game": {
-            "type": "truefalse",
-            "statement": "In the early 1960s, most OWU men belonged to a fraternity.",
-            "answer": true,
-            "explain": "About 95 percent did, she estimated. Women had a 10:30 p.m. weeknight curfew; come in late and you rang the bell for the housemother."
           }
         },
         {
@@ -329,18 +182,6 @@
             "editionDate": "1998-03-18",
             "headline": "Letter To The Editor",
             "quote": "The need to decrease the number of six-person rooms has resulted in the planned refurbishing of Selby Stadium to house 19 students"
-          },
-          "game": {
-            "type": "year",
-            "question": "When did Selby Stadium open?",
-            "options": [
-              1905,
-              1929,
-              1955,
-              1987
-            ],
-            "answer": 1929,
-            "explain": "It wasn't its first time as housing. A 1987 story said foreign students who stayed in Delaware over Christmas break lived in Selby, because the dorms closed."
           }
         }
       ]
@@ -349,7 +190,6 @@
       "id": "town-and-gown",
       "title": "Town & Gown",
       "blurb": "The newsroom, downtown's movies and burgers, a city that came shopping and a gym-suit arrest.",
-      "stamp": "Townie",
       "stops": [
         {
           "placeId": "transcript-office",
@@ -360,16 +200,6 @@
             "editionDate": "1950-04-19",
             "headline": "Transcript Wins National Safety Contest, $500",
             "quote": "DeHart revealed in chapel that the prize money would be used to purchase new typewriters for the Transcript office"
-          },
-          "game": {
-            "type": "spot",
-            "question": "Someone nearby is getting a different kind of check. Find \"Check from Dad.\"",
-            "target": {
-              "x": 11552,
-              "y": 7654,
-              "r": 250
-            },
-            "explain": "The Transcript was on a streak: the year before, it finished second in the same contest and won $250."
           }
         },
         {
@@ -381,12 +211,6 @@
             "editionDate": "1985-02-08",
             "headline": "City Looks at Buying Edgar",
             "quote": "According to the Gazette story, a citizen's committee said Edgar should be \"seriously considered\" as a site for city offices or the municipal court."
-          },
-          "game": {
-            "type": "truefalse",
-            "statement": "Delaware bought Edgar Hall for its city offices.",
-            "answer": false,
-            "explain": "OWU kept it. In 2001 it reopened as the art department's home, \"absolutely astonishingly better than what we were in,\" the department chair said."
           }
         },
         {
@@ -398,18 +222,6 @@
             "editionDate": "1950-01-18",
             "headline": "Movie Tickets",
             "quote": "Three lucky couples may take a respite from the pressure of final exams by attending the movies as guests of the Strand theater and the Transcript."
-          },
-          "game": {
-            "type": "pick",
-            "question": "Where did the winners pick up their tickets?",
-            "options": [
-              "The Transcript office",
-              "Bun's",
-              "Gray Chapel",
-              "City Hall"
-            ],
-            "answer": 0,
-            "explain": "Saturday morning, at the Transcript office. Also coming that week: \"On the Town,\" with Frank Sinatra and Gene Kelly."
           }
         },
         {
@@ -421,18 +233,6 @@
             "editionDate": "1950-05-17",
             "headline": "Chapel Programs Set For Rest Of Semester",
             "quote": "May 22 — Bun himself, of the famous local restaurant, will lecture on \"Extension Course in Bunology.\""
-          },
-          "game": {
-            "type": "pick",
-            "question": "In 1969, what hung on Bun's wall \"right behind the potato chips\"?",
-            "options": [
-              "A photo of OWU's new president punting a football",
-              "A stuffed moose head",
-              "Coach Gauthier's whistle",
-              "The very first Transcript"
-            ],
-            "answer": 0,
-            "explain": "The punter was Thomas Wenzlau, OWU's new president in 1969. The potato-chip quip was his own, a professor said."
           }
         },
         {
@@ -444,18 +244,6 @@
             "editionDate": "1964-10-28",
             "headline": "THE ANNUAL MESS on Fraternity Row",
             "quote": "THE ANNUAL MESS on Fraternity Row caused by Homecoming floats being looted by children and towns people was not cleaned up by Tuesday."
-          },
-          "game": {
-            "type": "year",
-            "question": "Floats came back for Homecoming 1981. When was the last float parade before that?",
-            "options": [
-              1950,
-              1960,
-              1970,
-              1975
-            ],
-            "answer": 1970,
-            "explain": "The 1981 plan: seven floats, rolling from Roy Rike field to Selby Stadium."
           }
         },
         {
@@ -467,16 +255,6 @@
             "editionDate": "1950-05-24",
             "headline": "Three Coeds Dodge Police Charges",
             "quote": "The moral of the story; If you want a free ride from Austin to City hall try crossing Central avenue in a white gym suit."
-          },
-          "game": {
-            "type": "spot",
-            "question": "Find the New City Hall. The artist drew it on fire.",
-            "target": {
-              "x": 11572,
-              "y": 6002,
-              "r": 350
-            },
-            "explain": "The student police wanted a fine of 25 cents per woman. The student mayor suspended the charges and gave them a tour of City Hall and the jail, shorts and all."
           }
         }
       ]
@@ -485,7 +263,6 @@
       "id": "lost-and-changed",
       "title": "Lost & Changed",
       "blurb": "A building that moved, one left empty, a factory turned studio, an art castle and a lost dorm.",
-      "stamp": "Lost & Found",
       "stops": [
         {
           "placeId": "elliott-hall",
@@ -496,16 +273,6 @@
             "editionDate": "1986-09-05",
             "headline": "Aaron Snyder, Cody Zeigler General Contractors",
             "quote": "Built in 1833, Elliott was originally a resort hotel located on the present site of University Hall."
-          },
-          "game": {
-            "type": "spot",
-            "question": "Find University Hall and its tower, standing where Elliott used to be.",
-            "target": {
-              "x": 12349,
-              "y": 7080,
-              "r": 400
-            },
-            "explain": "Elliott survived the move and more. In 1990 it was rededicated after a $1.2 million gift from alumni Peter and Eleanor Pottman Kleist."
           }
         },
         {
@@ -517,12 +284,6 @@
             "editionDate": "1996-09-04",
             "headline": "Funding needed for Merrick Hall rennovation",
             "quote": "According to Dick Fusch, associate dean of academic affairs, Merrick Hall was closed 10 years because of the building's condition. It was considered unsafe for use."
-          },
-          "game": {
-            "type": "truefalse",
-            "statement": "In 2000 the Transcript reported that workers found pirate treasure in Merrick.",
-            "answer": true,
-            "explain": "It did, as a joke. The same story said hobos had lived inside for 10 years, and that one had \"eaten several adjunct professors.\""
           }
         },
         {
@@ -534,18 +295,6 @@
             "editionDate": "1987-02-06",
             "headline": "Fine art facilities inadequate, may be hazardous to students",
             "quote": "Edgar was an old underwear factory, Humphreys was the original post office, the Art Annex was an industrial screw factory, and Slocum is the original University library."
-          },
-          "game": {
-            "type": "pick",
-            "question": "In 1987, where were some art classes taught for lack of space?",
-            "options": [
-              "In hallways",
-              "In Selby Stadium",
-              "At Bun's",
-              "In Gray Chapel"
-            ],
-            "answer": 0,
-            "explain": "Three classes also shared one room with no heat. In 2001 the art department moved into a renovated Edgar."
           }
         },
         {
@@ -557,12 +306,6 @@
             "editionDate": "1970-01-14",
             "headline": "Valuable Attic Discoveries Copied In Stained Glass",
             "quote": "Two valuable Burne-Jones drawings, found in the attic of Lyon Art Hall two years ago, have been made into stained glass windows"
-          },
-          "game": {
-            "type": "truefalse",
-            "statement": "OWU's first plan was to sell the attic drawings.",
-            "answer": true,
-            "explain": "Once the trustees learned what they were worth, they kept them and paid $3,000 to have them made into stained glass."
           }
         },
         {
@@ -574,18 +317,6 @@
             "editionDate": "1988-10-05",
             "headline": "Austin Hall renovation nearing completion",
             "quote": "\"We lost a historic dormitory that was adjacent to Austin and we didn't want the same thing to happen to Austin,\" Stephany said."
-          },
-          "game": {
-            "type": "year",
-            "question": "When did Austin reopen as apartments called Austin Manor?",
-            "options": [
-              1968,
-              1978,
-              1988,
-              1998
-            ],
-            "answer": 1988,
-            "explain": "The $3.5 million job made 64 apartments for alumni, retired faculty and students. OWU has since sold the building."
           }
         },
         {
@@ -597,18 +328,6 @@
             "editionDate": "1987-04-08",
             "headline": "Window preserves romance memories",
             "quote": "my grandmother did not appreciate her roommates' cynicism and demonstrated the genuineness of the stone by writing her name with the ring on the window of her room in Monnett"
-          },
-          "game": {
-            "type": "pick",
-            "question": "Why did the roommates doubt the ring?",
-            "options": [
-              "Her fiancé had lost a year's allowance in a crap game",
-              "It came in a cereal box",
-              "It was far too small",
-              "He bought it at Bun's"
-            ],
-            "answer": 0,
-            "explain": "Their grandson Thomas Dressler ('76) found the window still there in the 1970s and gave it to his grandparents for their 70th anniversary."
           }
         }
       ]
@@ -617,7 +336,6 @@
       "id": "chapel-nights",
       "title": "Chapel Nights",
       "blurb": "Satchmo in Gray Chapel, a piano off the stage, a record art party and a downtown variety show.",
-      "stamp": "Front Row",
       "stops": [
         {
           "placeId": "gray-chapel",
@@ -629,16 +347,6 @@
             "headline": "LOUIS \"SATCHMO\" ARMSTRONG (second from left) and several of his All-Stars offer",
             "quote": "LOUIS \"SATCHMO\" ARMSTRONG (second from left) and several of his All-Stars offer up a Dixieland number for the more than 1,600 OWU students and townspeople who packed Gray Chapel Monday night.",
             "title": "Louis Armstrong and his All-Stars in Gray Chapel (photo caption)"
-          },
-          "game": {
-            "type": "spot",
-            "question": "Find the next stage: Sanborn Hall, home of OWU music.",
-            "target": {
-              "x": 7876,
-              "y": 6985,
-              "r": 300
-            },
-            "explain": "Anna Sanborn Clason, Class of 1859, gave the hall, and music has filled it since 1909."
           }
         },
         {
@@ -650,18 +358,6 @@
             "editionDate": "1987-04-01",
             "headline": "Students shine at Star Search",
             "quote": "The show, sponsored by the Campus Events Committee of The President's Club, was scheduled for last Monday and was postponed after a piano was accidentally pushed off Jemison Auditorium's stage in Sanborn Hall."
-          },
-          "game": {
-            "type": "pick",
-            "question": "Where did the rescheduled show end up?",
-            "options": [
-              "Stuy Smoker",
-              "Gray Chapel",
-              "Edwards Gym",
-              "The Strand"
-            ],
-            "answer": 0,
-            "explain": "Over 100 people squeezed in, in a snowstorm. A barbershop quartet called Barberbop won the $100 first prize."
           }
         },
         {
@@ -673,18 +369,6 @@
             "editionDate": "1950-11-08",
             "headline": "Thetas, Alpha Sigs Win Lyon Art Hall Prizes",
             "quote": "A new attendance record was made at Lyon Art hall when approximately 500 people attended the open house and coke hour held there Oct. 29."
-          },
-          "game": {
-            "type": "pick",
-            "question": "Kappa Alpha Theta won the attendance prize. What share of its members came?",
-            "options": [
-              "75%",
-              "90%",
-              "100%",
-              "106%"
-            ],
-            "answer": 3,
-            "explain": "Alumnae pushed them past 100 percent. The prize: choosing a painting from the art faculty's work."
           }
         },
         {
@@ -696,12 +380,6 @@
             "editionDate": "1950-03-22",
             "headline": "Dancing In Dark To Play Strand With Senior Show",
             "quote": "This year's 10 acts of music, comedy and dancipations has been justly labeled \"Mid Century Frolics.\""
-          },
-          "game": {
-            "type": "truefalse",
-            "statement": "The show raised money for the senior class gift.",
-            "answer": true,
-            "explain": "The bill included the Melodettes, a bop trio called the Dischords and a comedy routine. The movie before it was \"Dancing in the Dark.\""
           }
         },
         {
@@ -713,18 +391,6 @@
             "editionDate": "1980-10-23",
             "headline": "Taft, McCarthy sidestep during lackluster debate'",
             "quote": "A scanty audience of 367 heard the conservative Republican and liberal Democrat agree on nearly every issue in Gray Chapel."
-          },
-          "game": {
-            "type": "year",
-            "question": "Former President Gerald Ford spoke here on Constitution Day in which year?",
-            "options": [
-              1967,
-              1977,
-              1987,
-              1997
-            ],
-            "answer": 1987,
-            "explain": "Classes were called off, and \"nearly the entire campus community\" crowded in. Senator Joe Biden had spoken here two months earlier."
           }
         }
       ]
@@ -733,7 +399,6 @@
       "id": "books-and-stars",
       "title": "Books & Stars",
       "blurb": "Old libraries, a ceiling full of watchers, a museum attic, a blue telescope and a mirror in a closet.",
-      "stamp": "Stargazer",
       "stops": [
         {
           "placeId": "sturges-hall",
@@ -744,18 +409,6 @@
             "editionDate": "1981-02-05",
             "headline": "Poet attracts over 60 with 'Worms",
             "quote": "More than 60 students and faculty attended her reading Monday in Sturges Hall."
-          },
-          "game": {
-            "type": "pick",
-            "question": "How many people did a visiting poet usually draw?",
-            "options": [
-              "About 10",
-              "25 to 30",
-              "About 100",
-              "Over 200"
-            ],
-            "answer": 1,
-            "explain": "Colette Inez doubled that with poems like \"The Woman Who Loved Worms,\" one of the largest crowds a visiting poet had drawn."
           }
         },
         {
@@ -767,18 +420,6 @@
             "editionDate": "1987-04-29",
             "headline": "Ceiling mentors change in time",
             "quote": "I'm convinced they were put there to intimidate students into studying books instead of that cute face that just walked through the door."
-          },
-          "game": {
-            "type": "pick",
-            "question": "Who was the only woman on Slocum's ceiling?",
-            "options": [
-              "Elizabeth Barrett Browning",
-              "Jane Austen",
-              "Joan of Arc",
-              "Florence Nightingale"
-            ],
-            "answer": 0,
-            "explain": "The 1987 columnist had ideas for updates, like swapping out Beethoven for \"The Beasty Boys.\""
           }
         },
         {
@@ -790,16 +431,6 @@
             "editionDate": "2006-04-20",
             "headline": "Historic Merrick, Vacant Since '80s, to Be Renovated",
             "quote": "The third floor, initially built as a chapel, housed a science museum."
-          },
-          "game": {
-            "type": "spot",
-            "question": "Find the next stop: the Student Observatory.",
-            "target": {
-              "x": 8235,
-              "y": 7754,
-              "r": 250
-            },
-            "explain": "One of Merrick's early tenants was math professor Hiram M. Perkins, who later helped pay for that observatory, and for a far bigger one."
           }
         },
         {
@@ -811,12 +442,6 @@
             "editionDate": "1980-10-30",
             "headline": "80-year-old telescope refurbished by Decker",
             "quote": "It was then cleaned, painted and relacquered a bright blue color instead of the traditional battleship gray."
-          },
-          "game": {
-            "type": "truefalse",
-            "statement": "Before 1969, a falling weight powered the telescope's clock drive.",
-            "answer": true,
-            "explain": "It was a \"weight-driven clock drive.\" Decker added new gears and an electric motor in 1969."
           }
         },
         {
@@ -828,18 +453,6 @@
             "editionDate": "1999-10-27",
             "headline": "Perkins Mirror Returns to OWU",
             "quote": "When a closet was added to the room, the mirror was relegated to the company of cleaning supplies."
-          },
-          "game": {
-            "type": "year",
-            "question": "When did the mirror leave Delaware for Arizona?",
-            "options": [
-              1931,
-              1961,
-              1979,
-              1999
-            ],
-            "answer": 1961,
-            "explain": "Later a COSI director hauled the 4,000-pound mirror from Flagstaff in a U-Haul and stripped every gear but first. It came home to Perkins in 1999."
           }
         }
       ]
@@ -848,7 +461,6 @@
       "id": "traditions-and-pranks",
       "title": "Traditions & Pranks",
       "blurb": "A tug-of-war, a dunking spring, flour in the organ, a burning outhouse and a giant snowman.",
-      "stamp": "Prankster",
       "stops": [
         {
           "placeId": "tug-of-war",
@@ -859,12 +471,6 @@
             "editionDate": "1950-11-08",
             "headline": "Heavens And Freshmen Make Sophomores Wet",
             "quote": "Amid the wild cheering of the freshmen who were singing \"No more dinks,\" one sweet young thing from Stuyvesant with more foresight than her classmates was observed to say in wide-eyed realization, \"But we will be sophomores next year.\""
-          },
-          "game": {
-            "type": "truefalse",
-            "statement": "In 1950 the sophomores ended up in the Olentangy River twice.",
-            "answer": true,
-            "explain": "Two pulls out of three, both into the water. It was the freshmen's third straight win, and their dinks were due to come off at Thanksgiving."
           }
         },
         {
@@ -876,16 +482,6 @@
             "editionDate": "1960-01-13",
             "headline": "Beanie Rivalry May Stay Here",
             "quote": "At a special October Student Council meeting physical violence in enforcement of the dink tradition was outlawed, and the Sulphur Spring was declared off limits."
-          },
-          "game": {
-            "type": "spot",
-            "question": "Find the next stop: Gray Chapel's tower.",
-            "target": {
-              "x": 12349,
-              "y": 7080,
-              "r": 400
-            },
-            "explain": "Chapel used to be compulsory. In 1925 it ran from 10:50 to 11:30 in the morning."
           }
         },
         {
@@ -897,18 +493,6 @@
             "editionDate": "1980-10-30",
             "headline": "OWU Is Family Affair For Timmons, Dickey Clans",
             "quote": "When the organ played, a large cloud of flour poured out of it."
-          },
-          "game": {
-            "type": "pick",
-            "question": "At the 1960 fraternity song fest here, how many second places in a row did the Delts have?",
-            "options": [
-              "Two",
-              "Four",
-              "Six",
-              "Ten"
-            ],
-            "answer": 2,
-            "explain": "Six straight runner-up finishes. That year Alpha Sigma Phi won for the second year in a row."
           }
         },
         {
@@ -920,12 +504,6 @@
             "editionDate": "1964-02-19",
             "headline": "Firemen Get 2 Bogus Calls",
             "quote": "The Delaware Fire Department continued its busy schedule on campus last week as it answered two semi-false alarm fire calls, one at Monnett Hall, the other at a privy on fraternity row at 1 a.m. Friday."
-          },
-          "game": {
-            "type": "truefalse",
-            "statement": "Another fraternity's freshmen had delivered the outhouse to the lawn.",
-            "answer": true,
-            "explain": "It arrived weeks earlier with their help. The fire chief called the fire \"a prank which was totally foolish and totally uncalled for.\""
           }
         },
         {
@@ -937,18 +515,6 @@
             "editionDate": "1950-12-06",
             "headline": "Art's For Fun Laughs Lyon Hall Snowman",
             "quote": "Legend has it that swarms of sculpture students abandoned their chunks of limestone and cold chisels to create the monstrous sprite."
-          },
-          "game": {
-            "type": "pick",
-            "question": "How tall was the snowman, sitting down?",
-            "options": [
-              "4 feet",
-              "6 feet",
-              "10 feet",
-              "20 feet"
-            ],
-            "answer": 2,
-            "explain": "Ten feet, seated. The sculptors carved him with sticks and shovels, then glazed him with ice from a garden hose."
           }
         }
       ]

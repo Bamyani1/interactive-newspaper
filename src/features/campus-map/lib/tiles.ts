@@ -18,11 +18,28 @@ export interface DeepZoomSource {
   };
 }
 
+/** A layer placed in the print's coordinates (the print is 1 wide, top-left at 0,0). */
+export interface PlacedSource {
+  source: DeepZoomSource;
+  x: number;
+  y: number;
+  width: number;
+}
+
+/** The bigger sheet around the print: its sky, fields and trees fading out into
+    plain paper past its edges, drawn in AI Studio from the print. */
+export interface Sheet {
+  /** The whole sheet, under the print */
+  under: PlacedSource;
+  /** Over the print, only what the drawing adds in the print's blank border,
+      so its trees and lines run on into the print */
+  edges: PlacedSource;
+}
+
 export interface MapTiles {
   /** The sharpened print */
   restored: DeepZoomSource;
-  /** The original scan */
-  original: DeepZoomSource;
+  sheet: Sheet;
 }
 
 function deepZoom(root: string, name: string, format: string, width: number, height: number) {
@@ -44,6 +61,19 @@ export function mapTiles(imageBaseUrl: string | undefined): MapTiles {
   const root = base ? `${base}/map/tiles` : "/map-tiles";
   return {
     restored: deepZoom(root, "restored", "jpeg", 26888, 18538),
-    original: deepZoom(root, "campus-map", "jpg", 15064, 10386),
+    sheet: {
+      under: {
+        source: deepZoom(root, "sheet", "jpeg", 9344, 7008),
+        x: -0.150195,
+        y: -0.143043,
+        width: 1.30039,
+      },
+      edges: {
+        source: deepZoom(root, "edges", "png", 7202, 4970),
+        x: -0.0011456,
+        y: -0.0010911,
+        width: 1.0022913,
+      },
+    },
   };
 }

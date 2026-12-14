@@ -7,7 +7,7 @@
  *   npm run map:tiles:upload -- --dry-run   # count what would go up
  *   npm run map:tiles:upload                # upload what R2 doesn't have yet
  *
- * Reads public/map-tiles/{restored,campus-map}_files/ (git-ignored; copied from
+ * Reads public/map-tiles/restored_files/, sheet_files/ and edges_files/ (git-ignored; copied from
  * the map app's public/tiles/). Tiles already in the bucket are skipped, so a
  * rerun only sends what is missing.
  */
@@ -17,9 +17,9 @@ import { join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
 const PREFIX = "map/tiles/";
-const SETS = ["restored_files", "campus-map_files"];
+const SETS = ["restored_files", "sheet_files", "edges_files"];
 const CONCURRENCY = 16;
-const CONTENT_TYPES = { ".jpeg": "image/jpeg", ".jpg": "image/jpeg" };
+const CONTENT_TYPES = { ".jpeg": "image/jpeg", ".jpg": "image/jpeg", ".png": "image/png" };
 
 const { values } = parseArgs({
   options: { "dry-run": { type: "boolean", default: false } },

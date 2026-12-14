@@ -6,7 +6,9 @@
   z-index: 25;
   width: min(19rem, calc(100vw - 2.2rem));
   max-height: calc(100% - 11rem);
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; /* the list scrolls, so the close button stays put */
   padding: 1rem 1.1rem 0.8rem;
   background: var(--paper);
   color: var(--ink);
@@ -61,6 +63,8 @@
 }
 
 .list {
+  min-height: 0;
+  overflow-y: auto;
   margin-top: 0.6rem;
   list-style: none;
 }

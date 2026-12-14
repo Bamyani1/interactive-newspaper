@@ -10,7 +10,6 @@ export type MapEvent =
   | "map_ask"
   | "map_years_open"
   | "map_since_open"
-  | "map_compare_open"
   | "map_tour_start"
   | "map_tour_finish";
 

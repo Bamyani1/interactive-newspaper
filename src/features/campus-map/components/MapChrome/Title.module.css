@@ -14,6 +14,7 @@
   font-weight: 700;
   font-size: var(--step-2);
   letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
 .sub {

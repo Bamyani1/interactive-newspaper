@@ -126,7 +126,7 @@ export function DetailPlacard({
 
         {/* Content - only render if location exists */}
         {location && (
-          <div className={styles.content}>
+          <div key={location.id} className={styles.content}>
             <header className={styles.header}>
               <div className={styles.nameRibbon}>
                 <h2 id="placard-title" className={styles.title}>

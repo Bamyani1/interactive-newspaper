@@ -44,7 +44,12 @@ export function flyToBox(
   // OSD zoom 1 = the sheet's width fills the container. Stop at ~0.7 device
   // pixels per print pixel (0.35 CSS px on Retina), measured on the loaded print
   const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
-  const printWidth = viewer.world.getItemAt(0)?.source.dimensions.x ?? IMAGE.width;
+  // the print is the sharpest layer (the sheet around it is drawn coarser)
+  let printWidth = 0;
+  for (let i = 0; i < viewer.world.getItemCount(); i++) {
+    printWidth = Math.max(printWidth, viewer.world.getItemAt(i).source.dimensions.x);
+  }
+  printWidth ||= IMAGE.width;
   const sharpest = (printWidth / size.x) * Math.max(0.35, 0.7 / dpr);
   const zoom = Math.min(
     freeW / (box.w * size.x),
@@ -54,6 +59,9 @@ export function flyToBox(
   );
   const unitsPerPx = 1 / (zoom * size.x);
   const sheetH = IMAGE.height / IMAGE.width;
+  // the drawn outline inside the padded box (viewportBox pads each side by 0.6)
+  const halfW = box.w / 2 / 2.2;
+  const halfH = box.h / 2 / 2.2;
   const target = {
     x: keepOnSheet(
       box.cx - (left + freeW / 2 - size.x / 2) * unitsPerPx,
@@ -61,7 +69,8 @@ export function flyToBox(
       size.x * unitsPerPx,
       1,
       left * unitsPerPx,
-      right * unitsPerPx
+      right * unitsPerPx,
+      halfW
     ),
     y: keepOnSheet(
       box.cy - (top + freeH / 2 - size.y / 2) * unitsPerPx,
@@ -69,7 +78,8 @@ export function flyToBox(
       size.y * unitsPerPx,
       sheetH,
       top * unitsPerPx,
-      bottom * unitsPerPx
+      bottom * unitsPerPx,
+      halfH
     ),
     z: Math.log(zoom),
   };
@@ -106,14 +116,15 @@ export function flyToBox(
 
 /**
  * One axis of the view's centre, moved so the view shows no blank margin past
- * the sheet's edge, but never so far that the building leaves the part of the
- * screen the panels leave free. All values in viewport units.
+ * the sheet's edge, but never so far that any of the building leaves the part
+ * of the screen the panels leave free. All values in viewport units.
  *
  * @param center the centre that frames the building in the free area
  * @param at the building's centre
  * @param view how much of the sheet the screen shows on this axis
  * @param sheet the sheet's length on this axis
  * @param near, far how much the panels cover at the start and end of the axis
+ * @param half half the building's length on this axis
  */
 export function keepOnSheet(
   center: number,
@@ -121,19 +132,20 @@ export function keepOnSheet(
   view: number,
   sheet: number,
   near = 0,
-  far = 0
+  far = 0,
+  half = 0
 ): number {
   // the whole sheet fits: leave it centred where the free area puts it
   if (view >= sheet) return center;
-  let c = Math.min(Math.max(center, view / 2), sheet - view / 2);
-  // keep the building inside the free area, a tenth of the view from its edges
-  const margin = view * 0.1;
+  const c = Math.min(Math.max(center, view / 2), sheet - view / 2);
+  // keep the whole building inside the free area, with a little room to spare
+  const margin = half + Math.max(0, view - near - far) * 0.05;
   // the building sits at (at - c + view / 2) from the view's start; keep that
   // between near + margin and view - far - margin
   const lo = at - view / 2 + far + margin;
   const hi = at + view / 2 - near - margin;
-  if (lo <= hi) c = Math.min(Math.max(c, lo), hi);
-  return c;
+  // too little room (a phone's thin strip of map): keep it framed, blank edge or not
+  return lo <= hi ? Math.min(Math.max(c, lo), hi) : center;
 }
 
 /** Stop a flight in progress, e.g. when the reader grabs the map. */
