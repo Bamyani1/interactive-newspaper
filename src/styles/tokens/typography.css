@@ -6,20 +6,22 @@
 
 :root {
   /* =========================================================================
-     * FONT FAMILIES
-     * Variables set by next/font in src/app/layout.tsx.
+     * FONT FAMILIES — two typefaces for the whole site
+     * --font-newsreader and --font-franklin are set by next/font on <html>
+     * (src/app/layout.tsx); the names after them are fallbacks.
      * ========================================================================= */
-  --font-playfair-display: "Playfair Display", "EB Garamond", Georgia, serif;
-  --font-source-serif: "Source Serif 4", Georgia, serif;
-  --font-jetbrains: "JetBrains Mono", ui-monospace, monospace;
 
   /* --- Semantic font tokens (use these in components) ------------------ */
-  --font-header: var(--font-playfair-display);
-  --font-display: var(--font-playfair-display);
-  --font-body: var(--font-source-serif);
-  --font-masthead: var(--font-playfair-display);
-  --font-mono: var(--font-jetbrains);
-  --font-accent: var(--font-playfair-display);
+  /* Newsreader: headlines and everything you read */
+  --font-header: var(--font-newsreader, Georgia, serif);
+  --font-display: var(--font-header);
+  --font-body: var(--font-header);
+  --font-masthead: var(--font-header);
+  --font-accent: var(--font-header);
+  /* Libre Franklin: labels, buttons, dates and data */
+  --font-label: var(--font-franklin, "Helvetica Neue", Arial, sans-serif);
+  /* an older name for the labels' font, kept so components need not change */
+  --font-mono: var(--font-label);
 
   /* =========================================================================
      * TYPE SCALE — 1.22 ratio, 12px-anchored (Direction A)

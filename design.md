@@ -66,11 +66,11 @@ colors:
 typography:
   # Families
   display:
-    fontFamily: "Playfair Display, EB Garamond, Georgia, serif"
+    fontFamily: "Newsreader, Georgia, serif"
   body:
-    fontFamily: "Source Serif 4, Source Serif Pro, Georgia, serif"
-  mono:
-    fontFamily: "JetBrains Mono, ui-monospace, monospace"
+    fontFamily: "Newsreader, Georgia, serif"
+  ui:
+    fontFamily: "Libre Franklin, Helvetica Neue, Arial, sans-serif"
 
   # Type scale — 1.22 ratio, bottom-anchored at 12px
   xs:
@@ -140,7 +140,7 @@ components:
       border: "1px solid #1B1917"
       padding: "0.5rem 1rem"
       borderRadius: "2px"
-      fontFamily: "JetBrains Mono, ui-monospace, monospace"
+      fontFamily: "Libre Franklin, Helvetica Neue, Arial, sans-serif"
       fontSize: "0.75rem"
       fontWeight: "600"
       letterSpacing: "0.14em"
@@ -194,7 +194,7 @@ components:
       border: "1px solid #1B1917"
       padding: "0.75rem 1rem"
       borderRadius: "2px"
-      fontFamily: "Source Serif 4, Georgia, serif"
+      fontFamily: "Newsreader, Georgia, serif"
       fontSize: "1rem"
       lineHeight: "1.55"
       states:
@@ -216,19 +216,19 @@ components:
   label:
     # Small-caps-style labels for metadata, categories
     xs:
-      fontFamily: "JetBrains Mono, ui-monospace, monospace"
+      fontFamily: "Libre Franklin, Helvetica Neue, Arial, sans-serif"
       fontSize: "0.6875rem"
       letterSpacing: "0.08em"
       textTransform: "uppercase"
       color: "#57534E"
     sm:
-      fontFamily: "JetBrains Mono, ui-monospace, monospace"
+      fontFamily: "Libre Franklin, Helvetica Neue, Arial, sans-serif"
       fontSize: "0.75rem"
       letterSpacing: "0.14em"
       textTransform: "uppercase"
       color: "#57534E"
     md:
-      fontFamily: "JetBrains Mono, ui-monospace, monospace"
+      fontFamily: "Libre Franklin, Helvetica Neue, Arial, sans-serif"
       fontSize: "0.75rem"
       letterSpacing: "0.14em"
       textTransform: "uppercase"
@@ -319,11 +319,12 @@ Summary (light mode, on `bg-paper`): body text 15.6:1 (AAA), deck 12.9:1, muted 
 
 ### Families
 
-- **Display (`--font-display`)**: Playfair Display. Used for masthead, headlines (h1/h2), section titles. `liga + dlig + kern` features on.
-- **Body (`--font-body`)**: Source Serif 4. Used for all prose, article text, inputs, captions. `onum + liga + kern` features on.
-- **Mono (`--font-mono`)**: JetBrains Mono. Used for metadata, bylines, timestamps, code, button labels. `tnum + lnum` features on.
+The whole site, the campus map included, uses two typefaces and no others.
 
-All three are loaded via `next/font/google` in `src/app/layout.tsx` with `display: swap`. Loaded weights: Playfair Display 400–700 and Source Serif 4 300–600 (both with italics), JetBrains Mono 400–600.
+- **Newsreader** (`--font-header`, and `--font-display`, `--font-body`, `--font-masthead`, `--font-accent`, which all point to it): a serif drawn for reading news on screens. Used for the masthead, headlines, prose, article text, inputs and captions. Its optical-size axis is on, so headlines get its display cut and small text its text cut.
+- **Libre Franklin** (`--font-label`; `--font-mono` is an older name for it): a newspaper sans, after Franklin Gothic. Used for labels, metadata, bylines, timestamps, dates and button labels.
+
+Both are self-hosted variable fonts (latin subset, from Fontsource, OFL) loaded with `next/font/local` in `src/app/layout.tsx`, `display: swap`, with their variables set on `<html>`. Newsreader carries `size-adjust: 106%`, because its letters run small next to the Georgia fallback.
 
 ### Scale
 
@@ -399,7 +400,7 @@ Authoritative styling specs live in the YAML frontmatter above. Prose here expla
 
 ### Button
 
-Six variants. Text buttons share the same padding (0.5rem × 1rem), a 44px minimum height and a 2px radius so they align on shared baselines; labels are uppercase JetBrains Mono at 12px.
+Six variants. Text buttons share the same padding (0.5rem × 1rem), a 44px minimum height and a 2px radius so they align on shared baselines; labels are uppercase Libre Franklin at 12px.
 
 - `primary` — filled ink on paper. Default CTA.
 - `secondary` — outlined ink. Alternate action on same page.
@@ -428,7 +429,7 @@ The `<Prose />` primitive wraps `react-markdown` output for RAG answers and stat
 
 Key Markdown treatments:
 - Citations: `[Source N]` becomes a red-chip superscript anchor, hover reveals source panel.
-- Code blocks: dark ink background, paper-soft text, JetBrains Mono, tabular-nums.
+- Code blocks: dark ink background, paper-soft text, Libre Franklin.
 - Blockquote: left border in `accent`, italic deck text.
 - Table: hairlines between rows, bold uppercase labels in the header.
 
@@ -530,7 +531,7 @@ scarce; dark-mode link and focus semantics may use a lighter documented red toke
 WCAG contrast requires it. Spacing is 0, 4, 8, 12, 16, 24, 32, 48, 64px. Radius is 0, 2,
 or 3px — `9999px` is reserved for circles. Shadows are for media, overlays, and the
 intentional landing art; routine regions use hierarchy, whitespace, and hairlines. Type
-is Playfair Display, Source Serif 4, and JetBrains Mono only; body text is 16px, nothing
+is Newsreader and Libre Franklin only; body text is 16px, nothing
 user-facing is below 12px, and each type token carries its intended line height.
 
 **Components and states.** Standard actions use `Button`, text entry uses `Input`,

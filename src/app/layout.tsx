@@ -11,44 +11,29 @@ import { getEditionsList } from "@/src/lib/editions-server";
 
 const isVercelDeployment = process.env.VERCEL === "1";
 
-// Self-hosted variable fonts (latin subset, from Fontsource; OFL licences
-// beside them), so builds fetch nothing from Google Fonts.
-const playfairDisplay = localFont({
-  variable: "--font-playfair-display",
+// The site's two typefaces, self-hosted (latin subset, from Fontsource; OFL
+// licences beside them), so builds fetch nothing from Google Fonts: Newsreader
+// for headlines and reading, Libre Franklin for labels, buttons and data.
+const newsreader = localFont({
+  variable: "--font-newsreader",
   display: "swap",
   src: [
-    {
-      path: "./fonts/playfair-display-latin-wght-normal.woff2",
-      weight: "400 900",
-      style: "normal",
-    },
-    {
-      path: "./fonts/playfair-display-latin-wght-italic.woff2",
-      weight: "400 900",
-      style: "italic",
-    },
+    { path: "./fonts/newsreader-latin-opsz-normal.woff2", weight: "200 800", style: "normal" },
+    { path: "./fonts/newsreader-latin-opsz-italic.woff2", weight: "200 800", style: "italic" },
   ],
+  // its letters run small: 6% up reads like Georgia at the same font-size
+  declarations: [{ prop: "size-adjust", value: "106%" }],
   adjustFontFallback: "Times New Roman",
 });
 
-const sourceSerif = localFont({
-  variable: "--font-source-serif",
+const libreFranklin = localFont({
+  variable: "--font-franklin",
   display: "swap",
   src: [
-    { path: "./fonts/source-serif-4-latin-wght-normal.woff2", weight: "200 900", style: "normal" },
-    { path: "./fonts/source-serif-4-latin-wght-italic.woff2", weight: "200 900", style: "italic" },
+    { path: "./fonts/libre-franklin-latin-wght-normal.woff2", weight: "100 900", style: "normal" },
+    { path: "./fonts/libre-franklin-latin-wght-italic.woff2", weight: "100 900", style: "italic" },
   ],
-  adjustFontFallback: "Times New Roman",
-});
-
-const jetbrainsMono = localFont({
-  variable: "--font-jetbrains",
-  display: "swap",
-  src: [
-    { path: "./fonts/jetbrains-mono-latin-wght-normal.woff2", weight: "100 800", style: "normal" },
-  ],
-  fallback: ["monospace"],
-  adjustFontFallback: false,
+  adjustFontFallback: "Arial",
 });
 
 export const metadata: Metadata = {
@@ -70,13 +55,16 @@ export default async function RootLayout({
   const nonce = (await headers()).get("x-nonce") ?? undefined;
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    // the font variables sit on <html>, so the type tokens on :root resolve to them
+    <html
+      lang="en"
+      className={`${newsreader.variable} ${libreFranklin.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <ThemePrepaintScript nonce={nonce} />
       </head>
-      <body
-        className={`${playfairDisplay.variable} ${sourceSerif.variable} ${jetbrainsMono.variable} antialiased`}
-      >
+      <body className="antialiased">
         <a className="skip-link" href="#main-content">
           Skip to main content
         </a>

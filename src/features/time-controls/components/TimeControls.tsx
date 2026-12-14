@@ -211,7 +211,7 @@ export const TimeControls: React.FC<TimeControlsProps> = ({ currentDate: routeDa
   return (
     <header className="h-[var(--header-height)] w-full flex items-center justify-between px-6 text-[var(--color-text-header)] time-controls-header transition-colors duration-300 z-[var(--z-header)] fixed top-0 left-0">
       <div className="time-controls-title-group min-w-0 flex-1 overflow-hidden">
-        <div className="text-xs sm:text-sm font-header uppercase tracking-wider sm:tracking-widest leading-none text-[var(--color-text-secondary)] whitespace-nowrap truncate">
+        <div className="text-xs sm:text-sm font-header uppercase tracking-normal sm:tracking-widest leading-none text-[var(--color-text-secondary)] whitespace-nowrap truncate">
           <Link
             href="/"
             className="inline-flex min-h-[44px] items-center hover:text-[var(--color-accent-text)] transition-colors focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]"

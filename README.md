@@ -180,7 +180,7 @@ The three deep-dives cross-reference each other and share a glossary. Read them 
 - Tailwind CSS 4.3 with a token-based design system (`src/styles/tokens/`, mirroring [`design.md`](./design.md)) and shared primitives in `src/components/ui/primitives/`
 - Framer Motion 12 (`LazyMotion`, honours reduced motion) for edition swaps, navigation, time controls, and the lightbox
 - `react-markdown` + `remark-gfm` for chat answers, `sanitize-html` for search snippets, `jspdf` + `html2canvas` for PDF export, `lucide-react` icons
-- Playfair Display, Source Serif 4, and JetBrains Mono, self-hosted via `next/font/local`
+- Two typefaces, Newsreader and Libre Franklin, self-hosted via `next/font/local`
 
 **Backend**
 
