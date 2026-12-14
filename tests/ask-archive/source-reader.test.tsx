@@ -196,7 +196,7 @@ describe("SourceReader — accessible modal behavior", () => {
     const link = await screen.findByRole("link", {
       name: /open full edition/i,
     });
-    expect(link).toHaveAttribute("href", "/edition/1991-12-11");
+    expect(link).toHaveAttribute("href", "/edition/1991-12-11?article=1960-01-07-0");
     fireEvent.click(link);
 
     expect(onClose).toHaveBeenCalledTimes(1);

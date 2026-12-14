@@ -1,200 +1,182 @@
 "use client";
 
 /**
- * TourPanel
- *
- * The "Tours" button, the list of guided tours, and while a tour runs, its
- * narration and controls.
+ * Tours: the "Tours" sign in the header, and the docked panel it opens. The
+ * panel lists the tours, then walks a tour one stop at a time: the place and
+ * what the paper said about it. The reader sets the pace.
  */
 
-import { useState } from "react";
+import { useEffect, useRef } from "react";
 import { useTour } from "@/features/campus-map/context/TourContext";
 import { BUILDING_BY_ID } from "@/features/campus-map/lib/buildings";
+import { formatStoryDate, type StoryRef } from "@/features/campus-map/lib/stories";
 import styles from "./TourPanel.module.css";
 
-const Icon = {
-  prev: <path d="M6 4v12M16 4 8 10l8 6z" />,
-  next: <path d="M14 4v12M4 4l8 6-8 6z" />,
-  pause: <path d="M6 4h3v12H6zM11 4h3v12h-3z" />,
-  play: <path d="M6 4l10 6-10 6z" />,
-  close: <path d="M5 5l10 10M15 5 5 15" />,
-};
-
-function Glyph({ d }: { d: React.ReactNode }) {
+function CloseGlyph() {
   return (
     <svg viewBox="0 0 20 20" className={styles.glyph} aria-hidden="true">
-      {d}
+      <path d="M5 5l10 10M15 5 5 15" />
     </svg>
   );
 }
 
-export function TourPanel() {
-  const {
-    tours,
-    activeTour,
-    currentStopIndex,
-    isPlaying,
-    isPaused,
-    startTour,
-    nextStop,
-    prevStop,
-    pauseTour,
-    resumeTour,
-    exitTour,
-  } = useTour();
-
-  const [isExpanded, setIsExpanded] = useState(false);
-
-  const currentStop = activeTour?.stops[currentStopIndex];
-  const totalStops = activeTour?.stops.length || 0;
-  const isLastStop = !!(activeTour && currentStopIndex >= activeTour.stops.length - 1);
-  const isTourComplete = !!(
-    activeTour &&
-    !isPlaying &&
-    currentStopIndex >= activeTour.stops.length - 1
-  );
-
-  const handleSelectTour = (tourId: string) => {
-    startTour(tourId);
-    setIsExpanded(false);
-  };
-
-  const handleExit = () => {
-    exitTour();
-    setIsExpanded(false);
-  };
-
-  if (activeTour) {
-    const stopName = currentStop ? BUILDING_BY_ID.get(currentStop.locationId)?.name : undefined;
-    return (
-      <div className={styles.panel}>
-        <section
-          className={styles.activePanel}
-          aria-label={`Tour: ${activeTour.title}`}
-          data-tour-panel
-        >
-          <div className={styles.header}>
-            <span className={styles.tourTitle}>{activeTour.title}</span>
-            <button className={styles.exitButton} onClick={handleExit} aria-label="Exit tour">
-              <Glyph d={Icon.close} />
-            </button>
-          </div>
-
-          <ol className={styles.stops} aria-hidden="true">
-            {activeTour.stops.map((s, i) => (
-              <li
-                key={s.locationId + i}
-                className={
-                  i < currentStopIndex
-                    ? styles.stopDone
-                    : i === currentStopIndex
-                      ? styles.stopNow
-                      : ""
-                }
-              />
-            ))}
-          </ol>
-          <div className={styles.progressText}>
-            Stop {currentStopIndex + 1} of {totalStops}
-            {stopName && <span className={styles.stopName}>{stopName}</span>}
-            {isPaused && <span className={styles.pausedBadge}>Paused</span>}
-          </div>
-
-          {currentStop && !isTourComplete && (
-            <p className={styles.narration} aria-live="polite">
-              {currentStop.narration}
-            </p>
-          )}
-
-          {isTourComplete && (
-            <p className={styles.completeMessage} aria-live="polite">
-              That’s the end of the tour. Pick another, or explore on your own.
-            </p>
-          )}
-
-          <div className={styles.controls}>
-            <button
-              className={styles.controlButton}
-              onClick={prevStop}
-              disabled={currentStopIndex === 0}
-              aria-label="Previous stop"
-            >
-              <Glyph d={Icon.prev} />
-            </button>
-            <button
-              className={`${styles.controlButton} ${styles.playPause}`}
-              onClick={isPaused ? resumeTour : pauseTour}
-              disabled={isTourComplete}
-              aria-label={isPaused ? "Resume tour" : "Pause tour"}
-            >
-              <Glyph d={isPaused ? Icon.play : Icon.pause} />
-            </button>
-            <button
-              className={styles.controlButton}
-              onClick={nextStop}
-              disabled={isLastStop}
-              aria-label="Next stop"
-            >
-              <Glyph d={Icon.next} />
-            </button>
-          </div>
-
-          <div className={styles.keyboardHints}>
-            <span>Space: Pause</span>
-            <span>←→: Navigate</span>
-            <span>Esc: Exit</span>
-          </div>
-        </section>
-      </div>
-    );
-  }
-
-  if (!isExpanded) {
-    return (
-      <button
-        className={styles.tourButton}
-        onClick={() => setIsExpanded(true)}
-        aria-label="Take a guided tour"
-      >
-        <span className={styles.signFace}>
-          <span className={styles.tourText}>Tours</span>
-        </span>
-      </button>
-    );
-  }
-
+/** The sign in the header that opens the tours */
+export function TourButton() {
+  const { activeTour, menuOpen, setMenuOpen } = useTour();
+  if (activeTour) return null;
   return (
-    <div className={styles.panel}>
-      <section className={styles.selector} aria-labelledby="tour-heading">
-        <div className={styles.selectorHeader}>
-          <h3 id="tour-heading">Guided tours</h3>
-          <button
-            className={styles.closeButton}
-            onClick={() => setIsExpanded(false)}
-            aria-label="Close tour menu"
-          >
-            <Glyph d={Icon.close} />
-          </button>
-        </div>
+    <button
+      className={styles.tourButton}
+      onClick={() => setMenuOpen(!menuOpen)}
+      aria-expanded={menuOpen}
+      aria-label="Take a guided tour"
+    >
+      <span className={styles.signFace}>
+        <span className={styles.tourText}>Tours</span>
+      </span>
+    </button>
+  );
+}
 
-        <div className={styles.tourList}>
-          {tours.map((tour) => (
-            <button
-              key={tour.id}
-              className={styles.tourCard}
-              onClick={() => handleSelectTour(tour.id)}
-            >
-              <h4>{tour.title}</h4>
-              <p className={styles.tourDescription}>{tour.description}</p>
-              <p className={styles.tourMeta}>
-                {tour.stops.length} stops, about {tour.estimatedDuration}
-              </p>
+function TourMenu() {
+  const { tours, startTour, setMenuOpen } = useTour();
+  return (
+    <div className={styles.menu}>
+      <div className={styles.dockHead}>
+        <h2 className={styles.dockTitle}>Guided tours</h2>
+        <button className={styles.closeButton} onClick={() => setMenuOpen(false)} aria-label="Close the tours">
+          <CloseGlyph />
+        </button>
+      </div>
+      <p className={styles.menuIntro}>
+        Walk the 1936 map with stories from The Transcript, one stop at a time.
+      </p>
+      <ul className={styles.tourList}>
+        {tours.map((t) => (
+          <li key={t.id}>
+            <button className={styles.tourCard} onClick={() => startTour(t.id)}>
+              <span className={styles.tourCardText}>
+                <span className={styles.tourName}>{t.title}</span>
+                <span className={styles.tourBlurb}>{t.blurb}</span>
+                <span className={styles.tourMeta}>{t.stops.length} stops</span>
+              </span>
             </button>
-          ))}
-        </div>
-      </section>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
 
-export default TourPanel;
+function Stop({ onOpenStory }: { onOpenStory: (story: StoryRef) => void }) {
+  const { activeTour, currentStopIndex, goToStop, nextStop, prevStop, exitTour } = useTour();
+  const body = useRef<HTMLDivElement>(null);
+
+  // each stop starts at its top
+  useEffect(() => {
+    if (body.current) body.current.scrollTop = 0;
+  }, [currentStopIndex]);
+
+  if (!activeTour) return null;
+  const stop = activeTour.stops[currentStopIndex];
+  const place = BUILDING_BY_ID.get(stop.placeId);
+  const last = currentStopIndex === activeTour.stops.length - 1;
+
+  return (
+    <>
+      <div className={styles.dockHead}>
+        <p className={styles.tourTitle}>{activeTour.title}</p>
+        <button className={styles.closeButton} onClick={exitTour} aria-label="Leave the tour">
+          <CloseGlyph />
+        </button>
+      </div>
+      <nav className={styles.progress} aria-label="Stops">
+        <ol>
+          {activeTour.stops.map((s, i) => {
+            return (
+              <li key={i}>
+                <button
+                  className={`${styles.dot} ${i === currentStopIndex ? styles.dotNow : ""} ${
+                    i < currentStopIndex ? styles.dotPlayed : ""
+                  }`}
+                  onClick={() => goToStop(i)}
+                  aria-current={i === currentStopIndex ? "step" : undefined}
+                  aria-label={`Stop ${i + 1}: ${BUILDING_BY_ID.get(s.placeId)?.name ?? s.title}`}
+                >
+                  {i + 1}
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+        <span className={styles.progressText}>
+          Stop {currentStopIndex + 1} of {activeTour.stops.length}
+        </span>
+      </nav>
+
+      <div className={styles.stopBody} ref={body}>
+        {place && (
+          <div className={styles.placeRibbon}>
+            <span>{place.name}</span>
+          </div>
+        )}
+        <h2 className={styles.stopTitle} aria-live="polite">
+          {stop.title}
+        </h2>
+        <p className={styles.stopText}>{stop.text}</p>
+
+        {stop.clip && (
+          <figure className={styles.clip}>
+            <blockquote className={styles.quote}>{stop.clip.quote}</blockquote>
+            <figcaption className={styles.clipCite}>
+              <span className={styles.clipPaper}>
+                The Transcript, {formatStoryDate(stop.clip.editionDate)}
+              </span>
+              <span className={styles.clipHeadline}>{stop.clip.title ?? stop.clip.headline}</span>
+              <button
+                className={styles.textButton}
+                onClick={() => onOpenStory(stop.clip as StoryRef)}
+              >
+                Read the whole story
+              </button>
+            </figcaption>
+          </figure>
+        )}
+      </div>
+
+      <div className={styles.footer}>
+        <button className={styles.secondary} onClick={prevStop} disabled={currentStopIndex === 0}>
+          Back
+        </button>
+        <button className={styles.primary} onClick={nextStop}>
+          {last ? "Finish the tour" : "Next stop"}
+        </button>
+      </div>
+    </>
+  );
+}
+
+/** The docked panel: the tour list, or a stop */
+export function TourDock({
+  onOpenStory,
+  hidden = false,
+}: {
+  onOpenStory: (story: StoryRef) => void;
+  /** kept, but out of sight, while a story from a stop is open */
+  hidden?: boolean;
+}) {
+  const { activeTour, menuOpen } = useTour();
+  if (!activeTour && !menuOpen) return null;
+  return (
+    <section
+      className={styles.dock}
+      hidden={hidden}
+      aria-label={activeTour ? `Tour: ${activeTour.title}` : "Guided tours"}
+      data-tour-panel
+    >
+      {activeTour ? <Stop onOpenStory={onOpenStory} /> : <TourMenu />}
+    </section>
+  );
+}
+
+export default TourDock;

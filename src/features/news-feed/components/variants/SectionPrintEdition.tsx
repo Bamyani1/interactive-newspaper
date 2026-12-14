@@ -14,6 +14,7 @@ import {
   ImageGallery,
   Lightbox,
 } from "./print-edition-primitives";
+import { editionArticleDomId } from "@/shared/navigation/editionNavigation";
 
 interface SectionPrintEditionProps {
   articles: Article[];
@@ -33,7 +34,7 @@ export const SectionPrintEdition: React.FC<SectionPrintEditionProps> = ({ articl
       <DoubleRule />
 
       {/* ── Hero Article (first in section) ────────────────────── */}
-      <article className="mb-2">
+      <article id={editionArticleDomId(heroArticle.id)} className="mb-2">
         <Kicker category={heroArticle.category} />
 
         {!heroArticle.fullText && heroArticle.imageUrls.length > 0 ? (
@@ -133,7 +134,7 @@ export const SectionPrintEdition: React.FC<SectionPrintEditionProps> = ({ articl
 
             return (
               <React.Fragment key={article.id}>
-                <article className="py-5">
+                <article id={editionArticleDomId(article.id)} className="py-5">
                   {/* Single accent rule */}
                   <div
                     aria-hidden="true"

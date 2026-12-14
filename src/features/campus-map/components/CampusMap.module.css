@@ -6,6 +6,7 @@
 .main {
   --surface: #1e3536; /* the map's teal ink, as the room around the sheet */
   --surface-raised: #26423f;
+  --desk: #160a05; /* the walnut desk in the dark, until its picture loads */
   --ink: #1e3536;
   --ink-soft: #4d625f;
   --paper: #f3ead6; /* the restored sheet */
@@ -21,9 +22,9 @@
   /* an inked outline that follows any clip-path shape (put it on the parent) */
   --inked: drop-shadow(0 0 0.7px var(--ink)) drop-shadow(0 0 0.7px var(--ink));
 
-  --font-serif: var(--font-map-serif);
-  --font-caps: var(--font-map-caps);
-  --font-sans: var(--font-map-sans);
+  --font-serif: var(--font-body);
+  --font-caps: var(--font-body);
+  --font-sans: var(--font-label);
 
   --step--1: 0.875rem;
   --step-0: 1rem;
@@ -38,15 +39,16 @@
   bottom: 0;
   left: 0;
   overflow: hidden;
-  background: var(--surface);
+  background: var(--desk);
   color: var(--ink);
   font-family: var(--font-serif), Georgia, serif;
   font-size: var(--step-0);
   line-height: 1.5;
 }
 
-.main button,
-.main input {
+/* zero specificity, so any component's own colours win */
+:where(.main) button,
+:where(.main) input {
   font: inherit;
   color: inherit;
 }
@@ -89,11 +91,12 @@
   left: 1.1rem;
   right: 1.1rem;
   display: grid;
-  grid-template-columns: 1fr minmax(16rem, 26rem) 1fr;
+  /* the title and the tours sign keep their width; the search gives way */
+  grid-template-columns: minmax(max-content, 1fr) minmax(12rem, 26rem) minmax(max-content, 1fr);
   align-items: center;
   gap: 1rem;
   pointer-events: none;
-  z-index: 20;
+  z-index: 45; /* the search's results open over the panels */
 }
 
 .top > * {
@@ -114,7 +117,46 @@
   justify-self: end;
 }
 
-/* ---------- bottom: print switches, zoom ---------- */
+/* ---------- one panel at a time in the right-hand column ---------- */
+/* --side: the width it takes; --side-room: what the year slider leaves free beside it
+   (with no panel, room for the zoom buttons on both sides of the centred slider) */
+@media (min-width: 721px) {
+  .main {
+    --side: 0rem;
+    --side-room: 20rem;
+  }
+
+  .main[data-side="card"] {
+    --side: 23.9rem;
+    --side-room: 26.1rem;
+  }
+
+  .main[data-side="wide"] {
+    --side: 27.9rem;
+    --side-room: 30.1rem;
+  }
+}
+
+/* a short screen (a phone on its side): pinch to zoom, and the panels take the height */
+@media (max-height: 500px) and (min-width: 721px) {
+  .bottomRight {
+    display: none;
+  }
+}
+
+/* on a phone the panels are sheets: one covers what's under it, so hide that */
+.under {
+  display: contents;
+}
+
+@media (max-width: 720px) {
+  .main[data-sheet] .bottomLeft,
+  .main[data-side] .under {
+    visibility: hidden;
+  }
+}
+
+/* ---------- bottom: the archive buttons, zoom ---------- */
 .bottomLeft {
   position: absolute;
   left: 1.1rem;
@@ -151,4 +193,42 @@
   .bottomRight {
     display: none; /* pinch to zoom */
   }
+}
+
+/* ---------- more to see: the year slider and the since-1936 list ---------- */
+.bottomLeft {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.extras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.extra {
+  padding: 0.4rem 0.85rem 0.45rem;
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 1.6px var(--ink),
+    var(--shadow-card);
+  font-family: var(--font-caps), serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.extra:hover {
+  background: #f6d9a8;
+}
+
+.extra[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
 }

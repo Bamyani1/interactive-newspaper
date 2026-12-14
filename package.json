@@ -49,6 +49,7 @@
     "test:invariants": "vitest run tests/ocr/pipeline-invariants.test.ts",
     "images:upload": "node scripts/db/upload-images.mjs",
     "map:stories": "node --import tsx scripts/map/pick-building-stories.ts",
+    "map:mentions": "node --import tsx scripts/map/place-mentions.ts",
     "map:tiles:upload": "node scripts/map/upload-tiles.mjs",
     "images:gc": "node scripts/db/gc-r2-assets.mjs",
     "editions:backup": "node scripts/db/backup-editions.mjs",

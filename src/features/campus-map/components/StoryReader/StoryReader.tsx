@@ -7,7 +7,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { markExplicitEditionNavigation } from "@/shared/navigation/editionNavigation";
+import { editionHref, markExplicitEditionNavigation } from "@/shared/navigation/editionNavigation";
 import { formatStoryDate, type StoryRef } from "@/features/campus-map/lib/stories";
 import styles from "./StoryReader.module.css";
 
@@ -24,6 +24,8 @@ interface EditionArticle {
 export interface StoryReaderProps {
   story: StoryRef | null;
   onClose: () => void;
+  /** where the back button returns to */
+  backLabel?: string;
 }
 
 /** Article bodies come as HTML ("<p>…</p>") or plain text with blank lines. */
@@ -45,7 +47,11 @@ export function paragraphsFrom(text: string | null | undefined): string[] {
 // editions already fetched, by date, so reopening a story is instant
 const editionCache = new Map<string, EditionArticle[]>();
 
-export function StoryReader({ story, onClose }: StoryReaderProps) {
+export function StoryReader({
+  story,
+  onClose,
+  backLabel = "Back to the building",
+}: StoryReaderProps) {
   // the last edition that arrived and the last that failed; both only
   // trigger a render, the articles themselves live in the cache
   const [, setLoadedDate] = useState<string | null>(null);
@@ -121,53 +127,55 @@ export function StoryReader({ story, onClose }: StoryReaderProps) {
         <svg viewBox="0 0 20 20" aria-hidden="true">
           <path d="M12.5 4.5 7 10l5.5 5.5" />
         </svg>
-        Back to the building
+        {backLabel}
       </button>
 
-      <p className={styles.meta}>
-        {formatStoryDate(story.editionDate)}
-        {article?.category ? ` · ${article.category}` : ""}
-      </p>
-      <h2 id="story-reader-title" className={styles.headline}>
-        {article?.headline || story.headline}
-      </h2>
-      {article?.byline && <p className={styles.byline}>{article.byline}</p>}
+      <div key={story.articleId} className={styles.scroll}>
+        <p className={styles.meta}>
+          {formatStoryDate(story.editionDate)}
+          {article?.category ? ` · ${article.category}` : ""}
+        </p>
+        <h2 id="story-reader-title" className={styles.headline}>
+          {article?.headline || story.headline}
+        </h2>
+        {article?.byline && <p className={styles.byline}>{article.byline}</p>}
 
-      {photos.map((photo) => (
-        <figure key={photo.src} className={styles.photo}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- archive scans of any size, served as-is */}
-          <img src={photo.src} alt={photo.caption ?? ""} loading="lazy" />
-          {photo.caption && <figcaption>{photo.caption}</figcaption>}
-        </figure>
-      ))}
+        {photos.map((photo) => (
+          <figure key={photo.src} className={styles.photo}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- archive scans of any size, served as-is */}
+            <img src={photo.src} alt={photo.caption ?? ""} loading="lazy" />
+            {photo.caption && <figcaption>{photo.caption}</figcaption>}
+          </figure>
+        ))}
 
-      <div className={styles.body} aria-busy={loading}>
-        {loading ? (
-          <p className={styles.status} role="status">
-            Loading the story…
-          </p>
-        ) : error ? (
-          <p className={styles.status} role="alert">
-            {error}
-          </p>
-        ) : paragraphs.length > 0 ? (
-          paragraphs.map((p, i) => <p key={i}>{p}</p>)
-        ) : article ? (
-          <p className={styles.status}>This story has no text, only its photos.</p>
-        ) : null}
+        <div className={styles.body} aria-busy={loading}>
+          {loading ? (
+            <p className={styles.status} role="status">
+              Loading the story…
+            </p>
+          ) : error ? (
+            <p className={styles.status} role="alert">
+              {error}
+            </p>
+          ) : paragraphs.length > 0 ? (
+            paragraphs.map((p, i) => <p key={i}>{p}</p>)
+          ) : article ? (
+            <p className={styles.status}>This story has no text, only its photos.</p>
+          ) : null}
+        </div>
+
+        <Link
+          className={styles.editionLink}
+          href={editionHref(story.editionDate, story.articleId)}
+          onClick={(e) => {
+            if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+              markExplicitEditionNavigation(story.editionDate);
+            }
+          }}
+        >
+          Open full edition
+        </Link>
       </div>
-
-      <Link
-        className={styles.editionLink}
-        href={`/edition/${story.editionDate}`}
-        onClick={(e) => {
-          if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-            markExplicitEditionNavigation(story.editionDate);
-          }
-        }}
-      >
-        Open full edition
-      </Link>
     </article>
   );
 }

@@ -3,16 +3,16 @@
 /**
  * BuildingSearch
  *
- * Find a building by name, year or kind. Focusing the field lists every
- * building on the map, so it doubles as the index.
+ * Find a place by name, year or kind. Focusing the field lists every place
+ * with a card, those built since the map included, so it doubles as the index.
  */
 
 import { useId, useMemo, useRef, useState } from "react";
-import { searchText, type Building } from "@/features/campus-map/lib/buildings";
+import { searchText, type Entry } from "@/features/campus-map/lib/buildings";
 import styles from "./MapChrome.module.css";
 
 export interface BuildingSearchProps {
-  buildings: Building[];
+  buildings: Entry[];
   onSelect: (id: string) => void;
 }
 
@@ -33,7 +33,7 @@ export function BuildingSearch({ buildings, onSelect }: BuildingSearchProps) {
   }, [query, sorted]);
   const current = Math.min(active, Math.max(0, results.length - 1));
 
-  const choose = (b: Building) => {
+  const choose = (b: Entry) => {
     onSelect(b.id);
     setQuery("");
     setOpen(false);
@@ -46,7 +46,7 @@ export function BuildingSearch({ buildings, onSelect }: BuildingSearchProps) {
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}
     >
       <label className="sr-only" htmlFor={`${listId}-input`}>
-        Find a building
+        Find a place
       </label>
       <svg className={styles.searchIcon} viewBox="0 0 20 20" aria-hidden="true">
         <circle cx="8.5" cy="8.5" r="5.5" />
@@ -57,7 +57,7 @@ export function BuildingSearch({ buildings, onSelect }: BuildingSearchProps) {
         ref={input}
         className={styles.searchInput}
         type="search"
-        placeholder="Find a building"
+        placeholder="Find a building or place"
         autoComplete="off"
         role="combobox"
         aria-expanded={open}
@@ -92,7 +92,7 @@ export function BuildingSearch({ buildings, onSelect }: BuildingSearchProps) {
         }}
       />
       {open && (
-        <ul id={listId} className={styles.results} role="listbox" aria-label="Buildings">
+        <ul id={listId} className={styles.results} role="listbox" aria-label="Places">
           {results.map((b, i) => (
             <li
               key={b.id}
@@ -105,12 +105,16 @@ export function BuildingSearch({ buildings, onSelect }: BuildingSearchProps) {
               onClick={() => choose(b)}
             >
               <span className={styles.resultName}>{b.name}</span>
-              {b.yearBuilt && <span className={styles.resultYear}>{b.yearBuilt}</span>}
+              {b.yearBuilt && (
+                <span className={styles.resultYear}>
+                  {b.kind === "since" ? `since the map, ${b.yearBuilt}` : b.yearBuilt}
+                </span>
+              )}
             </li>
           ))}
           {results.length === 0 && (
             <li className={styles.empty} role="presentation">
-              Nothing on the map matches “{query}”. Try a hall’s name or a year.
+              Nothing matches “{query}”. Try a hall’s name, a year or a word like “music”.
             </li>
           )}
         </ul>

@@ -1,108 +1,523 @@
 {
-    "tours": [
+  "tours": [
+    {
+      "id": "founding-walk",
+      "title": "The Founding Walk",
+      "blurb": "A smelly spring, a hotel turned college, a twin library and a White House mirror.",
+      "stops": [
         {
-            "id": "founding-walk",
-            "title": "The Founding Walk",
-            "subtitle": "Experience OWU's Origins",
-            "color": "#CC0000",
-            "description": "Journey through the buildings that shaped Ohio Wesleyan's first century. From the Mansion House Hotel to the iconic bell tower, experience the founding spirit of this historic campus.",
-            "estimatedDuration": "5 minutes",
-            "coverImage": "/images/tours/founding-walk.jpg",
-            "stops": [
-                {
-                    "locationId": "elliott-hall",
-                    "narration": "In 1842, citizens of Delaware purchased the grand Mansion House Hotel and transformed it into the birthplace of Ohio Wesleyan University. For its first decade, this single building was the entire campus.",
-                    "pauseDuration": 6000
-                },
-                {
-                    "locationId": "sturges-hall",
-                    "narration": "By 1855, the growing university needed a dedicated library. Sturges Hall rose to meet this need, joining Elliott Hall as part of the 'Doric front' that defined the campus's Greek Revival character.",
-                    "pauseDuration": 5000
-                },
-                {
-                    "locationId": "gray-chapel",
-                    "narration": "In 1893, University Hall crowned the campus with its magnificent 148-foot bell tower—the defining symbol of Ohio Wesleyan. Within lies Gray Chapel, home to the 4,522-pipe Klais Organ that has moved generations of students and visitors.",
-                    "pauseDuration": 7000
-                }
-            ]
+          "placeId": "sulphur-spring",
+          "title": "Hold your nose: OWU starts here",
+          "text": "In the 1830s, visitors came to Delaware for this spring's water. They stayed at the Mansion House hotel, which later became Elliott Hall, OWU's first building. Legend says Rutherford B. Hayes met Lucy Webb here.",
+          "clip": {
+            "articleId": "1988-04-06-10",
+            "editionDate": "1988-04-06",
+            "headline": "The smells of spring",
+            "quote": "The water was known as \"health giving although odiferous waters\". Mud baths were the usual way of using the water to its fullest."
+          }
         },
         {
-            "id": "academic-core",
-            "title": "The Academic Core",
-            "subtitle": "Where Knowledge Takes Shape",
-            "color": "#1E3A5F",
-            "description": "Explore the scholarly heart of Ohio Wesleyan, from the oldest building in Ohio's collegiate Greek Revival tradition to halls that have educated generations.",
-            "estimatedDuration": "6 minutes",
-            "coverImage": "/images/tours/academic-core.jpg",
-            "stops": [
-                {
-                    "locationId": "elliott-hall",
-                    "narration": "Elliott Hall, constructed in 1833 as the Mansion House Hotel, is Ohio's oldest collegiate Greek Revival building. Today it houses international studies, politics, history, and anthropology—continuing its legacy as the intellectual heart of OWU.",
-                    "pauseDuration": 6000
-                },
-                {
-                    "locationId": "sturges-hall",
-                    "narration": "Built in 1855 as OWU's first dedicated library, this red-brick Greek Revival gem now houses the English and Comparative Literature departments. It stands on the National Register of Historic Places.",
-                    "pauseDuration": 5000
-                },
-                {
-                    "locationId": "slocum-library",
-                    "narration": "Completed in 1898, Slocum Hall features a stunning 70-foot by 20-foot leaded glass ceiling with 18 glass portraits. It served as the university library until 1966 and now houses administrative offices.",
-                    "pauseDuration": 5000
-                },
-                {
-                    "locationId": "merrick-hall",
-                    "narration": "Named for President Frederick Merrick, this 1873 'Eclectic Elizabethan' masterpiece originally housed science and a natural history museum. After 25 years of closure, it reopened in 2015 as 'The Connection' academic center.",
-                    "pauseDuration": 5000
-                },
-                {
-                    "locationId": "edgar-hall",
-                    "narration": "Since 1895, Edgar Hall has been home to the Fine Arts and Education departments. Its studios for painting, ceramics, and printmaking continue to nurture creative minds.",
-                    "pauseDuration": 5000
-                }
-            ]
+          "placeId": "elliott-hall",
+          "title": "The hotel that became a college",
+          "text": "This was the Mansion House, a spa hotel built in 1833. Delaware's citizens bought it for the new university, and for its first decade it was the whole campus. Its picture even ended up on souvenir china.",
+          "clip": {
+            "articleId": "1980-02-14-24",
+            "editionDate": "1980-02-14",
+            "headline": "Historic plate depicts 'Mansion House' scene",
+            "quote": "The plates, titled \"White Sulphur Springs, Town of Delaware, Ohio, 22 Miles from the City of Columbus,\" are dated between 1833-35."
+          }
         },
         {
-            "id": "campus-life",
-            "title": "Campus Life",
-            "subtitle": "Home Away from Home",
-            "color": "#C9A227",
-            "description": "Discover where generations of OWU students have lived, learned, and created lifelong memories in these historic residence halls.",
-            "estimatedDuration": "4 minutes",
-            "coverImage": "/images/tours/campus-life.jpg",
-            "stops": [
-                {
-                    "locationId": "monnett-hall",
-                    "narration": "Named for benefactress Mary Monnett Bain, this 1857 building was the heart of the Ohio Wesleyan Female College. When the colleges merged in 1877, Monnett Hall became the primary women's dormitory—a role it held for nearly a century.",
-                    "pauseDuration": 6000
-                },
-                {
-                    "locationId": "stuyvesant-hall",
-                    "narration": "When Stuyvesant Hall opened in 1930, it was a national model for college dormitories. Built with a million-dollar gift from Mr. and Mrs. Frank Stuyvesant, its bell tower and innovative suite design set a new standard for campus living.",
-                    "pauseDuration": 6000
-                }
-            ]
+          "placeId": "sturges-hall",
+          "title": "The first library, and Elliott's twin",
+          "text": "Sturges was OWU's first library, built for 7,000 books given by William Sturges. It held them until Slocum opened in 1898. In 1980 the paper called it Elliott's \"twin brother.\"",
+          "clip": {
+            "articleId": "1964-02-19-27",
+            "editionDate": "1964-02-19",
+            "headline": "Architectural Facade Hodgepodge at OWU",
+            "quote": "In the 1850's, when Ohio Wesleyan was an all-male college and cows and hogs overran University grounds, the campus at least presented a unified appearance."
+          }
         },
         {
-            "id": "battling-bishops",
-            "title": "Battling Bishops",
-            "subtitle": "Home of the Battling Bishops",
-            "color": "#2D5A3D",
-            "description": "Experience the athletic heritage of Ohio Wesleyan, from the gymnasium that hosted Ohio's first basketball championships to one of the nation's oldest Olympic-specification stadiums.",
-            "estimatedDuration": "3 minutes",
-            "coverImage": "/images/tours/battling-bishops.jpg",
-            "stops": [
-                {
-                    "locationId": "edwards-gym",
-                    "narration": "Dedicated in February 1906 and named for trustee John Edwards, this 1,800-seat arena hosted OWU's first basketball games and Ohio high school championships. Renovated in 2015, it remains the heart of Battling Bishops basketball.",
-                    "pauseDuration": 6000
-                },
-                {
-                    "locationId": "selby-stadium",
-                    "narration": "This 1929 marvel, built for $160,000, is among the oldest Olympic-specification athletic facilities in the nation. Named for trustee George D. Selby, its 9,100 seats have witnessed generations of Battling Bishops victories—starting with a 52-0 triumph over Marietta.",
-                    "pauseDuration": 6000
-                }
-            ]
+          "placeId": "gray-chapel",
+          "title": "The tower that pushed a building aside",
+          "text": "University Hall, with Gray Chapel at its heart, was dedicated in June 1893. Its tower rises 148 feet. There was just one problem: the old Mansion House was standing where it needed to go.",
+          "clip": {
+            "articleId": "1980-10-09-19",
+            "editionDate": "1980-10-09",
+            "headline": "3 OWU Buildings Listed As Architectural Landmarks",
+            "quote": "The construction of University Hall in 1891, according to former University President James Bashford, quoted in Hubbart's book, was \"the greatest undertaking since the opening of the college in 1844.\""
+          }
+        },
+        {
+          "placeId": "monnett-hall",
+          "title": "The Female College's White House gift",
+          "text": "This was the Ohio Wesleyan Female College, built with Mary Monnett's gift. In 1877 Monnett women carved a 13-foot mirror frame for First Lady Lucy Webb Hayes. It stood in the White House.",
+          "clip": {
+            "articleId": "1970-01-28-21",
+            "editionDate": "1970-01-28",
+            "headline": "Monnett's Reflection Of The Past",
+            "quote": "Reed said scraps of letters he has studied indicate the Monnett women \"took out their jackknives and went to work\" to form the massive frame."
+          }
         }
-    ]
+      ]
+    },
+    {
+      "id": "game-day",
+      "title": "Game Day",
+      "blurb": "The Little Giant's house, his stadium, a pep rally at the spring and a 54-point night.",
+      "stops": [
+        {
+          "placeId": "gauthier-home",
+          "title": "Home of the Little Giant",
+          "text": "That's Coach George Gauthier outside his house, waving a W. He came to OWU in 1921, coached football for 26 seasons and ran its athletics for 34 years. When he retired, the paper called him the Little Giant.",
+          "clip": {
+            "articleId": "1950-03-22-34",
+            "editionDate": "1950-03-22",
+            "headline": "Gauthier In 30th Year As Mentor Of Ohio Wesleyan Track Teams",
+            "quote": "Gauthier was graduated from Michigan State in 1914 where he starred for the Spartan backfield for three years, although he carried only 133 pounds on his 5-foot 6-inch frame."
+          }
+        },
+        {
+          "placeId": "selby-stadium",
+          "title": "The stadium the coach designed",
+          "text": "Gauthier designed Selby, and it opened in 1929 with a 52–0 win before 9,000 fans. By 1950 the seats were going \"half empty,\" and the paper made the case for night games under lights.",
+          "clip": {
+            "articleId": "1950-05-24-5",
+            "editionDate": "1950-05-24",
+            "headline": "Night Football For Wesleyan In Near Future?",
+            "quote": "Now the bug-a-boo of all entertainment, television, threatens to wipe out all but the most loyal student, alumni and faculty partisans."
+          }
+        },
+        {
+          "placeId": "sulphur-spring",
+          "title": "A pep rally at the stinky spring",
+          "text": "Homecoming, 1930. Lanterns lit the walks to the spring, and the crowd gathered here for the rally. The team sang, Coach Gauthier spoke, and then OWU went out and beat Western Reserve.",
+          "clip": {
+            "articleId": "1980-10-16-52",
+            "editionDate": "1980-10-16",
+            "headline": "Homecoming: A changing tradition at OWU",
+            "quote": "The Semi-Weekly Gazette reported a rally at the sulphur spring where the football team \"presented some songs\" and coach George Gauthier addressed the students and alumni before the win over Western Reserve."
+          }
+        },
+        {
+          "placeId": "edwards-gym",
+          "title": "The night Millhon couldn't miss",
+          "text": "Edwards Gym was dedicated in 1906 and was home to OWU's first varsity basketball team. One winter night in 1950, center Jud Millhon set the building's scoring record against Ohio Northern.",
+          "clip": {
+            "articleId": "1950-03-01-42",
+            "editionDate": "1950-03-01",
+            "headline": "Millhon Breaks Edwards Gym Record With 54",
+            "quote": "The score at the final whistle rested at 95-81 in one of the fastest moving contests ever staged on the local boards."
+          }
+        },
+        {
+          "placeId": "branch-rickey-field",
+          "title": "Branch Rickey's ball field",
+          "text": "That's Branch Rickey, Class of 1904, drawn at the diamond. He played on OWU's 1902 state champions and coached the 1904 team to another title. Later he signed Jackie Robinson to the Brooklyn Dodgers.",
+          "clip": {
+            "articleId": "1950-02-22-29",
+            "editionDate": "1950-02-22",
+            "headline": "Diamond Men Make Good Record Despite Long, Turbulent History",
+            "quote": "The baseball had to be wrapped with tape so it would last the entire game."
+          }
+        }
+      ]
+    },
+    {
+      "id": "dorm-life",
+      "title": "Dorm Life",
+      "blurb": "A toppled fountain, a fourth floor that melted, a dorm called a pit and beds in a stadium.",
+      "stops": [
+        {
+          "placeId": "stuyvesant-hall",
+          "title": "Stuy's fountain and its 2 a.m. finale",
+          "text": "Stuyvesant opened in 1930 for about 255 first-year women. A fountain stood in its courtyard from the start. It lasted 58 years, until two students got playful at 2 a.m. on March 27, 1988.",
+          "clip": {
+            "articleId": "1988-04-13-4",
+            "editionDate": "1988-04-13",
+            "headline": "This is where the Stuyvesant fountain stood",
+            "quote": "Bargdill said that one of the students playfully pushed the other into the fountain. When he tried to regain his balance by pushing off of the structure, it toppled over."
+          }
+        },
+        {
+          "placeId": "monnett-hall",
+          "title": "The fourth floor that melted",
+          "text": "Monnett was the main women's dorm after 1877. In 1950 a writer described summer on its top floor: no fans, no breeze, and pigeons cooing in the drain spouts.",
+          "clip": {
+            "articleId": "1950-05-10-56",
+            "editionDate": "1950-05-10",
+            "headline": "What Weakling On Austin Fourth Gave Up And Bought A Fan?",
+            "quote": "By two in the afternoon, the linoleum on Monnett fourth has reached a gooey consistency."
+          }
+        },
+        {
+          "placeId": "austin-hall",
+          "title": "Austin: luxury, then \"a pit\"",
+          "text": "Austin opened in 1923 with French windows, a huge fireplace and a telescoping elevator. By 1980 residents complained of falling plaster and a flooded basement they called the \"Crypt.\"",
+          "clip": {
+            "articleId": "1980-01-31-0",
+            "editionDate": "1980-01-31",
+            "headline": "Luxury of Austin gone, condition declines",
+            "quote": "Austin, who lived in a suite in Monnett with his wife and three sons, was affectionately called \"Floppy\" after the noise made by his slippers which effectively revealed his presence to residents."
+          }
+        },
+        {
+          "placeId": "greek-row",
+          "title": "Greek Row, when nearly everyone was Greek",
+          "text": "The map packs these blocks with chapter houses. In the early '60s, said alumna Flora Beth Cunningham ('64), OWU had 14 fraternities and 12 sororities, and Greek life ruled.",
+          "clip": {
+            "articleId": "1981-01-22-32",
+            "editionDate": "1981-01-22",
+            "headline": "Flora Beth Cunningham",
+            "quote": "\"There wasn't much to do,\" Cunningham said. \"If you weren't in a sorority or fraternity, you were out of it.\""
+          }
+        },
+        {
+          "placeId": "selby-stadium",
+          "title": "Last stop: sleeping in the stadium",
+          "text": "Yes, really. In 1998, with too many students packed into six-person rooms, President Thomas Courtice wrote that the football stadium would be fixed up to house students.",
+          "clip": {
+            "articleId": "1998-03-18-4",
+            "editionDate": "1998-03-18",
+            "headline": "Letter To The Editor",
+            "quote": "The need to decrease the number of six-person rooms has resulted in the planned refurbishing of Selby Stadium to house 19 students"
+          }
+        }
+      ]
+    },
+    {
+      "id": "town-and-gown",
+      "title": "Town & Gown",
+      "blurb": "The newsroom, downtown's movies and burgers, a city that came shopping and a gym-suit arrest.",
+      "stops": [
+        {
+          "placeId": "transcript-office",
+          "title": "Wuxtra! The paper wins a driving contest",
+          "text": "The map's newsboy is shouting \"Wuxtra!\" outside the Transcript office. In 1950 the paper had real news about itself: first place among non-daily papers in a national contest on safe driving, worth $500.",
+          "clip": {
+            "articleId": "1950-04-19-3",
+            "editionDate": "1950-04-19",
+            "headline": "Transcript Wins National Safety Contest, $500",
+            "quote": "DeHart revealed in chapel that the prize money would be used to purchase new typewriters for the Transcript office"
+          }
+        },
+        {
+          "placeId": "edgar-hall",
+          "title": "The factory the city came shopping for",
+          "text": "Edgar went up in 1910 as the Delaware Underwear Company's factory, and OWU bought it in 1928. In 1985 the city, under court order to find more room for its municipal court, came asking.",
+          "clip": {
+            "articleId": "1985-02-08-1",
+            "editionDate": "1985-02-08",
+            "headline": "City Looks at Buying Edgar",
+            "quote": "According to the Gazette story, a citizen's committee said Edgar should be \"seriously considered\" as a site for city offices or the municipal court."
+          }
+        },
+        {
+          "placeId": "strand-theater",
+          "title": "Free movies, if you read the ads",
+          "text": "Henry Bieberson Jr. opened the Strand on April 10, 1916. In 1950 it teamed up with the paper: find your name among the Transcript's ads, and you and your date saw a movie free.",
+          "clip": {
+            "articleId": "1950-01-18-61",
+            "editionDate": "1950-01-18",
+            "headline": "Movie Tickets",
+            "quote": "Three lucky couples may take a respite from the pressure of final exams by attending the movies as guests of the Strand theater and the Transcript."
+          }
+        },
+        {
+          "placeId": "buns",
+          "title": "Bun's, home of Bunology",
+          "text": "The map marks Bun's with a giant hamburger. It began as the Hoffman family's bakery in 1864 and became the students' hangout. In 1950 \"Bun himself\" was booked to speak at chapel.",
+          "clip": {
+            "articleId": "1950-05-17-24",
+            "editionDate": "1950-05-17",
+            "headline": "Chapel Programs Set For Rest Of Semester",
+            "quote": "May 22 — Bun himself, of the famous local restaurant, will lecture on \"Extension Course in Bunology.\""
+          }
+        },
+        {
+          "placeId": "greek-row",
+          "title": "Homecoming floats, and the morning after",
+          "text": "Each fall, fraternities and sororities spent days building Homecoming floats for the parade. What happened to the floats after the 1964 parade was less charming.",
+          "clip": {
+            "articleId": "1964-10-28-8",
+            "editionDate": "1964-10-28",
+            "headline": "THE ANNUAL MESS on Fraternity Row",
+            "quote": "THE ANNUAL MESS on Fraternity Row caused by Homecoming floats being looted by children and towns people was not cleaned up by Tuesday."
+          }
+        },
+        {
+          "placeId": "austin-hall",
+          "title": "Arrested in gym shorts",
+          "text": "In May 1950, three women left Austin for baseball class in their gym suits. It was high school day, and high schoolers were running City Hall. The student police charged the women with \"indecent exposure.\"",
+          "clip": {
+            "articleId": "1950-05-24-22",
+            "editionDate": "1950-05-24",
+            "headline": "Three Coeds Dodge Police Charges",
+            "quote": "The moral of the story; If you want a free ride from Austin to City hall try crossing Central avenue in a white gym suit."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lost-and-changed",
+      "title": "Lost & Changed",
+      "blurb": "A building that moved, one left empty, a factory turned studio, an art castle and a lost dorm.",
+      "stops": [
+        {
+          "placeId": "elliott-hall",
+          "title": "OWU's first building has moved",
+          "text": "Elliott has a secret: it isn't where it started. OWU's first building began on the spot where University Hall stands now. In 1891 it was moved east of Slocum to make room.",
+          "clip": {
+            "articleId": "1986-09-05-6",
+            "editionDate": "1986-09-05",
+            "headline": "Aaron Snyder, Cody Zeigler General Contractors",
+            "quote": "Built in 1833, Elliott was originally a resort hotel located on the present site of University Hall."
+          }
+        },
+        {
+          "placeId": "merrick-hall",
+          "title": "Merrick, the hall that went to sleep",
+          "text": "Merrick opened in 1873 as Science Hall. By 1996 it had been shut for about ten years as unsafe and was used for storage. It stayed empty until an $8 million gift reopened it in 2015.",
+          "clip": {
+            "articleId": "1996-09-04-18",
+            "editionDate": "1996-09-04",
+            "headline": "Funding needed for Merrick Hall rennovation",
+            "quote": "According to Dick Fusch, associate dean of academic affairs, Merrick Hall was closed 10 years because of the building's condition. It was considered unsafe for use."
+          }
+        },
+        {
+          "placeId": "edgar-hall",
+          "title": "From underwear factory to art studio",
+          "text": "Edgar went up in 1910 as the Delaware Underwear Company's factory, \"the Panty Factory\" to locals. OWU bought it in 1928. By 1987 the art department was spread across it and three other buildings never meant for art.",
+          "clip": {
+            "articleId": "1987-02-06-2",
+            "editionDate": "1987-02-06",
+            "headline": "Fine art facilities inadequate, may be hazardous to students",
+            "quote": "Edgar was an old underwear factory, Humphreys was the original post office, the Art Annex was an industrial screw factory, and Slocum is the original University library."
+          }
+        },
+        {
+          "placeId": "lyon-art-hall",
+          "title": "The art castle and its attic",
+          "text": "This stone castle was built as a house in 1854 and served as OWU's art hall for about 70 years. It left OWU in 1969 and is now the Arts Castle. Not long before, someone looked in the attic.",
+          "clip": {
+            "articleId": "1970-01-14-32",
+            "editionDate": "1970-01-14",
+            "headline": "Valuable Attic Discoveries Copied In Stained Glass",
+            "quote": "Two valuable Burne-Jones drawings, found in the attic of Lyon Art Hall two years ago, have been made into stained glass windows"
+          }
+        },
+        {
+          "placeId": "austin-hall",
+          "title": "Austin dodges the wrecking ball",
+          "text": "Austin housed women from 1923 until it closed as a dorm in 1984. It was run down, and it stood right next to Monnett, which had already been torn down. This time OWU found another way.",
+          "clip": {
+            "articleId": "1988-10-05-3",
+            "editionDate": "1988-10-05",
+            "headline": "Austin Hall renovation nearing completion",
+            "quote": "\"We lost a historic dormitory that was adjacent to Austin and we didn't want the same thing to happen to Austin,\" Stephany said."
+          }
+        },
+        {
+          "placeId": "monnett-hall",
+          "title": "Monnett's window and the diamond test",
+          "text": "Monnett closed in 1968 as a fire hazard and came down in 1978. One window kept a secret for 70 years. In 1903 a student got a big diamond from her sweetheart, and her roommates doubted it was real.",
+          "clip": {
+            "articleId": "1987-04-08-8",
+            "editionDate": "1987-04-08",
+            "headline": "Window preserves romance memories",
+            "quote": "my grandmother did not appreciate her roommates' cynicism and demonstrated the genuineness of the stone by writing her name with the ring on the window of her room in Monnett"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chapel-nights",
+      "title": "Chapel Nights",
+      "blurb": "Satchmo in Gray Chapel, a piano off the stage, a record art party and a downtown variety show.",
+      "stops": [
+        {
+          "placeId": "gray-chapel",
+          "title": "Satchmo plays Gray Chapel",
+          "text": "Gray Chapel is OWU's big stage. In February 1960, Louis Armstrong brought his All-Stars for a Dixieland pop concert. Students paid for it through their social fee.",
+          "clip": {
+            "articleId": "1960-02-24-1",
+            "editionDate": "1960-02-24",
+            "headline": "LOUIS \"SATCHMO\" ARMSTRONG (second from left) and several of his All-Stars offer",
+            "quote": "LOUIS \"SATCHMO\" ARMSTRONG (second from left) and several of his All-Stars offer up a Dixieland number for the more than 1,600 OWU students and townspeople who packed Gray Chapel Monday night.",
+            "title": "Louis Armstrong and his All-Stars in Gray Chapel (photo caption)"
+          }
+        },
+        {
+          "placeId": "sanborn-hall",
+          "title": "The show that lost its piano",
+          "text": "Sanborn's Jemison Auditorium hosts recitals and opera scenes. In March 1987 it was booked for a student talent show called Star Search. Then the piano had a bad night.",
+          "clip": {
+            "articleId": "1987-04-01-29",
+            "editionDate": "1987-04-01",
+            "headline": "Students shine at Star Search",
+            "quote": "The show, sponsored by the Campus Events Committee of The President's Club, was scheduled for last Monday and was postponed after a piano was accidentally pushed off Jemison Auditorium's stage in Sanborn Hall."
+          }
+        },
+        {
+          "placeId": "lyon-art-hall",
+          "title": "Lyon's record-breaking open house",
+          "text": "For about 70 years this stone castle was OWU's art hall. In October 1950 it threw an open house and \"coke hour,\" with prizes for the fraternities and sororities that showed up in force.",
+          "clip": {
+            "articleId": "1950-11-08-56",
+            "editionDate": "1950-11-08",
+            "headline": "Thetas, Alpha Sigs Win Lyon Art Hall Prizes",
+            "quote": "A new attendance record was made at Lyon Art hall when approximately 500 people attended the open house and coke hour held there Oct. 29."
+          }
+        },
+        {
+          "placeId": "strand-theater",
+          "title": "Seniors take the Strand stage",
+          "text": "The downtown movie house had a live stage too. In March 1950 the senior class put on its second annual variety show there, right after the feature film.",
+          "clip": {
+            "articleId": "1950-03-22-30",
+            "editionDate": "1950-03-22",
+            "headline": "Dancing In Dark To Play Strand With Senior Show",
+            "quote": "This year's 10 acts of music, comedy and dancipations has been justly labeled \"Mid Century Frolics.\""
+          }
+        },
+        {
+          "placeId": "gray-chapel",
+          "title": "Encore: the big names at the lectern",
+          "text": "Back to Gray Chapel for the speakers. Dr. Benjamin Spock drew capacity crowds in 1968. In 1980, ex-senators Robert Taft Jr. and Eugene McCarthy came to debate, and it didn't go as planned.",
+          "clip": {
+            "articleId": "1980-10-23-27",
+            "editionDate": "1980-10-23",
+            "headline": "Taft, McCarthy sidestep during lackluster debate'",
+            "quote": "A scanty audience of 367 heard the conservative Republican and liberal Democrat agree on nearly every issue in Gray Chapel."
+          }
+        }
+      ]
+    },
+    {
+      "id": "books-and-stars",
+      "title": "Books & Stars",
+      "blurb": "Old libraries, a ceiling full of watchers, a museum attic, a blue telescope and a mirror in a closet.",
+      "stops": [
+        {
+          "placeId": "sturges-hall",
+          "title": "The first library, now for poets",
+          "text": "Sturges was OWU's first library, built in 1855 for 7,000 books given by William Sturges. The books moved to Slocum in 1898, but the words stayed. In 1981 a visiting poet packed the place.",
+          "clip": {
+            "articleId": "1981-02-05-39",
+            "editionDate": "1981-02-05",
+            "headline": "Poet attracts over 60 with 'Worms",
+            "quote": "More than 60 students and faculty attended her reading Monday in Sturges Hall."
+          }
+        },
+        {
+          "placeId": "slocum-library",
+          "title": "Study under the watchers",
+          "text": "Slocum was the library from 1898 until 1966. Look up: its glass ceiling holds 18 portraits, Lincoln, Shakespeare and Beethoven among them. In 1963 it first opened on Sunday nights, and about 140 students came.",
+          "clip": {
+            "articleId": "1987-04-29-5",
+            "editionDate": "1987-04-29",
+            "headline": "Ceiling mentors change in time",
+            "quote": "I'm convinced they were put there to intimidate students into studying books instead of that cute face that just walked through the door."
+          }
+        },
+        {
+          "placeId": "merrick-hall",
+          "title": "A museum up in the rafters",
+          "text": "Merrick opened in 1873 as Science Hall, with the sciences downstairs. The science department stayed until 1962. Up top was a room built for one purpose and used for another.",
+          "clip": {
+            "articleId": "2006-04-20-23",
+            "editionDate": "2006-04-20",
+            "headline": "Historic Merrick, Vacant Since '80s, to Be Renovated",
+            "quote": "The third floor, initially built as a chapel, housed a science museum."
+          }
+        },
+        {
+          "placeId": "student-observatory",
+          "title": "OWU's first telescope gets a blue coat",
+          "text": "Hiram Perkins, his wife and his sister paid for this observatory, OWU's first. Its telescope dates from about 1897. In 1980 Larry Decker spent more than 250 hours taking it apart and rebuilding it.",
+          "clip": {
+            "articleId": "1980-10-30-32",
+            "editionDate": "1980-10-30",
+            "headline": "80-year-old telescope refurbished by Decker",
+            "quote": "It was then cleaned, painted and relacquered a bright blue color instead of the traditional battleship gray."
+          }
+        },
+        {
+          "placeId": "perkins-sign",
+          "title": "Follow the sign to the giant mirror",
+          "text": "This sign points south of town to Perkins Observatory. Its mirror, finished in 1931, was 69 inches wide and the third-largest telescope mirror in the world. Then it went on a long trip.",
+          "clip": {
+            "articleId": "1999-10-27-17",
+            "editionDate": "1999-10-27",
+            "headline": "Perkins Mirror Returns to OWU",
+            "quote": "When a closet was added to the room, the mirror was relegated to the company of cleaning supplies."
+          }
+        }
+      ]
+    },
+    {
+      "id": "traditions-and-pranks",
+      "title": "Traditions & Pranks",
+      "blurb": "A tug-of-war, a dunking spring, flour in the organ, a burning outhouse and a giant snowman.",
+      "stops": [
+        {
+          "placeId": "tug-of-war",
+          "title": "Frosh vs. Sophs: pull for your hat",
+          "text": "Every fall, freshmen and sophomores pulled a rope across the water. Freshmen had to wear beanies called dinks, and winning the tug meant taking them off. In 1950 it was played in a cold downpour.",
+          "clip": {
+            "articleId": "1950-11-08-3",
+            "editionDate": "1950-11-08",
+            "headline": "Heavens And Freshmen Make Sophomores Wet",
+            "quote": "Amid the wild cheering of the freshmen who were singing \"No more dinks,\" one sweet young thing from Stuyvesant with more foresight than her classmates was observed to say in wide-eyed realization, \"But we will be sophomores next year.\""
+          }
+        },
+        {
+          "placeId": "sulphur-spring",
+          "title": "The dunking spring",
+          "text": "From the 1920s, freshmen caught without their dinks got dunked in this smelly spring. By late 1959 the dunking was over. The tug-of-war was skipped that fall, and a 1960 plan swapped the dunking for red paint.",
+          "clip": {
+            "articleId": "1960-01-13-8",
+            "editionDate": "1960-01-13",
+            "headline": "Beanie Rivalry May Stay Here",
+            "quote": "At a special October Student Council meeting physical violence in enforcement of the dink tradition was outlawed, and the Sulphur Spring was declared off limits."
+          }
+        },
+        {
+          "placeId": "gray-chapel",
+          "title": "Flour in the organ",
+          "text": "In the 1920s, a Delt pledge named Newton Melville Reiff ('26) helped pour flour into the Gray Chapel organ. His granddaughter told the story to the paper in 1980.",
+          "clip": {
+            "articleId": "1980-10-30-34",
+            "editionDate": "1980-10-30",
+            "headline": "OWU Is Family Affair For Timmons, Dickey Clans",
+            "quote": "When the organ played, a large cloud of flour poured out of it."
+          }
+        },
+        {
+          "placeId": "greek-row",
+          "title": "The outhouse fire on Fraternity Row",
+          "text": "In February 1964, someone set an outhouse on Phi Gamma Delta's front lawn on fire, using gasoline, and then phoned in the alarm. It was the firemen's second odd call to campus that week.",
+          "clip": {
+            "articleId": "1964-02-19-4",
+            "editionDate": "1964-02-19",
+            "headline": "Firemen Get 2 Bogus Calls",
+            "quote": "The Delaware Fire Department continued its busy schedule on campus last week as it answered two semi-false alarm fire calls, one at Monnett Hall, the other at a privy on fraternity row at 1 a.m. Friday."
+          }
+        },
+        {
+          "placeId": "lyon-art-hall",
+          "title": "The snowman nobody signed",
+          "text": "In 1950, during a blizzard while most students were home, a giant snowman appeared outside Lyon Art Hall. He held a mug and wore a snow cap, and nobody ever gave him a name.",
+          "clip": {
+            "articleId": "1950-12-06-55",
+            "editionDate": "1950-12-06",
+            "headline": "Art's For Fun Laughs Lyon Hall Snowman",
+            "quote": "Legend has it that swarms of sculpture students abandoned their chunks of limestone and cold chisels to create the monstrous sprite."
+          }
+        }
+      ]
+    }
+  ]
 }

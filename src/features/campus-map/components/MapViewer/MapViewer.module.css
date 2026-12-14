@@ -1,10 +1,106 @@
-.container {
+.frame {
+  position: relative;
   width: 100%;
   height: 100%;
-  position: relative;
+  overflow: hidden;
+  background: var(--desk, #4a3626);
+}
+
+.container {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
   outline: none;
-  background: var(--surface);
+}
+
+/*
+ * The walnut desk under the print, in the map's own space: --ox/--oy put the
+ * map's top-left corner on screen, --s is one map width in pixels, and --lean
+ * runs from 0 at home to 1 when zoomed well in (all set as the view moves).
+ * The print is 1 wide and 0.6895 tall.
+ */
+.desk {
+  --ox: 0px;
+  --oy: 0px;
+  --s: 0;
+  --lean: 0;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--desk, #5e3a22);
+}
+
+/* the walnut top, 2.4 print widths a tile; the soft copy fades in as you lean in */
+.desk::before,
+.soft {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/backgrounds/desk-walnut.jpg") calc(var(--ox) - var(--s) * 0.7px)
+    calc(var(--oy) - var(--s) * 0.25px) / calc(var(--s) * 2.4px) calc(var(--s) * 1.2px) repeat;
+}
+
+.soft {
+  background-image: url("/backgrounds/desk-walnut-soft.jpg");
+  opacity: var(--lean);
+}
+
+/* the room is dark: one soft light from above pools on the sheet, turning the
+   walnut a deep red-brown under it and black away from it (multiplied in, so
+   the grain stays) */
+.lamp {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: multiply;
+  background: radial-gradient(
+    calc(var(--s) * 1px) calc(var(--s) * 0.75px) at calc(var(--ox) + var(--s) * 0.45px)
+      calc(var(--oy) + var(--s) * 0.3px),
+    rgb(145 82 36),
+    rgb(130 66 28) 55%,
+    rgb(80 29 14) 78%,
+    rgb(30 22 18)
+  );
+}
+
+/* the print's shadow on the desk, cast down and right by the lamp (the tiles
+   cover the paper-colored sheet itself); it deepens as you lean in */
+.sheetShadow {
+  position: absolute;
+  left: var(--sx, var(--ox));
+  top: var(--sy, var(--oy));
+  width: var(--sw, calc(var(--s) * 1px));
+  height: var(--sh, calc(var(--s) * 0.6895px));
+  background: var(--paper, #f3ead6);
+  box-shadow:
+    calc(var(--s) * 0.0015px) calc(var(--s) * 0.003px) calc(var(--s) * 0.004px)
+      rgb(16 8 3 / calc(0.45 + var(--lean) * 0.15)),
+    calc(var(--s) * 0.008px) calc(var(--s) * 0.016px) min(calc(var(--s) * 0.04px), 90px)
+      rgb(16 8 3 / calc(0.4 + var(--lean) * 0.2));
+}
+
+/* the edges of the view fall into shadow, more so the closer you lean */
+.desk::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 115% 90% at 50% 45%, transparent 40%, rgb(6 3 1 / 0.75) 100%);
+  opacity: calc(0.7 + var(--lean) * 0.3);
+}
+
+/* the desk comes up with the print */
+.desk::before,
+.soft,
+.lamp,
+.sheetShadow {
+  transition: opacity 600ms ease;
+}
+
+.desk[data-shown="false"]::before,
+.desk[data-shown="false"] .soft,
+.desk[data-shown="false"] .lamp,
+.desk[data-shown="false"] .sheetShadow {
+  opacity: 0;
 }
 
 .container:focus-visible {

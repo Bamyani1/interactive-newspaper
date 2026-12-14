@@ -34,7 +34,14 @@ export default function Home() {
         href="/shape/landing-paper.webp"
         as="image"
         type="image/webp"
-        media="(min-width: 641px)"
+        media="(min-width: 1025px)"
+      />
+      <link
+        rel="preload"
+        href="/shape/landing-paper-wide.webp"
+        as="image"
+        type="image/webp"
+        media="(min-width: 641px) and (max-width: 1024px)"
       />
       <PageShell
         variant="cinema"
@@ -96,7 +103,26 @@ export default function Home() {
                   ))}
               </div>
             </div>
+
+            {/* a third way in, under both columns: the 1936 campus map */}
+            {!isPickerOpen && (
+              <div className="cinema-map-row">
+                <Link href="/map" className="cinema-map-link">
+                  Or walk the 1936 campus map <span aria-hidden="true">→</span>
+                </Link>
+              </div>
+            )}
           </div>
+
+          {/* the walkthrough of how the archive is built, on the author's site */}
+          <a
+            href="https://anwari.dev/work/transcript-archive"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="cinema-howto"
+          >
+            How this archive is built
+          </a>
         </main>
 
         {/* BOTTOM TICKER */}

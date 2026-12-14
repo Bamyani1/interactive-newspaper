@@ -53,7 +53,7 @@ describe("StoryReader", () => {
     expect(fetch).toHaveBeenCalledWith("/api/editions/1960-01-13");
     expect(screen.getByRole("link", { name: /open full edition/i })).toHaveAttribute(
       "href",
-      "/edition/1960-01-13"
+      "/edition/1960-01-13?article=1960-01-13-3"
     );
   });
 

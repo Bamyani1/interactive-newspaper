@@ -15,9 +15,11 @@ import type {
 export const MAX_STORIES = 12;
 
 /**
- * Names the paper uses for each building on the map. Matched as whole words,
- * case-insensitive, in the headline and text. Broad on purpose ("Edgar",
- * "Selby" are also people): the model sorts out who is who.
+ * Names the paper uses for each entry on the map: the drawn buildings, the
+ * other places, people and traditions drawn on the sheet, and the buildings
+ * built since 1936. Matched as whole words, case-insensitive, in the headline
+ * and text. Broad on purpose ("Edgar", "Selby" are also people): the model
+ * sorts out who is who.
  */
 export const BUILDING_NAMES: Record<string, string[]> = {
   "elliott-hall": ["Elliott Hall"],
@@ -32,7 +34,51 @@ export const BUILDING_NAMES: Record<string, string[]> = {
   "student-observatory": ["Student Observatory"],
   "selby-stadium": ["Selby"],
   "monnett-hall": ["Monnett"],
+  // other places, people and traditions drawn on the 1936 sheet
+  "austin-hall": ["Austin Hall"],
+  "gauthier-home": ["Gauthier"],
+  "lyon-art-hall": ["Lyon Art Hall", "Lyon Hall"],
+  "greek-row": [
+    "fraternity",
+    "fraternities",
+    "sorority",
+    "sororities",
+    "Greek",
+    "Greeks",
+    "Panhellenic",
+    "Interfraternity",
+    "IFC",
+  ],
+  buns: ["Bun's", "Bun’s", "Buns"],
+  "strand-theater": ["Strand Theater", "Strand Theatre", "Strand"],
+  "transcript-office": ["Transcript", "Le Bijou"],
+  "sulphur-spring": ["Sulphur Spring", "Sulphur Springs", "Sulfur Spring"],
+  "branch-rickey-field": ["Branch Rickey", "Rickey"],
+  "perkins-sign": ["Perkins Observatory"],
+  "tug-of-war": ["tug-of-war", "tug of war", "Frosh", "beanie", "beanies", "pajama rush"],
+  // built since 1936: listed beside the map, not drawn on it
+  "beeghly-library": ["Beeghly"],
+  "chappelear-drama-center": ["Chappelear"],
+  "smith-hall": ["Smith Hall"],
+  "branch-rickey-arena": [
+    "Branch Rickey Arena",
+    "Rickey Arena",
+    "Branch Rickey Physical Education Center",
+    "Branch Rickey Center",
+  ],
+  "hamilton-williams": ["Hamilton-Williams", "Hamilton Williams", "Ham-Wil", "HWCC"],
+  "welch-hall": ["Welch Hall"],
+  "bashford-hall": ["Bashford Hall"],
+  "thomson-hall": ["Thomson Hall"],
+  "phillips-hall": ["Phillips Hall"],
+  "science-center": ["Schimmel", "Conrades", "Wetherell", "Science Center"],
 };
+
+/**
+ * Entries whose names are everyday words in the paper ("fraternity",
+ * "Transcript"): an article is a candidate only when its headline names them.
+ */
+export const HEADLINE_ONLY: ReadonlySet<string> = new Set(["greek-row", "transcript-office"]);
 
 /** Postgres case-insensitive whole-word pattern for one building's names. */
 export function namePattern(names: string[]): string {
@@ -154,17 +200,27 @@ export function pickStories(
     }));
 }
 
-/** The new file: fresh picks per building, earlier exclusions kept. */
+/**
+ * The new file: fresh picks per entry, earlier exclusions and photos kept.
+ * With `only`, the run read just those entries, and every other entry keeps
+ * its earlier list untouched.
+ */
 export function buildStoriesFile(
   previous: BuildingStoriesFile,
   byBuilding: Record<string, Candidate[]>,
   model: string,
-  generatedAt: string
+  generatedAt: string,
+  only?: readonly string[]
 ): BuildingStoriesFile {
   const buildings: BuildingStoriesFile["buildings"] = {};
   for (const id of Object.keys(BUILDING_NAMES)) {
-    const excluded = previous.buildings[id]?.excluded ?? [];
-    const photo = previous.buildings[id]?.photo ?? null;
+    const before = previous.buildings[id];
+    if (only && !only.includes(id)) {
+      buildings[id] = before ?? { stories: [], excluded: [], photo: null };
+      continue;
+    }
+    const excluded = before?.excluded ?? [];
+    const photo = before?.photo ?? null;
     buildings[id] = { stories: pickStories(byBuilding[id] ?? [], excluded), excluded, photo };
   }
   return { generatedAt, model, buildings };

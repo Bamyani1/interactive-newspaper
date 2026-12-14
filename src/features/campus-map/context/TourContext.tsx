@@ -3,267 +3,147 @@
 /**
  * TourContext
  *
- * Manages guided tour state and navigation.
+ * A guided tour, taken at the reader's own pace: which tour and which stop.
+ * Moving to a stop flies the map there; nothing advances on a timer.
  */
 
-import {
-  createContext,
-  useContext,
-  useState,
-  useCallback,
-  useEffect,
-  useRef,
-  ReactNode,
-} from "react";
+import { createContext, useContext, useState, useCallback, useEffect, useRef, type ReactNode } from "react";
 import type OpenSeadragon from "openseadragon";
 import { BUILDING_BY_ID } from "@/features/campus-map/lib/buildings";
-import { flyToBuilding, cancelFlight } from "@/features/campus-map/lib/focus";
-import toursData from "@/features/campus-map/data/tours.json";
+import { cancelFlight, flyToBox, pixelBox, type Insets } from "@/features/campus-map/lib/focus";
+import { track } from "@/features/campus-map/lib/track";
+import { TOURS, type Tour } from "@/features/campus-map/lib/tours";
 
-// Types
-export interface TourStop {
-  locationId: string;
-  narration: string;
-  pauseDuration?: number;
-}
-
-export interface Tour {
-  id: string;
-  title: string;
-  subtitle: string;
-  color: string;
-  description: string;
-  estimatedDuration: string;
-  stops: TourStop[];
-}
+export type { Tour, TourStop } from "@/features/campus-map/lib/tours";
 
 interface TourContextType {
-  // State
   tours: Tour[];
   activeTour: Tour | null;
   currentStopIndex: number;
-  isPlaying: boolean;
-  isPaused: boolean;
-  currentTourColor: string | null;
+  /** the list of tours is open */
+  menuOpen: boolean;
+  setMenuOpen: (open: boolean) => void;
 
-  // Actions
   startTour: (tourId: string) => void;
+  goToStop: (index: number) => void;
+  /** the next stop; past the last one, the tour ends and the list of tours opens */
   nextStop: () => void;
   prevStop: () => void;
-  pauseTour: () => void;
-  resumeTour: () => void;
   exitTour: () => void;
   setViewer: (viewer: OpenSeadragon.Viewer | null) => void;
 }
 
 const TourContext = createContext<TourContextType | null>(null);
 
-// Default pause duration in ms
-const DEFAULT_PAUSE_DURATION = 5000;
-const FLIGHT_DURATION = 2.5; // seconds
-
-interface TourProviderProps {
-  children: ReactNode;
+/** The part of the screen the tour panel covers, so stops are framed beside it */
+function tourInsets(): Insets {
+  // offsetTop/Left: where the panel settles, not where its slide-in has it now
+  const panel = document.querySelector<HTMLElement>("[data-tour-panel]");
+  if (window.innerWidth <= 720) {
+    return { top: 120, bottom: panel ? window.innerHeight - panel.offsetTop + 16 : window.innerHeight * 0.55 };
+  }
+  return { top: 72, bottom: 48, right: panel ? window.innerWidth - panel.offsetLeft + 24 : 460 };
 }
 
-export function TourProvider({ children }: TourProviderProps) {
+export function TourProvider({ children }: { children: ReactNode }) {
   const [activeTour, setActiveTour] = useState<Tour | null>(null);
   const [currentStopIndex, setCurrentStopIndex] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [isPaused, setIsPaused] = useState(false);
-
+  const [menuOpen, setMenuOpen] = useState(false);
   const viewerRef = useRef<OpenSeadragon.Viewer | null>(null);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
 
-  const tours = toursData.tours as Tour[];
-
-  // Clear timer
-  const clearTimer = useCallback(() => {
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
-  }, []);
-
-  // Fly to a stop, framing the building above the tour's caption bar
-  const navigateToLocation = useCallback((locationId: string) => {
+  const fly = useCallback((box: { cx: number; cy: number; w: number; h: number }) => {
     const viewer = viewerRef.current;
-    if (!viewer || !viewer.viewport) return;
-
-    const building = BUILDING_BY_ID.get(locationId);
-    if (!building) return;
-
-    const panel = document.querySelector("[data-tour-panel]")?.getBoundingClientRect();
-    flyToBuilding(viewer, building, { top: 72, bottom: panel ? panel.height + 32 : 240 });
+    if (!viewer?.viewport) return;
+    // after the panel has laid out, so its size is known
+    requestAnimationFrame(() => flyToBox(viewer, box, tourInsets()));
   }, []);
 
-  // Start auto-advance timer
-  const startTimer = useCallback(
-    (duration: number) => {
-      clearTimer();
-      timerRef.current = setTimeout(() => {
-        // Auto-advance to next stop
-        setCurrentStopIndex((prev) => {
-          const nextIndex = prev + 1;
-          if (activeTour && nextIndex >= activeTour.stops.length) {
-            // Tour complete
-            setIsPlaying(false);
-            return prev;
-          }
-          return nextIndex;
-        });
-      }, duration);
-    },
-    [clearTimer, activeTour]
-  );
-
-  // Effect: Navigate when stop changes
+  // fly to each stop as it comes up
   useEffect(() => {
-    if (!activeTour || !isPlaying || isPaused) return;
-
-    const stop = activeTour.stops[currentStopIndex];
-    if (!stop) return;
-
-    // Navigate to the stop location
-    navigateToLocation(stop.locationId);
-
-    // Start timer for auto-advance (after flight completes)
-    const flightTime = FLIGHT_DURATION * 1000;
-    const pauseTime = stop.pauseDuration || DEFAULT_PAUSE_DURATION;
-
-    setTimeout(() => {
-      if (!isPaused) {
-        startTimer(pauseTime);
-      }
-    }, flightTime);
-
-    return () => clearTimer();
-  }, [
-    activeTour,
-    currentStopIndex,
-    isPlaying,
-    isPaused,
-    navigateToLocation,
-    startTimer,
-    clearTimer,
-  ]);
-
-  // Actions
-  const startTour = useCallback(
-    (tourId: string) => {
-      const tour = tours.find((t) => t.id === tourId);
-      if (!tour) return;
-
-      setActiveTour(tour);
-      setCurrentStopIndex(0);
-      setIsPlaying(true);
-      setIsPaused(false);
-    },
-    [tours]
-  );
-
-  const nextStop = useCallback(() => {
     if (!activeTour) return;
+    const b = BUILDING_BY_ID.get(activeTour.stops[currentStopIndex]?.placeId ?? "");
+    if (b) fly(pixelBox(b.box.x, b.box.y, b.box.w, b.box.h));
+  }, [activeTour, currentStopIndex, fly]);
 
-    clearTimer();
-    if (currentStopIndex < activeTour.stops.length - 1) {
-      setCurrentStopIndex((prev) => prev + 1);
-    } else {
-      // Tour complete
-      setIsPlaying(false);
-    }
-  }, [activeTour, currentStopIndex, clearTimer]);
-
-  const prevStop = useCallback(() => {
-    if (!activeTour) return;
-
-    clearTimer();
-    if (currentStopIndex > 0) {
-      setCurrentStopIndex((prev) => prev - 1);
-    }
-  }, [activeTour, currentStopIndex, clearTimer]);
-
-  const pauseTour = useCallback(() => {
-    setIsPaused(true);
-    clearTimer();
-  }, [clearTimer]);
-
-  const resumeTour = useCallback(() => {
-    setIsPaused(false);
+  const startTour = useCallback((tourId: string) => {
+    const tour = TOURS.find((t) => t.id === tourId);
+    if (!tour) return;
+    setActiveTour(tour);
+    setCurrentStopIndex(0);
+    setMenuOpen(false);
+    track("map_tour_start", { tour: tour.id });
   }, []);
+
+  const goToStop = useCallback(
+    (index: number) => {
+      if (!activeTour) return;
+      setCurrentStopIndex(Math.max(0, Math.min(activeTour.stops.length - 1, index)));
+    },
+    [activeTour]
+  );
 
   const exitTour = useCallback(() => {
-    clearTimer();
     cancelFlight();
     setActiveTour(null);
     setCurrentStopIndex(0);
-    setIsPlaying(false);
-    setIsPaused(false);
+    viewerRef.current?.viewport?.goHome();
+  }, []);
 
-    // Return to home view
-    if (viewerRef.current?.viewport) {
-      viewerRef.current.viewport.goHome();
+  const nextStop = useCallback(() => {
+    if (!activeTour) return;
+    if (currentStopIndex < activeTour.stops.length - 1) {
+      setCurrentStopIndex((i) => i + 1);
+      return;
     }
-  }, [clearTimer]);
+    track("map_tour_finish", { tour: activeTour.id });
+    exitTour();
+    setMenuOpen(true);
+  }, [activeTour, currentStopIndex, exitTour]);
+
+  const prevStop = useCallback(() => {
+    if (!activeTour) return;
+    setCurrentStopIndex((i) => Math.max(0, i - 1));
+  }, [activeTour]);
 
   const setViewer = useCallback((viewer: OpenSeadragon.Viewer | null) => {
     viewerRef.current = viewer;
   }, []);
 
-  // Keyboard shortcuts
+  // ← → between stops, Esc to leave; not while typing, sliding or moving the map
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (!activeTour) return;
-
-      switch (e.key) {
-        case "Escape":
-          e.preventDefault();
-          exitTour();
-          break;
-        case " ":
-          e.preventDefault();
-          if (isPaused) {
-            resumeTour();
-          } else {
-            pauseTour();
-          }
-          break;
-        case "ArrowRight":
-          if (isPlaying) {
-            e.preventDefault();
-            nextStop();
-          }
-          break;
-        case "ArrowLeft":
-          if (isPlaying) {
-            e.preventDefault();
-            prevStop();
-          }
-          break;
+    if (!activeTour) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey) return;
+      const t = e.target instanceof Element ? e.target : null;
+      if (t?.closest("input, textarea, select, [role='slider'], [role='application']")) return;
+      if (document.querySelector("[aria-modal='true']")) return;
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        nextStop();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        prevStop();
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        exitTour();
       }
     };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [activeTour, isPlaying, isPaused, exitTour, pauseTour, resumeTour, nextStop, prevStop]);
-
-  // Compute current tour color
-  const currentTourColor = activeTour?.color || null;
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [activeTour, nextStop, prevStop, exitTour]);
 
   return (
     <TourContext.Provider
       value={{
-        tours,
+        tours: TOURS,
         activeTour,
         currentStopIndex,
-        isPlaying,
-        isPaused,
-        currentTourColor,
+        menuOpen,
+        setMenuOpen,
         startTour,
+        goToStop,
         nextStop,
         prevStop,
-        pauseTour,
-        resumeTour,
         exitTour,
         setViewer,
       }}

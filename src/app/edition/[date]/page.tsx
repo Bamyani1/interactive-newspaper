@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { queryEditionByDate } from "@/src/lib/db";
 import { GOLD_DATE, loadGoldEdition, type GoldEditionData } from "@/src/lib/gold-edition";
 import { normalizeArticles } from "@/features/news-feed/lib/normalize-articles";
+import { EDITION_ARTICLE_PARAM } from "@/shared/navigation/editionNavigation";
 import { EditionDateClient } from "./EditionDateClient";
 
 // Rendered dynamically so middleware can stamp a per-request CSP nonce
@@ -17,6 +18,7 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 interface EditionPageProps {
   params: Promise<{ date: string }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }
 
 export async function generateMetadata({ params }: EditionPageProps): Promise<Metadata> {
@@ -51,8 +53,9 @@ async function loadEdition(date: string): Promise<EditionData | null> {
   return null;
 }
 
-export default async function EditionDatePage({ params }: EditionPageProps) {
+export default async function EditionDatePage({ params, searchParams }: EditionPageProps) {
   const { date } = await params;
+  const requested = (await searchParams)?.[EDITION_ARTICLE_PARAM];
 
   if (!DATE_RE.test(date)) {
     notFound();
@@ -63,9 +66,14 @@ export default async function EditionDatePage({ params }: EditionPageProps) {
     notFound();
   }
 
+  // ?article=<id> (from the map and the Ask reader) opens that article
+  const focusArticle =
+    typeof requested === "string" ? data.articles.find((a) => a.id === requested) : undefined;
+
   return (
     <EditionDateClient
       currentDate={date}
+      focusArticleId={focusArticle?.id}
       articles={data.articles}
       ads={data.ads}
       publicationInfo={data.publicationInfo}

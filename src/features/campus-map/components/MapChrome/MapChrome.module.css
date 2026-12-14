@@ -126,7 +126,6 @@
 .zoom {
   composes: card;
   display: flex;
-  flex-direction: column;
   padding: 4px;
 }
 
@@ -141,7 +140,7 @@
 }
 
 .zoomButton + .zoomButton {
-  border-top: 1px solid rgb(30 53 54 / 0.38);
+  border-left: 1px solid rgb(30 53 54 / 0.38);
 }
 
 .zoomButton svg {
@@ -160,40 +159,4 @@
 
 .zoomButton:focus-visible {
   outline-offset: -3px;
-}
-
-/* ---------- print switch ---------- */
-.switches {
-  composes: card;
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  padding: 0.45rem;
-  font-family: var(--font-caps), serif;
-  font-weight: 500;
-  font-size: 0.95rem;
-  letter-spacing: 0.02em;
-}
-
-.segmented {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  gap: 2px;
-}
-
-.segment {
-  padding: 0.3rem 0.7rem 0.35rem;
-  border-radius: 2px;
-  color: var(--ink);
-  white-space: nowrap;
-}
-
-.segment:hover {
-  background: rgb(234 164 60 / 0.3);
-}
-
-.segment[aria-checked="true"] {
-  background: var(--ink);
-  color: var(--paper);
 }

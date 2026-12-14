@@ -6,20 +6,39 @@
  */
 import locationsData from "@/features/campus-map/data/locations.json";
 import outlinesData from "@/features/campus-map/data/outlines.json";
+import sinceData from "@/features/campus-map/data/since-1936.json";
 
 export const IMAGE = { width: 15064, height: 10386 } as const;
 
 type Ring = number[][];
 
-export interface Building {
+/** Where a card's facts come from: a Transcript story, or a page on the web */
+export interface FactSource {
+  label: string;
+  href?: string;
+  story?: { articleId: string; editionDate: string; headline: string };
+}
+
+/** A building, a place drawn on the sheet (a person, a shop, a tradition), or one built since */
+export type EntryKind = "building" | "place" | "since";
+
+/** What a card shows about an entry */
+export interface Entry {
   id: string;
+  kind: EntryKind;
   name: string;
   shortName: string;
   yearBuilt?: number;
   yearAcquired?: number;
+  yearGone?: number;
+  note?: string;
   shortDescription?: string;
   longDescription?: string;
   tags: string[];
+  sources: FactSource[];
+}
+
+export interface Building extends Entry {
   /** SVG path in image pixels */
   path: string;
   /** bounding box in image pixels */
@@ -42,28 +61,61 @@ function boxOf(rings: Ring[], fallback: { x: number; y: number }) {
   return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
 }
 
-export const BUILDINGS: Building[] = locationsData.locations.map((loc) => {
+interface EntryRecord {
+  id: string;
+  kind: string;
+  name: string;
+  shortName: string;
+  yearBuilt?: number;
+  yearAcquired?: number;
+  yearGone?: number;
+  note?: string;
+  shortDescription?: string;
+  longDescription?: string;
+  tags: string[];
+  sources: FactSource[];
+}
+
+function entryOf(rec: EntryRecord): Entry {
+  return {
+    id: rec.id,
+    kind: rec.kind as EntryKind,
+    name: rec.name,
+    shortName: rec.shortName,
+    yearBuilt: rec.yearBuilt,
+    yearAcquired: rec.yearAcquired,
+    yearGone: rec.yearGone,
+    note: rec.note,
+    shortDescription: rec.shortDescription,
+    longDescription: rec.longDescription,
+    tags: rec.tags,
+    sources: rec.sources,
+  };
+}
+
+const locations = locationsData.locations as (EntryRecord & { coordinates: { x: number; y: number } })[];
+
+export const BUILDINGS: Building[] = locations.map((loc) => {
   const rings = outlines[loc.id] ?? [];
   // location coordinates are viewport units (fractions of the width)
   const point = { x: loc.coordinates.x * IMAGE.width, y: loc.coordinates.y * IMAGE.width };
-  return {
-    id: loc.id,
-    name: loc.name,
-    shortName: loc.shortName,
-    yearBuilt: loc.yearBuilt,
-    yearAcquired: "yearAcquired" in loc ? (loc.yearAcquired as number) : undefined,
-    shortDescription: loc.shortDescription,
-    longDescription: loc.longDescription,
-    tags: loc.tags,
-    path: pathOf(rings),
-    box: boxOf(rings, point),
-  };
+  return { ...entryOf(loc), path: pathOf(rings), box: boxOf(rings, point) };
 });
 
 export const BUILDING_BY_ID = new Map(BUILDINGS.map((b) => [b.id, b]));
 
+/** Buildings put up since the map was drawn: they have cards but no place on the sheet */
+export const SINCE_1936: Entry[] = (sinceData.buildings as EntryRecord[])
+  .map(entryOf)
+  .sort((a, b) => (a.yearBuilt ?? 0) - (b.yearBuilt ?? 0));
+
+/** Every entry with a card, drawn or not */
+export const ENTRY_BY_ID = new Map<string, Entry>(
+  [...BUILDINGS, ...SINCE_1936].map((e) => [e.id, e])
+);
+
 /** A building's box in viewport units, padded for context, and never smaller than ~1400 px of the sheet. */
-export function viewportBox(b: Building, pad = 0.6) {
+export function viewportBox(b: Pick<Building, "box">, pad = 0.6) {
   const w = Math.max(b.box.w * (1 + 2 * pad), 1400);
   const h = Math.max(b.box.h * (1 + 2 * pad), 1000);
   const cx = b.box.x + b.box.w / 2;
@@ -77,6 +129,6 @@ export function viewportBox(b: Building, pad = 0.6) {
 }
 
 /** Lowercase text a search query is matched against. */
-export function searchText(b: Building) {
+export function searchText(b: Entry) {
   return [b.name, b.shortName, ...b.tags, b.yearBuilt ?? ""].join(" ").toLowerCase();
 }

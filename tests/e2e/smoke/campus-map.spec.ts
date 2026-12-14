@@ -18,11 +18,11 @@ async function openMap(page: Page) {
   const response = await page.goto("/map");
   expect(response?.status()).toBe(200);
   await expect(page.locator('[data-ready="true"]')).toBeAttached();
-  await expect(page.locator('svg[aria-label="Buildings"] g[data-building]')).toHaveCount(12);
+  await expect(page.locator('svg[aria-label="Buildings"] g[data-building]')).toHaveCount(23);
 }
 
 async function findBuilding(page: Page, query: string) {
-  await page.getByRole("combobox", { name: "Find a building" }).fill(query);
+  await page.getByRole("combobox", { name: "Find a place" }).fill(query);
   await page.keyboard.press("Enter");
 }
 
@@ -37,29 +37,55 @@ test.describe("campus map", () => {
       card.getByRole("button", { name: /open the story with this photo/i })
     ).toBeVisible();
     await expect(card.getByRole("heading", { name: "From the Transcript" })).toBeVisible();
+    await expect(card.getByRole("region", { name: /in the paper.s photos/i })).toBeAttached();
+    await expect(card.getByRole("link", { name: "Ask the archive about Gray Chapel" })).toHaveAttribute(
+      "href",
+      /^\/ask\?q=/
+    );
     await page.keyboard.press("Escape");
     await expect(card).toBeHidden();
   });
 
-  test("steps through a guided tour", async ({ page }) => {
+  test("takes a guided tour, one stop at a time", async ({ page }) => {
     await openMap(page);
     await page.getByRole("button", { name: "Take a guided tour" }).click();
     await page.getByRole("button", { name: /The Founding Walk/ }).click();
-    await expect(page.getByText("Stop 1 of 3")).toBeVisible();
-    await page.getByRole("button", { name: "Next stop" }).click();
-    await expect(page.getByText("Stop 2 of 3")).toBeVisible();
-    await page.getByRole("button", { name: "Exit tour" }).click();
+    const tour = page.getByRole("region", { name: "Tour: The Founding Walk" });
+    await expect(tour.getByText("Stop 1 of 5")).toBeVisible();
+    // the story takes the tour panel's place, and goes back to it. CI seeds
+    // only three editions, so the stop's edition is answered here
+    await page.route("**/api/editions/*", (route) => route.fulfill({ json: { articles: [] } }));
+    await tour.getByRole("button", { name: "Read the whole story" }).click();
+    await expect(tour).toBeHidden();
+    await page.getByRole("button", { name: "Back to the tour" }).click();
+    await expect(tour.getByText("Stop 1 of 5")).toBeVisible();
+    await tour.getByRole("button", { name: "Next stop" }).click();
+    await expect(tour.getByText("Stop 2 of 5")).toBeVisible();
+    await tour.getByRole("button", { name: "Leave the tour" }).click();
     await expect(page.getByRole("button", { name: "Take a guided tour" })).toBeVisible();
   });
 
-  test("switches between the restored print and the original scan", async ({ page }) => {
+  test("shows one panel at a time beside the map", async ({ page }) => {
     await openMap(page);
-    const original = page.getByRole("radio", { name: "Original scan" });
-    await original.click();
-    await expect(original).toHaveAttribute("aria-checked", "true");
-    const restored = page.getByRole("radio", { name: "Restored print" });
-    await restored.click();
-    await expect(restored).toHaveAttribute("aria-checked", "true");
+    await page.getByRole("combobox", { name: "Find a place" }).fill("Gray Chapel");
+    await page.keyboard.press("Enter");
+    const card = page.getByRole("dialog");
+    await expect(card.getByRole("heading", { name: "Gray Chapel" })).toBeVisible();
+    await page.getByRole("button", { name: "Take a guided tour" }).click();
+    await expect(page.getByRole("region", { name: "Guided tours" })).toBeVisible();
+    await expect(card).toBeHidden();
+  });
+
+  test("lights the campus by year, and lists what was built since", async ({ page }) => {
+    await openMap(page);
+    await page.getByRole("button", { name: /In the news/ }).click();
+    const years = page.getByRole("region", { name: "The campus in the news" });
+    await expect(years.getByRole("slider", { name: "Year" })).toBeVisible();
+    await expect(years.getByText(/issues? from 1950 in the archive/)).toBeVisible();
+    await years.getByRole("button", { name: "Close the year slider" }).click();
+    await page.getByRole("button", { name: "Built since 1936" }).click();
+    await page.getByRole("button", { name: /Beeghly Library/ }).click();
+    await expect(page.getByRole("dialog").getByRole("heading", { name: "Beeghly Library" })).toBeVisible();
   });
 
   test("is linked from the site header on wide screens", async ({ page, isMobile }) => {

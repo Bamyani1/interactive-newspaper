@@ -3,16 +3,32 @@
 /**
  * MapViewer
  *
- * Deep-zoom viewer for the 1936 map. Two layers: the restored print, and the
- * original scan above it, faded in when `showOriginal` is set (its tiles load
- * only once it is shown).
+ * Deep-zoom viewer for the 1936 map's restored print, lying on a walnut desk
+ * in a dark room.
+ * The desk is kept in the map's own coordinates, so zooming in leans over all
+ * of it: the desk goes out of focus, and the view heads for the print.
  */
 
 import { useEffect, useRef, useCallback, useState, forwardRef, useImperativeHandle } from "react";
 import OpenSeadragon from "openseadragon";
 import styles from "./MapViewer.module.css";
 import { MAP } from "@/features/campus-map/lib/constants";
-import type { DeepZoomSource } from "@/features/campus-map/lib/tiles";
+import type { DeepZoomSource, PlacedSource, Sheet } from "@/features/campus-map/lib/tiles";
+import { zoomInView } from "@/features/campus-map/lib/zoom";
+
+// zoom in by `factor` at `at` (map coordinates), heading for the print
+function placed({ source, x, y, width }: PlacedSource) {
+  return { tileSource: source, x, y, width };
+}
+
+function zoomTowardMap(viewer: OpenSeadragon.Viewer, factor: number, at: OpenSeadragon.Point) {
+  const { viewport } = viewer;
+  const step = Math.min(factor, viewport.getMaxZoom() / viewport.getZoom());
+  if (step <= 1 || !viewer.world.getItemCount()) return;
+  const sheet = viewer.world.getHomeBounds();
+  const next = zoomInView(viewport.getBounds(), sheet, step, at);
+  viewport.fitBounds(new OpenSeadragon.Rect(next.x, next.y, next.width, next.height));
+}
 
 export interface MapViewerHandle {
   zoomIn: () => void;
@@ -24,31 +40,18 @@ export interface MapViewerHandle {
 export interface MapViewerProps {
   /** Restored print (DZI) */
   tileSources: DeepZoomSource;
-  /** Original scan (DZI), shown over the restored print on request */
-  originalSource?: DeepZoomSource;
-  showOriginal?: boolean;
+  /** The bigger sheet around the print */
+  sheet?: Sheet;
   onZoomChange?: (zoom: number) => void;
   onReady?: (viewer: OpenSeadragon.Viewer) => void;
   enableKeyboard?: boolean;
   className?: string;
 }
 
-const FADE_MS = 450;
-
 export const MapViewer = forwardRef<MapViewerHandle, MapViewerProps>(
-  (
-    {
-      tileSources,
-      originalSource,
-      showOriginal = false,
-      onZoomChange,
-      onReady,
-      enableKeyboard = true,
-      className,
-    },
-    ref
-  ) => {
+  ({ tileSources, sheet, onZoomChange, onReady, enableKeyboard = true, className }, ref) => {
     const containerRef = useRef<HTMLDivElement>(null);
+    const deskRef = useRef<HTMLDivElement>(null);
     const viewerRef = useRef<OpenSeadragon.Viewer | null>(null);
     const [isReady, setIsReady] = useState(false);
 
@@ -62,7 +65,15 @@ export const MapViewer = forwardRef<MapViewerHandle, MapViewerProps>(
         viewportMargins: narrow
           ? { top: 116, bottom: 64, left: 8, right: 8 }
           : { top: 84, bottom: 76, left: 24, right: 24 },
-        tileSources,
+        // the sheet under the print, its edges over it (OSD takes placed sources
+        // in an array, which its type definitions don't describe)
+        tileSources: sheet
+          ? ([
+              placed(sheet.under),
+              { tileSource: tileSources, x: 0, y: 0, width: 1 },
+              placed(sheet.edges),
+            ] as unknown as OpenSeadragon.TileSource[])
+          : tileSources,
         // the WebGL drawer can't use R2 tiles without a CORS rule, and stalls
         // the GPU reading pixels back; the canvas drawer has neither problem
         drawer: "canvas",
@@ -98,18 +109,56 @@ export const MapViewer = forwardRef<MapViewerHandle, MapViewerProps>(
 
       viewerRef.current = viewer;
 
+      // the desk follows the print: where the map's top-left corner is on screen,
+      // and how many screen pixels one map width takes (the CSS does the rest)
+      const placeDesk = () => {
+        const desk = deskRef.current;
+        if (!desk) return;
+        const origin = viewer.viewport.pixelFromPoint(new OpenSeadragon.Point(0, 0), true);
+        const unit = viewer.viewport.deltaPixelsFromPoints(new OpenSeadragon.Point(1, 0), true).x;
+        desk.style.setProperty("--ox", `${origin.x}px`);
+        desk.style.setProperty("--oy", `${origin.y}px`);
+        desk.style.setProperty("--s", String(unit));
+        // the whole sheet, for its shadow
+        const whole = viewer.world.getHomeBounds();
+        const corner = viewer.viewport.pixelFromPoint(whole.getTopLeft(), true);
+        desk.style.setProperty("--sx", `${corner.x}px`);
+        desk.style.setProperty("--sy", `${corner.y}px`);
+        desk.style.setProperty("--sw", `${whole.width * unit}px`);
+        desk.style.setProperty("--sh", `${whole.height * unit}px`);
+        // how far in we've leaned: 0 at home, 1 at four times closer
+        const closer = viewer.viewport.getZoom(true) / viewer.viewport.getHomeZoom();
+        desk.style.setProperty(
+          "--lean",
+          Math.min(Math.max(Math.log2(closer) / 2, 0), 1).toFixed(3)
+        );
+      };
+      viewer.addHandler("update-viewport", placeDesk);
+      viewer.addHandler("resize", placeDesk);
+
+      // zooming in heads for the print; zooming out works as before
+      viewer.addHandler("canvas-scroll", (event) => {
+        if (event.scroll <= 0) return;
+        event.preventDefaultAction = true;
+        const at = viewer.viewport.pointFromPixel(event.position, false);
+        zoomTowardMap(viewer, Math.pow(1.2, event.scroll), at);
+      });
+      viewer.addHandler("canvas-double-click", (event) => {
+        if (event.shift) return;
+        event.preventDefaultAction = true;
+        zoomTowardMap(viewer, 2, viewer.viewport.pointFromPixel(event.position, false));
+      });
+
       viewer.addHandler("open", () => {
-        const ready = () => {
-          setIsReady(true);
-          onReady?.(viewer);
-        };
-        if (!originalSource || viewer.world.getItemCount() > 1) return ready();
-        viewer.addTiledImage({
-          tileSource: originalSource,
-          opacity: 0,
-          success: ready,
-          error: ready,
-        });
+        // zoom glides on a longer, softer curve; panning keeps its own springs,
+        // so a drag still follows the finger
+        // zoomSpring is real but missing from the type definitions
+        const { zoomSpring } = viewer.viewport as unknown as { zoomSpring: OpenSeadragon.Spring };
+        zoomSpring.animationTime = 1.6;
+        zoomSpring.springStiffness = 5;
+        placeDesk();
+        setIsReady(true);
+        onReady?.(viewer);
       });
       viewer.addHandler("zoom", (event) => onZoomChange?.(event.zoom));
       viewer.addHandler("tile-load-failed", (event: OpenSeadragon.TileEvent) => {
@@ -121,30 +170,7 @@ export const MapViewer = forwardRef<MapViewerHandle, MapViewerProps>(
         viewer.destroy();
         viewerRef.current = null;
       };
-    }, [tileSources, originalSource, onZoomChange, onReady, enableKeyboard]);
-
-    // Cross-fade the original scan in and out.
-    useEffect(() => {
-      const viewer = viewerRef.current;
-      if (!viewer || !isReady || !originalSource) return;
-      const item = viewer.world.getItemAt(1);
-      if (!item) return;
-      // the scan has fewer pixels than the print: while it shows, stop at its own 1:1
-      const printWidth = viewer.world.getItemAt(0)?.source.dimensions.x ?? 0;
-      const scanShare = printWidth ? Math.min(1, item.source.dimensions.x / printWidth) : 1;
-      viewer.viewport.setMaxZoomPixelRatio(MAP.maxZoomPixelRatio * (showOriginal ? scanShare : 1));
-      const from = item.getOpacity();
-      const to = showOriginal ? 1 : 0;
-      const start = performance.now();
-      let frame = 0;
-      const step = (now: number) => {
-        const t = Math.min(1, (now - start) / FADE_MS);
-        item.setOpacity(from + (to - from) * t * t * (3 - 2 * t));
-        if (t < 1) frame = requestAnimationFrame(step);
-      };
-      frame = requestAnimationFrame(step);
-      return () => cancelAnimationFrame(frame);
-    }, [showOriginal, isReady, originalSource]);
+    }, [tileSources, sheet, onZoomChange, onReady, enableKeyboard]);
 
     const handleKeyDown = useCallback(
       (event: KeyboardEvent) => {
@@ -173,7 +199,7 @@ export const MapViewer = forwardRef<MapViewerHandle, MapViewerProps>(
           case "+":
           case "=":
             event.preventDefault();
-            viewport.zoomBy(zoomFactor);
+            zoomTowardMap(viewerRef.current, zoomFactor, viewport.getCenter());
             break;
           case "-":
             event.preventDefault();
@@ -198,7 +224,8 @@ export const MapViewer = forwardRef<MapViewerHandle, MapViewerProps>(
 
     useImperativeHandle(ref, () => ({
       zoomIn: () => {
-        viewerRef.current?.viewport.zoomBy(1.5);
+        const viewer = viewerRef.current;
+        if (viewer) zoomTowardMap(viewer, 1.5, viewer.viewport.getCenter());
       },
       zoomOut: () => {
         viewerRef.current?.viewport.zoomBy(1 / 1.5);
@@ -212,14 +239,21 @@ export const MapViewer = forwardRef<MapViewerHandle, MapViewerProps>(
     }));
 
     return (
-      <div
-        ref={containerRef}
-        className={`${styles.container} ${className ?? ""}`}
-        tabIndex={enableKeyboard ? 0 : -1}
-        role="application"
-        aria-label="Campus map. Drag to move, scroll or use plus and minus to zoom."
-        data-ready={isReady}
-      />
+      <div className={styles.frame}>
+        <div ref={deskRef} className={styles.desk} data-shown={isReady} aria-hidden="true">
+          <div className={styles.soft} />
+          <div className={styles.lamp} />
+          <div className={styles.sheetShadow} />
+        </div>
+        <div
+          ref={containerRef}
+          className={`${styles.container} ${className ?? ""}`}
+          tabIndex={enableKeyboard ? 0 : -1}
+          role="application"
+          aria-label="Campus map. Drag to move, scroll or use plus and minus to zoom."
+          data-ready={isReady}
+        />
+      </div>
     );
   }
 );

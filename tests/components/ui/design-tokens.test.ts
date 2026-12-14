@@ -102,7 +102,7 @@ describe("canonical design tokens", () => {
     expect(declarations(type, "--tracking-tighter")[0]).toBe("var(--tracking-tight)");
   });
 
-  it("loads only the three canonical families and includes mono semibold", () => {
+  it("loads only the two families, with label semibold", () => {
     expect(type).not.toContain("--font-inter");
     expect(type).not.toContain("--font-ui");
     expect(theme).not.toContain("--font-ui");
@@ -110,8 +110,10 @@ describe("canonical design tokens", () => {
 
     // Self-hosted variable fonts: no build-time fetch from Google Fonts.
     expect(layout).not.toContain("next/font/google");
-    const monoConfig = layout.match(/const jetbrainsMono = localFont\(\{([\s\S]*?)\n\}\);/)?.[1];
-    const [min, max] = (monoConfig?.match(/weight: "(\d+) (\d+)"/) ?? []).slice(1).map(Number);
+    expect(layout.match(/localFont\(\{/g)).toHaveLength(2);
+    expect(layout).toContain("./fonts/newsreader-latin-opsz-normal.woff2");
+    const labelConfig = layout.match(/const libreFranklin = localFont\(\{([\s\S]*?)\n\}\);/)?.[1];
+    const [min, max] = (labelConfig?.match(/weight: "(\d+) (\d+)"/) ?? []).slice(1).map(Number);
     expect(min).toBeLessThanOrEqual(400);
     expect(max).toBeGreaterThanOrEqual(600);
   });

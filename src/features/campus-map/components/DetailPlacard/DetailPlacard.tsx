@@ -8,12 +8,14 @@
  */
 
 import { useEffect, useCallback } from "react";
+import Image from "next/image";
 import {
   formatStoryDate,
   type BuildingPhoto,
   type BuildingStory,
   type StoryRef,
 } from "@/features/campus-map/lib/stories";
+import type { FactSource } from "@/features/campus-map/lib/buildings";
 import styles from "./DetailPlacard.module.css";
 
 export interface LocationDetails {
@@ -22,9 +24,21 @@ export interface LocationDetails {
   shortName?: string;
   yearBuilt?: number;
   yearAcquired?: number;
+  /** Year it closed or came down, if it no longer stands */
+  yearGone?: number;
   shortDescription?: string;
   longDescription?: string;
   tags?: string[];
+  sources?: FactSource[];
+  /** A line under the year, e.g. that it was built after the map was drawn */
+  note?: string;
+}
+
+/** The year the slider is on, and what the paper printed about the place that year */
+export interface YearFocus {
+  year: string;
+  n: number;
+  stories: StoryRef[];
 }
 
 export interface DetailPlacardProps {
@@ -38,8 +52,19 @@ export interface DetailPlacardProps {
   stories?: BuildingStory[];
   /** A Transcript photo of the building */
   photo?: BuildingPhoto | null;
+  /** Every other archive photo of the place, oldest first */
+  photos?: BuildingPhoto[];
+  /** When the year slider is open */
+  yearFocus?: YearFocus | null;
   /** Called when a story, or the photo's story, is chosen */
   onOpenStory?: (story: StoryRef) => void;
+  /** Called when the reader follows the link to ask the archive */
+  onAsk?: (id: string) => void;
+}
+
+/** The question the card's Ask link puts to the archive */
+export function askQuestion(name: string): string {
+  return `What did The Transcript report about ${name} over the years?`;
 }
 
 export function DetailPlacard({
@@ -48,8 +73,13 @@ export function DetailPlacard({
   onClose,
   stories = [],
   photo = null,
+  photos = [],
+  yearFocus = null,
   onOpenStory,
+  onAsk,
 }: DetailPlacardProps) {
+  // the strip leaves out the photo already shown at the top
+  const strip = photo ? photos.filter((p) => p.src !== photo.src) : photos;
   // Handle Escape key to close
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
@@ -96,22 +126,53 @@ export function DetailPlacard({
 
         {/* Content - only render if location exists */}
         {location && (
-          <div className={styles.content}>
+          <div key={location.id} className={styles.content}>
             <header className={styles.header}>
               <div className={styles.nameRibbon}>
                 <h2 id="placard-title" className={styles.title}>
                   {location.name}
                 </h2>
               </div>
-              {(location.yearBuilt || location.yearAcquired) && (
+              {(location.yearBuilt || location.yearAcquired || location.yearGone) && (
                 <p className={styles.year}>
                   {location.yearBuilt && <span>Built {location.yearBuilt}</span>}
                   {location.yearAcquired && location.yearAcquired !== location.yearBuilt && (
                     <span className={styles.acquired}>Acquired {location.yearAcquired}</span>
                   )}
+                  {location.yearGone && <span>Torn down {location.yearGone}</span>}
                 </p>
               )}
+              {location.note && <p className={styles.note}>{location.note}</p>}
             </header>
+
+            {yearFocus && (
+              <section className={styles.yearFocus} aria-labelledby="placard-year">
+                <h3 id="placard-year" className={styles.yearTitle}>
+                  In {yearFocus.year}
+                </h3>
+                <p className={styles.yearCount}>
+                  {yearFocus.n === 0
+                    ? "The archive's papers from this year don't name it."
+                    : `Named in ${yearFocus.n} ${yearFocus.n === 1 ? "story" : "stories"} that year.`}
+                </p>
+                {yearFocus.stories.length > 0 && (
+                  <ul className={styles.yearList}>
+                    {yearFocus.stories.map((s) => (
+                      <li key={s.articleId}>
+                        <button
+                          type="button"
+                          className={styles.yearStory}
+                          onClick={() => onOpenStory?.(s)}
+                        >
+                          <span>{s.headline}</span>
+                          <span className={styles.storyDate}>{formatStoryDate(s.editionDate)}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            )}
 
             {photo && (
               <figure className={styles.photo}>
@@ -139,6 +200,37 @@ export function DetailPlacard({
                 <p className={styles.longDesc}>{location.longDescription}</p>
               )}
             </div>
+
+            {location.sources && location.sources.length > 0 && (
+              <p className={styles.sources}>
+                Sources:{" "}
+                {location.sources.map((src, i) => (
+                  <span key={src.label}>
+                    {i > 0 && "; "}
+                    {src.story ? (
+                      <button
+                        type="button"
+                        className={styles.sourceLink}
+                        onClick={() => src.story && onOpenStory?.(src.story)}
+                      >
+                        {src.label}
+                      </button>
+                    ) : src.href ? (
+                      <a
+                        className={styles.sourceLink}
+                        href={src.href}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {src.label}
+                      </a>
+                    ) : (
+                      src.label
+                    )}
+                  </span>
+                ))}
+              </p>
+            )}
 
             {/* Tags */}
             {location.tags && location.tags.length > 0 && (
@@ -175,6 +267,51 @@ export function DetailPlacard({
                 </ul>
               </section>
             )}
+
+            {strip.length > 0 && (
+              <section className={styles.strip} aria-labelledby="placard-photos">
+                <h3 id="placard-photos" className={styles.storiesTitle}>
+                  In the paper&rsquo;s photos{" "}
+                  <span className={styles.stripCount}>{strip.length}</span>
+                </h3>
+                <ul className={styles.stripList}>
+                  {strip.map((p) => (
+                    <li key={p.src}>
+                      <button
+                        type="button"
+                        className={styles.stripItem}
+                        onClick={() => onOpenStory?.(p)}
+                        title={p.caption}
+                      >
+                        <span className={styles.stripFrame}>
+                          <Image
+                            src={p.src}
+                            alt={p.caption}
+                            fill
+                            sizes="9rem"
+                            className={styles.stripImage}
+                          />
+                        </span>
+                        <span className={styles.stripYear}>{p.editionDate.slice(0, 4)}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            <div className={styles.ask}>
+              <a
+                className={styles.askLink}
+                href={`/ask?q=${encodeURIComponent(askQuestion(location.name))}`}
+                onClick={() => onAsk?.(location.id)}
+              >
+                Ask the archive about {location.shortName ?? location.name}
+              </a>
+              <p className={styles.askNote}>
+                Opens Ask, where AI answers from the paper&rsquo;s stories and cites them.
+              </p>
+            </div>
           </div>
         )}
       </aside>

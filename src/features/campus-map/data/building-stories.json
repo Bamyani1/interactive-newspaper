@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T22:43:10.356Z",
+  "generatedAt": "2026-12-14T00:11:23.178Z",
   "model": "claude-haiku-5-5",
   "buildings": {
     "elliott-hall": {
@@ -985,6 +985,1436 @@
         "headline": "Window preserves romance memories",
         "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1987-04-08/images/0004_Page 4_img1.webp",
         "caption": "A historical photo of Monnett Hall, taken in 1972."
+      }
+    },
+    "austin-hall": {
+      "stories": [
+        {
+          "articleId": "1950-11-15-18",
+          "editionDate": "1950-11-15",
+          "headline": "Austin Hall Remains Open For Thanksgiving",
+          "kind": "about",
+          "reason": "Austin Hall stays open over Thanksgiving break for women who remain, with a holiday dinner."
+        },
+        {
+          "articleId": "1969-01-08-27",
+          "editionDate": "1969-01-08",
+          "headline": "Austin Allowed Smoking, Cars",
+          "kind": "about",
+          "reason": "Austin Hall women gain smoking and car privileges after approval, while its future and fees are debated."
+        },
+        {
+          "articleId": "1970-04-29-32",
+          "editionDate": "1970-04-29",
+          "headline": "Stuy, Austin Coeds Will Receive Fines For Room Painting",
+          "kind": "about",
+          "reason": "Women in Austin Hall face fines for repainting their rooms, and the University will repaint rooms over summer."
+        },
+        {
+          "articleId": "1980-01-31-0",
+          "editionDate": "1980-01-31",
+          "headline": "Luxury of Austin gone, condition declines",
+          "kind": "about",
+          "reason": "Austin Hall's 1923 history, luxurious early years, and declining condition as a women's dorm are the subject."
+        },
+        {
+          "articleId": "1980-02-07-10",
+          "editionDate": "1980-02-07",
+          "headline": "Deterioration marks Austin Hall's decline",
+          "kind": "about",
+          "reason": "Austin Hall's run-down condition, plaster falling, leaks, flooding and costly repairs, examined as a women's residence hall in decline."
+        },
+        {
+          "articleId": "1980-02-14-20",
+          "editionDate": "1980-02-14",
+          "headline": "Enrollment is key factor to oldest dorm's future",
+          "kind": "about",
+          "reason": "Austin Hall's future is uncertain as enrollment falls, with closure and sale considered."
+        },
+        {
+          "articleId": "1981-02-26-0",
+          "editionDate": "1981-02-26",
+          "headline": "Austin shower repairs delayed",
+          "kind": "about",
+          "reason": "Austin Hall's broken third-floor showers sit unrepaired for months, and the repair is delayed and costly."
+        },
+        {
+          "articleId": "1986-10-10-3",
+          "editionDate": "1986-10-10",
+          "headline": "$3.4 million Austin renovation awaits funding; investors needed",
+          "kind": "about",
+          "reason": "Austin Hall's closed women's residence is being renovated into a senior apartment complex, with funding still pending."
+        },
+        {
+          "articleId": "1986-10-31-13",
+          "editionDate": "1986-10-31",
+          "headline": "Keep up the Effort",
+          "kind": "about",
+          "reason": "Editorial praises trustees' creative effort to save Austin Hall from deterioration, warning against repeating Monnett Hall's loss."
+        },
+        {
+          "articleId": "1987-10-14-4",
+          "editionDate": "1987-10-14",
+          "headline": "Austin Hall behind schedule",
+          "kind": "about",
+          "reason": "Austin Hall's conversion into apartments falls behind schedule, with financing, design and renovation timing in question."
+        },
+        {
+          "articleId": "1988-10-05-3",
+          "editionDate": "1988-10-05",
+          "headline": "Austin Hall renovation nearing completion",
+          "kind": "about",
+          "reason": "Austin Hall, a former women's dorm, is renovated into Austin Manor, a mixed living center for alumni, faculty and students."
+        },
+        {
+          "articleId": "2001-03-07-14",
+          "editionDate": "2001-03-07",
+          "headline": "Manor appeals to many generations",
+          "kind": "about",
+          "reason": "Austin Hall was saved from demolition and renovated into an intergenerational apartment-style residence called Austin Manor."
+        }
+      ],
+      "excluded": [],
+      "photo": {
+        "articleId": "1980-01-31-0",
+        "editionDate": "1980-01-31",
+        "headline": "Luxury of Austin gone, condition declines",
+        "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1980-01-31/images/0007_Page 7_img2.webp",
+        "caption": "exterior view of Austin Hall"
+      }
+    },
+    "gauthier-home": {
+      "stories": [
+        {
+          "articleId": "1950-01-18-57",
+          "editionDate": "1950-01-18",
+          "headline": "Track Squad Expected To Be Strong Contender For Conference Title",
+          "kind": "about",
+          "reason": "Coach Gauthier's track team is tipped as a conference title contender, with his relay squad a standout."
+        },
+        {
+          "articleId": "1950-03-22-34",
+          "editionDate": "1950-03-22",
+          "headline": "Gauthier In 30th Year As Mentor Of Ohio Wesleyan Track Teams",
+          "kind": "about",
+          "reason": "Profile of Coach George Gauthier's 30 years leading Ohio Wesleyan track, football and athletics, and his Selby Field work."
+        },
+        {
+          "articleId": "1950-11-08-25",
+          "editionDate": "1950-11-08",
+          "headline": "uthier Appointed fense Director",
+          "kind": "about",
+          "reason": "Coach George Gauthier is named director of civilian defense planning for Ohio's second area."
+        },
+        {
+          "articleId": "1955-05-25-2",
+          "editionDate": "1955-05-25",
+          "headline": "Gauthier Is Honored On Eve Of Retirement",
+          "kind": "about",
+          "reason": "Students honor retiring coach George Gauthier with a surprise chapel after 34 years on the athletic staff."
+        },
+        {
+          "articleId": "1955-05-25-1",
+          "editionDate": "1955-05-25",
+          "headline": "Strimer Might Head Athletics; Decide Friday",
+          "kind": "about",
+          "reason": "Gauthier retires after 34 years as athletic director; Robert Strimer likely to succeed him."
+        },
+        {
+          "articleId": "1955-05-25-11",
+          "editionDate": "1955-05-25",
+          "headline": "Little Giant Ends Successful 34 Years Service Career",
+          "kind": "about",
+          "reason": "Coach George Gauthier ends his 34-year service career, honored as Delaware citizen of the year."
+        },
+        {
+          "articleId": "1986-04-25-18",
+          "editionDate": "1986-04-25",
+          "headline": "Tracksters get new track",
+          "kind": "about",
+          "reason": "The new track is dedicated and named for coach George Gauthier, who led Ohio Wesleyan athletics 1921-1960."
+        }
+      ],
+      "excluded": [],
+      "photo": {
+        "articleId": "1955-05-25-11",
+        "editionDate": "1955-05-25",
+        "headline": "Little Giant Ends Successful 34 Years Service Career",
+        "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1955-05-25/images/0004_Page 4_img1.webp",
+        "caption": "An illustration of George E. Gauthier celebrating his 34-year career as a coach, including his title as Delaware \"Citizen of the Year\" in 1954."
+      }
+    },
+    "lyon-art-hall": {
+      "stories": [
+        {
+          "articleId": "1950-04-19-18",
+          "editionDate": "1950-04-19",
+          "headline": "Lyon Hall Nowork Showing Art Work",
+          "kind": "moment",
+          "reason": "Student art from an exchange with Miami University goes on display in the Lyon Hall gallery."
+        },
+        {
+          "articleId": "1950-04-26-41",
+          "editionDate": "1950-04-26",
+          "headline": "Lyon Art Hall Holds Second Annual Arts Ball",
+          "kind": "moment",
+          "reason": "Art, music and drama students gather in Lyon Art Hall for the second annual Beaux Arts Ball dance."
+        },
+        {
+          "articleId": "1950-05-24-60",
+          "editionDate": "1950-05-24",
+          "headline": "Delaware Children Show Art Work At Lyon Hall",
+          "kind": "moment",
+          "reason": "Delaware children's art fills Lyon Hall for an exhibit, followed by a senior show and a redecorated-building open house."
+        },
+        {
+          "articleId": "1950-10-25-31",
+          "editionDate": "1950-10-25",
+          "headline": "Faculty Exhibits Work At Lyon Art Hall, Displays Realism And Contemporary Modern Art",
+          "kind": "about",
+          "reason": "Faculty art exhibit fills Lyon Art Hall, with an open house and coke hour featuring the works."
+        },
+        {
+          "articleId": "1950-11-08-56",
+          "editionDate": "1950-11-08",
+          "headline": "Thetas, Alpha Sigs Win Lyon Art Hall Prizes",
+          "kind": "moment",
+          "reason": "Record crowd of about 500 attends an open house and coke hour at Lyon Art Hall, with fraternity attendance prizes."
+        },
+        {
+          "articleId": "1950-12-06-55",
+          "editionDate": "1950-12-06",
+          "headline": "Art's For Fun Laughs Lyon Hall Snowman",
+          "kind": "moment",
+          "reason": "A mysterious 10-foot snowman appears in front of the art hall, built by sculpture students during a blizzard."
+        },
+        {
+          "articleId": "1950-12-13-15",
+          "editionDate": "1950-12-13",
+          "headline": "Smoking Approved On Lyon Art Hall Porch",
+          "kind": "about",
+          "reason": "A 1950 AWS ruling made smoking legal on the Lyon Art Hall porch for women students."
+        },
+        {
+          "articleId": "1970-01-14-32",
+          "editionDate": "1970-01-14",
+          "headline": "Valuable Attic Discoveries Copied In Stained Glass",
+          "kind": "about",
+          "reason": "Drawings found in Lyon Art Hall's attic were later copied into stained glass windows for display."
+        },
+        {
+          "articleId": "1980-02-14-26",
+          "editionDate": "1980-02-14",
+          "headline": "Romantic Architecture of a Bygone Era",
+          "kind": "about",
+          "reason": "The former Lyon Art Hall stone house at 190 West Winter Street is a fine Neo-Romanesque example, with its turret and round-arched windows described."
+        }
+      ],
+      "excluded": [],
+      "photo": null
+    },
+    "greek-row": {
+      "stories": [
+        {
+          "articleId": "1950-09-27-34",
+          "editionDate": "1950-09-27",
+          "headline": "Fraternity Row Cleaned, Polished; Alumni Financial Backing Strong",
+          "kind": "about",
+          "reason": "Fraternity and sorority houses get paint, furniture and kitchen upgrades funded by alumni backing in 1950."
+        },
+        {
+          "articleId": "1950-11-15-54",
+          "editionDate": "1950-11-15",
+          "headline": "Sorority Parties Herald Vacation",
+          "kind": "about",
+          "reason": "Sorority row's fall party season, Dad's Day events, initiations and chapter get-togethers fill this 1950 campus news story."
+        },
+        {
+          "articleId": "1951-01-10-22",
+          "editionDate": "1951-01-10",
+          "headline": "Lifetime Analysis Of OW Fraternities",
+          "kind": "about",
+          "reason": "A 1951 analysis tabulates charter, death and revival dates and active years for OWU fraternities and sororities."
+        },
+        {
+          "articleId": "1961-01-11-1",
+          "editionDate": "1961-01-11",
+          "headline": "Greek Week Plans Heard",
+          "kind": "about",
+          "reason": "Greek Week 1961 plans are laid out, covering the ball, carnival, songfests and proposed class dismissal."
+        },
+        {
+          "articleId": "1964-02-19-31",
+          "editionDate": "1964-02-19",
+          "headline": "177 Frosh Initiated By Campus Fraternities",
+          "kind": "about",
+          "reason": "A record year of fraternity pledges gets initiated into chapters, with full class lists printed for each house."
+        },
+        {
+          "articleId": "1965-04-28-3",
+          "editionDate": "1965-04-28",
+          "headline": "Greeks Must Sign Housing Contracts",
+          "kind": "about",
+          "reason": "New 1965 contracts require Greek men to fill hill fraternity houses, with fines for late cancellations."
+        },
+        {
+          "articleId": "1968-01-10-41",
+          "editionDate": "1968-01-10",
+          "headline": "Fraternities Need 'New Look'",
+          "kind": "about",
+          "reason": "Fraternities face criticism and pressure to reform, including considered delayed rush at OWU."
+        },
+        {
+          "articleId": "1972-10-05-12",
+          "editionDate": "1972-10-05",
+          "headline": "SORORITY RUSH began last Friday",
+          "kind": "about",
+          "reason": "Sorority rush numbers for 1972 show how many women registered and stayed interested in Greek life."
+        },
+        {
+          "articleId": "1981-02-19-18",
+          "editionDate": "1981-02-19",
+          "headline": "OWU Greek System: A Bad Idea.",
+          "kind": "about",
+          "reason": "An opinion writer argues OWU's fraternity and sorority system harms education and should be eradicated."
+        },
+        {
+          "articleId": "1981-03-05-33",
+          "editionDate": "1981-03-05",
+          "headline": "Alumna supports Greeks, says 'don't eradicate'",
+          "kind": "about",
+          "reason": "An alumna defends the Greek system against a call to eradicate it, citing its traditional values and student choice."
+        },
+        {
+          "articleId": "1997-03-19-4",
+          "editionDate": "1997-03-19",
+          "headline": "Fraternities endure vandalism on The Hill",
+          "kind": "about",
+          "reason": "Fraternity houses on The Hill suffer vandalism, slashed tires and paint attacks, prompting an emergency council meeting and police patrols."
+        },
+        {
+          "articleId": "2000-04-05-2",
+          "editionDate": "2000-04-05",
+          "headline": "IFC urges fraternity refusal to sign housing contracts",
+          "kind": "about",
+          "reason": "Fraternity members refuse to sign housing agreements over clauses on residence and reassignment in Greek houses."
+        }
+      ],
+      "excluded": [],
+      "photo": {
+        "articleId": "1960-01-13-1",
+        "editionDate": "1960-01-13",
+        "headline": "PHI KAPPA PSI fraternity's new house is shown nearing completion.",
+        "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1960-01-13/images/0001_Page 1_img1.webp",
+        "caption": "PHI KAPPA PSI fraternity's new house is shown nearing completion. The lodge, third to be built on the Williams Campus, is expected to be ready for occupancy by the semester break, accordingly to Phi Psi spokesmen. It will house 52 men. (Photo by Schwindt)"
+      }
+    },
+    "buns": {
+      "stories": [
+        {
+          "articleId": "2004-01-28-26",
+          "editionDate": "2004-01-28",
+          "headline": "Buns Restaurant in downtown Delware re-opened this weekend",
+          "kind": "about",
+          "reason": "Bun's downtown restaurant reopens in 2004, after an arson fire destroyed it in March 2002."
+        }
+      ],
+      "excluded": [],
+      "photo": {
+        "articleId": "2004-01-28-26",
+        "editionDate": "2004-01-28",
+        "headline": "Buns Restaurant in downtown Delware re-opened this weekend",
+        "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/2004-01-28/images/0007_Page 7_img1.webp",
+        "caption": "The exterior of Buns Restaurant and its iconic sign."
+      }
+    },
+    "strand-theater": {
+      "stories": [
+        {
+          "articleId": "1982-05-06-53",
+          "editionDate": "1982-05-06",
+          "headline": "Strand to add screen",
+          "kind": "about",
+          "reason": "The downtown Strand theater is adding a 200-seat cinema and other improvements in a $75,000 expansion."
+        },
+        {
+          "articleId": "2001-01-24-9",
+          "editionDate": "2001-01-24",
+          "headline": "Alpha Sig charity event",
+          "kind": "moment",
+          "reason": "Alpha Sigma Phi fraternity hosts a charity movie night at the downtown Strand, drawing about 100 students."
+        },
+        {
+          "articleId": "2003-02-26-7",
+          "editionDate": "2003-02-26",
+          "headline": "Letters To The Editors",
+          "kind": "moment",
+          "reason": "Students trashed the Strand during free campus movies, prompting a letter complaining about littering."
+        },
+        {
+          "articleId": "2004-10-27-11",
+          "editionDate": "2004-10-27",
+          "headline": "Strand to raise funds for fix-up",
+          "kind": "about",
+          "reason": "The Strand seeks state funds for an evaluation toward expanding it into a performing arts center."
+        },
+        {
+          "articleId": "2005-04-14-27",
+          "editionDate": "2005-04-14",
+          "headline": "Student Films to Play at Strand",
+          "kind": "moment",
+          "reason": "Ohio Wesleyan student documentary festival screens seven student films at the downtown Strand Theatre."
+        },
+        {
+          "articleId": "2006-04-20-24",
+          "editionDate": "2006-04-20",
+          "headline": "Student Documentaries Hit Strand",
+          "kind": "moment",
+          "reason": "Student documentary festival screens films at the downtown Strand Theatre, with free admission and discussion."
+        }
+      ],
+      "excluded": [],
+      "photo": null
+    },
+    "transcript-office": {
+      "stories": [
+        {
+          "articleId": "1950-04-19-3",
+          "editionDate": "1950-04-19",
+          "headline": "Transcript Wins National Safety Contest, $500",
+          "kind": "about",
+          "reason": "The Transcript wins a $500 national safe-driving contest prize, its second straight top award."
+        },
+        {
+          "articleId": "1959-01-14-12",
+          "editionDate": "1959-01-14",
+          "headline": "Transcript Wins Award",
+          "kind": "about",
+          "reason": "The Transcript wins a third place national journalism citation from Pi Delta Epsilon, the honorary fraternity."
+        },
+        {
+          "articleId": "1960-05-04-3",
+          "editionDate": "1960-05-04",
+          "headline": "Transcript Takes All-American Honors / 1st Semester Issues Win High Praise",
+          "kind": "about",
+          "reason": "The student newspaper wins a top national All-American rating from the Associated Collegiate Press."
+        },
+        {
+          "articleId": "1960-05-04-4",
+          "editionDate": "1960-05-04",
+          "headline": "TRANSCRIPT WINS MORE HONORS",
+          "kind": "about",
+          "reason": "The student newspaper wins multiple awards at the Ohio College Newspaper Association convention in 1960."
+        },
+        {
+          "articleId": "1963-05-01-1",
+          "editionDate": "1963-05-01",
+          "headline": "Transcript Wins 6th All-American In 7 Terms",
+          "kind": "about",
+          "reason": "The student paper earns its sixth All-American rating and several Ohio awards, its highest score yet."
+        },
+        {
+          "articleId": "1965-01-13-33",
+          "editionDate": "1965-01-13",
+          "headline": "Transcript Wins 1st Class Rating",
+          "kind": "about",
+          "reason": "The Transcript earns a First Class rating from Associated Collegiate Press, with scores and judges' comments detailed."
+        },
+        {
+          "articleId": "1966-11-02-35",
+          "editionDate": "1966-11-02",
+          "headline": "Transcript Announces Major Staff Revisions",
+          "kind": "about",
+          "reason": "Transcript announces staff reshuffle, creating a new Inter-Collegiate Affairs department and swapping editors."
+        },
+        {
+          "articleId": "1967-01-10-1",
+          "editionDate": "1967-01-10",
+          "headline": "Transcript To Print Two Issues Weekly",
+          "kind": "about",
+          "reason": "The student paper moves to twice-weekly publication and adds an AP wire service for national news."
+        },
+        {
+          "articleId": "1970-04-08-5",
+          "editionDate": "1970-04-08",
+          "headline": "Transcript Receives First Class Honors",
+          "kind": "about",
+          "reason": "The student newspaper earns a First Class Honor rating from the Associated Collegiate Press for its work this year."
+        },
+        {
+          "articleId": "1986-02-21-20",
+          "editionDate": "1986-02-21",
+          "headline": "Junior named new Transcript editor",
+          "kind": "about",
+          "reason": "Junior Robert Fernandez is chosen as the paper's new editor after a selection process among three applicants."
+        },
+        {
+          "articleId": "1992-02-11-3",
+          "editionDate": "1992-02-11",
+          "headline": "On-Campus Independent Transcript?",
+          "kind": "about",
+          "reason": "Faculty and students discuss severing the on-campus Transcript from the journalism department, including paying rent for its offices."
+        },
+        {
+          "articleId": "2001-03-07-18",
+          "editionDate": "2001-03-07",
+          "headline": "Transcript moves to bi-weekly publication schedule",
+          "kind": "about",
+          "reason": "The student newspaper itself changes to a bi-weekly schedule because of money concerns."
+        }
+      ],
+      "excluded": [],
+      "photo": null
+    },
+    "sulphur-spring": {
+      "stories": [
+        {
+          "articleId": "1960-02-24-55",
+          "editionDate": "1960-02-24",
+          "headline": "Press Box",
+          "kind": "about",
+          "reason": "Red Paint is set to replace the Sulphur Spring as the freshman dink penalty next fall."
+        },
+        {
+          "articleId": "1980-02-14-24",
+          "editionDate": "1980-02-14",
+          "headline": "Historic plate depicts 'Mansion House' scene",
+          "kind": "about",
+          "reason": "Its 1830s history as the White Sulphur Springs health resort, shown on a Staffordshire china plate."
+        },
+        {
+          "articleId": "1988-04-06-10",
+          "editionDate": "1988-04-06",
+          "headline": "The smells of spring",
+          "kind": "about",
+          "reason": "The sulfur spring's smell, history since 1803, mineral content, and decline after the hotel failed in 1937."
+        }
+      ],
+      "excluded": [],
+      "photo": {
+        "articleId": "1988-04-06-10",
+        "editionDate": "1988-04-06",
+        "headline": "The smells of spring",
+        "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1988-04-06/images/0006_Page 6_img1.webp",
+        "caption": "The sulfur spring located behind Phillips Hall on the Ohio Wesleyan campus."
+      }
+    },
+    "branch-rickey-field": {
+      "stories": [
+        {
+          "articleId": "1965-01-13-30",
+          "editionDate": "1965-01-13",
+          "headline": "Fund Drive Chief Baseball Legend",
+          "kind": "about",
+          "reason": "Profiles Branch Rickey's baseball career, honors, and service, and his role chairing OWU's fund drive."
+        },
+        {
+          "articleId": "1965-01-13-2",
+          "editionDate": "1965-01-13",
+          "headline": "Rickey Tops University Fund Drive",
+          "kind": "about",
+          "reason": "Rickey, now 83, is named national chairman of Ohio Wesleyan's fund drive, a role he takes on as a visiting alumnus."
+        },
+        {
+          "articleId": "1966-01-12-35",
+          "editionDate": "1966-01-12",
+          "headline": "Welch's Book Donated To OWU By Rickey",
+          "kind": "about",
+          "reason": "Students and trustees mourn Branch Rickey, a former OWU coach and trustee, after his death in 1965."
+        },
+        {
+          "articleId": "1988-08-24-1",
+          "editionDate": "1988-08-24",
+          "headline": "NC 5: Sports World",
+          "kind": "about",
+          "reason": "Ohio Wesleyan honors alumnus Branch Rickey with a campus day and a new award on racism in sports."
+        },
+        {
+          "articleId": "1988-09-28-0",
+          "editionDate": "1988-09-28",
+          "headline": "NC focus on minority athletes",
+          "kind": "about",
+          "reason": "A new annual award and symposium honor Branch Rickey, the 1904 OWU graduate who signed Jackie Robinson."
+        }
+      ],
+      "excluded": [],
+      "photo": {
+        "articleId": "1965-01-13-30",
+        "editionDate": "1965-01-13",
+        "headline": "Fund Drive Chief Baseball Legend",
+        "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1965-01-13/images/0003_Page 3_img1.webp",
+        "caption": "Portrait of Branch Rickey"
+      }
+    },
+    "perkins-sign": {
+      "stories": [
+        {
+          "articleId": "1950-10-04-29",
+          "editionDate": "1950-10-04",
+          "headline": "Nine Astronomical Talks Scheduled At Perkins",
+          "kind": "about",
+          "reason": "Perkins Observatory opens public guest nights and schedules a year of monthly astronomy talks."
+        },
+        {
+          "articleId": "1952-01-09-33",
+          "editionDate": "1952-01-09",
+          "headline": "Visit Observatory",
+          "kind": "moment",
+          "reason": "Astronomy students tour Perkins Observatory and inspect its 69-inch reflector telescope on a field trip."
+        },
+        {
+          "articleId": "1958-01-15-7",
+          "editionDate": "1958-01-15",
+          "headline": "Decide Telescope Fate",
+          "kind": "about",
+          "reason": "Trustees weigh moving the observatory's 69-inch telescope to Lowell Observatory in Arizona."
+        },
+        {
+          "articleId": "1960-01-13-19",
+          "editionDate": "1960-01-13",
+          "headline": "Perkins Scope Slated For Arizona Relocation",
+          "kind": "about",
+          "reason": "The 69-inch telescope at Perkins Observatory is being moved to Arizona for better viewing conditions."
+        },
+        {
+          "articleId": "1999-10-27-17",
+          "editionDate": "1999-10-27",
+          "headline": "Perkins Mirror Returns to OWU",
+          "kind": "about",
+          "reason": "The observatory's 1931 telescope mirror returns home after decades away at COSI and other sites."
+        },
+        {
+          "articleId": "2005-03-03-20",
+          "editionDate": "2005-03-03",
+          "headline": "Be our guest: Perkins Observatory invites visitors to weekend guest nights",
+          "kind": "about",
+          "reason": "Perkins Observatory's guest nights, history, Hiram Perkins's telescope project, and shared operation with Ohio State are the main subjects."
+        }
+      ],
+      "excluded": [],
+      "photo": {
+        "articleId": "2005-03-03-20",
+        "editionDate": "2005-03-03",
+        "headline": "Be our guest: Perkins Observatory invites visitors to weekend guest nights",
+        "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/2005-03-03/images/0003_Page 3_img1.webp",
+        "caption": "An exterior view of the Perkins Observatory building and its dome."
+      }
+    },
+    "tug-of-war": {
+      "stories": [
+        {
+          "articleId": "1950-03-01-33",
+          "editionDate": "1950-03-01",
+          "headline": "Ohio Conference Cage Tourney Discontinued",
+          "kind": "about",
+          "reason": "Delta pledges win the annual Phi Gam-Delt pledge tug-of-war, moved to the creek bank because of cold weather."
+        },
+        {
+          "articleId": "1950-11-08-3",
+          "editionDate": "1950-11-08",
+          "headline": "Heavens And Freshmen Make Sophomores Wet",
+          "kind": "about",
+          "reason": "Freshmen win the freshman-sophomore tug of war in a cold rain, pulling sophomores into the Olentangy."
+        },
+        {
+          "articleId": "1960-01-13-8",
+          "editionDate": "1960-01-13",
+          "headline": "Beanie Rivalry May Stay Here",
+          "kind": "about",
+          "reason": "The freshman-sophomore Tug-of-War was skipped in fall 1959, and the dink tradition's enforcement was debated."
+        },
+        {
+          "articleId": "2000-12-06-1",
+          "editionDate": "2000-12-06",
+          "headline": "Former Student Recalls Delaware's Depression Years",
+          "kind": "about",
+          "reason": "The freshman-sophomore tug-of-war, where winning freshmen escaped wearing beanies, was a major 1930s campus tradition."
+        }
+      ],
+      "excluded": [],
+      "photo": null
+    },
+    "beeghly-library": {
+      "stories": [
+        {
+          "articleId": "1966-02-09-35",
+          "editionDate": "1966-02-09",
+          "headline": "1,200 Seats Offered In Beeghly Library",
+          "kind": "about",
+          "reason": "The new Beeghly Library's seating, carrels, quiet design and rooms are described before its opening."
+        },
+        {
+          "articleId": "1975-03-06-15",
+          "editionDate": "1975-03-06",
+          "headline": "Archives Closing May Limit Research",
+          "kind": "about",
+          "reason": "Closing of the Beeghly-housed University Archives and its second floor exhibit room threatens student research."
+        },
+        {
+          "articleId": "1980-04-24-19",
+          "editionDate": "1980-04-24",
+          "headline": "Library Hours",
+          "kind": "about",
+          "reason": "Opinion urges longer Beeghly Library hours, including weekend evenings, as an alternative to alcohol restrictions."
+        },
+        {
+          "articleId": "1980-04-24-17",
+          "editionDate": "1980-04-24",
+          "headline": "Kenyon No. 1 With 107.5 Hours",
+          "kind": "about",
+          "reason": "Student survey ranks Beeghly Library's weekly hours and debates extending weekend hours, which the librarian rejects."
+        },
+        {
+          "articleId": "1981-01-15-15",
+          "editionDate": "1981-01-15",
+          "headline": "Library hours increased",
+          "kind": "about",
+          "reason": "Beeghly Library extends its Friday and Sunday hours after securing full-time staff help."
+        },
+        {
+          "articleId": "1983-01-27-0",
+          "editionDate": "1983-01-27",
+          "headline": "OWU Offered Library Computer System",
+          "kind": "about",
+          "reason": "OCLC offers OWU a computer system to automate Beeghly Library's circulation, catalog and billing functions."
+        },
+        {
+          "articleId": "1986-10-24-13",
+          "editionDate": "1986-10-24",
+          "headline": "Birthday bash fetes 20 years for Beeghly",
+          "kind": "about",
+          "reason": "Beeghly Library marks its 20th birthday with a lobby party featuring bands, cake and jugglers."
+        },
+        {
+          "articleId": "1997-03-19-5",
+          "editionDate": "1997-03-19",
+          "headline": "Students Complain About Beeghly Library",
+          "kind": "about",
+          "reason": "Students complain about Beeghly's hours, noise, computer lab, AV center and book delivery, and library staff respond."
+        },
+        {
+          "articleId": "2003-10-22-0",
+          "editionDate": "2003-10-22",
+          "headline": "Beeghly Library To Ban Unlimited Printing In Lab",
+          "kind": "about",
+          "reason": "Beeghly Library will limit free student printing on its laser printers to control rising toner costs."
+        },
+        {
+          "articleId": "2004-01-28-9",
+          "editionDate": "2004-01-28",
+          "headline": "Charges apply to printing at Beeghly Library",
+          "kind": "about",
+          "reason": "Beeghly Library begins charging students for printing beyond 400 free credits per semester."
+        },
+        {
+          "articleId": "2004-04-14-6",
+          "editionDate": "2004-04-14",
+          "headline": "Library Tests Wireless Networking",
+          "kind": "about",
+          "reason": "Library's planned wireless network stalls over security, card compatibility and funding; a test access point sits unused."
+        },
+        {
+          "articleId": "2005-11-03-1",
+          "editionDate": "2005-11-03",
+          "headline": "Library Marks Role as Document Depository",
+          "kind": "about",
+          "reason": "Beeghly Library marks 160 years as a federal government document depository, with its collection and access explained."
+        }
+      ],
+      "excluded": [],
+      "photo": {
+        "articleId": "1980-04-24-10",
+        "editionDate": "1980-04-24",
+        "headline": "Beeghly Library",
+        "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1980-04-24/images/0004_Page 4_img1.webp",
+        "caption": "A four-panel comic strip titled Beeghly Library by Walker."
+      }
+    },
+    "chappelear-drama-center": {
+      "stories": [
+        {
+          "articleId": "1972-01-20-0",
+          "editionDate": "1972-01-20",
+          "headline": "New Theater Board Voted By Students",
+          "kind": "about",
+          "reason": "Students elect a theater board to oversee academics, production and administration after the department moves into the Drama Center."
+        },
+        {
+          "articleId": "1980-03-06-14",
+          "editionDate": "1980-03-06",
+          "headline": "'Exit the King' provides meaningful entertainment",
+          "kind": "moment",
+          "reason": "Students stage Ionesco's tragic farce 'Exit the King' in the Studio Theater, reviewed as meaningful entertainment."
+        },
+        {
+          "articleId": "1981-03-05-34",
+          "editionDate": "1981-03-05",
+          "headline": "'Much Ado' full of wit, fun",
+          "kind": "moment",
+          "reason": "Chappelear hosts the opening run of the 1981 Shakespeare production, Much Ado About Nothing."
+        },
+        {
+          "articleId": "1981-04-23-6",
+          "editionDate": "1981-04-23",
+          "headline": "Falco Dancers Perform Tonight",
+          "kind": "moment",
+          "reason": "Louis Falco Dance Company performs two nights in Chappelear Drama Center as part of the Lecture-Artist series."
+        },
+        {
+          "articleId": "1981-05-21-11",
+          "editionDate": "1981-05-21",
+          "headline": "'Moundbuilders' premiers tomorrow in Chappelear",
+          "kind": "moment",
+          "reason": "Chappelear's studio theater hosts the premiere of the play Moundbuilders, directed by Llewellyn Rabby."
+        },
+        {
+          "articleId": "1981-10-15-1",
+          "editionDate": "1981-10-15",
+          "headline": "Chappelear Disaster' Brings Drama Students to Life",
+          "kind": "moment",
+          "reason": "Theater students stage a mock gas explosion disaster drill inside Chappelear, with fire trucks and ambulances outside."
+        },
+        {
+          "articleId": "1981-10-29-4",
+          "editionDate": "1981-10-29",
+          "headline": "Science Stays Afloat in Raft Debate",
+          "kind": "moment",
+          "reason": "Professors stage a humorous three-round raft debate on academic disciplines in the Drama Center."
+        },
+        {
+          "articleId": "1982-03-04-21",
+          "editionDate": "1982-03-04",
+          "headline": "Play stirs viewer's emotions",
+          "kind": "moment",
+          "reason": "Theater Department stages the play Female Transport in the Chappelear Studio Theater, praised as moving and exciting."
+        },
+        {
+          "articleId": "1982-05-06-47",
+          "editionDate": "1982-05-06",
+          "headline": "'Vanities' opens tonight at Chappelear",
+          "kind": "moment",
+          "reason": "Student production of the play Vanities opens in the Chappelear studio theater, with women performing throughout."
+        },
+        {
+          "articleId": "1985-10-04-3",
+          "editionDate": "1985-10-04",
+          "headline": "Cost-cutting tunnel to link Beeghly and Chappelear",
+          "kind": "about",
+          "reason": "Chappelear is being connected to Beeghly's air conditioning to cool both buildings through a tunnel."
+        },
+        {
+          "articleId": "1990-04-04-46",
+          "editionDate": "1990-04-04",
+          "headline": "Vanderbilt gives Love's Labour's Lost life and purpose",
+          "kind": "moment",
+          "reason": "Students stage Shakespeare's Love's Labour's Lost on opening night, and a critic praises the production."
+        },
+        {
+          "articleId": "2004-09-22-8",
+          "editionDate": "2004-09-22",
+          "headline": "Theatre department ushers in new faces and fall programs",
+          "kind": "about",
+          "reason": "Built in 1972, the drama center needs renovation and more storage, and the department is short on space."
+        }
+      ],
+      "excluded": [],
+      "photo": null
+    },
+    "smith-hall": {
+      "stories": [
+        {
+          "articleId": "1973-01-11-1",
+          "editionDate": "1973-01-11",
+          "headline": "Austin Hall's Parking Lot",
+          "kind": "about",
+          "reason": "Smith Hall's parking lot was expanded alongside Austin Hall's, adding 44 spaces for drivers."
+        },
+        {
+          "articleId": "1982-02-11-15",
+          "editionDate": "1982-02-11",
+          "headline": "Smith fire causes evacuation",
+          "kind": "moment",
+          "reason": "A small blaze on Smith Hall's third floor forces an overnight evacuation of all residents."
+        },
+        {
+          "articleId": "1982-09-23-4",
+          "editionDate": "1982-09-23",
+          "headline": "Showers Need Repair",
+          "kind": "about",
+          "reason": "Smith Hall's showers have a waterproofing design flaw, and repairs will stretch until 1990."
+        },
+        {
+          "articleId": "1983-04-14-3",
+          "editionDate": "1983-04-14",
+          "headline": "Increased Housing Options Offer Greater Selection",
+          "kind": "about",
+          "reason": "Smith Hall will host new Alpha Suites and an Intercultural Corridor, plus a co-educational corridor, next year."
+        },
+        {
+          "articleId": "1983-09-15-28",
+          "editionDate": "1983-09-15",
+          "headline": "Campus Face-lift Slights TV Fan",
+          "kind": "about",
+          "reason": "Columnist complains Smith Hall showers were left unfinished after summer repairs and its TV room has no set."
+        },
+        {
+          "articleId": "1984-01-12-13",
+          "editionDate": "1984-01-12",
+          "headline": "Gas Leak Forces Evacuation",
+          "kind": "moment",
+          "reason": "A gas leak forces an overnight evacuation of Smith Hall West residents while crews hunt the pipeline leak."
+        },
+        {
+          "articleId": "1986-01-31-2",
+          "editionDate": "1986-01-31",
+          "headline": "Trustees adopt growth model, raise fees 9.3%",
+          "kind": "about",
+          "reason": "Trustees' facilities committee allocates $100,000 from SAGA renegotiations to renovate Smith Hall's lobby and kitchen."
+        },
+        {
+          "articleId": "1986-09-05-12",
+          "editionDate": "1986-09-05",
+          "headline": "University spends $180,000 to renovate residence halls, increase parking space",
+          "kind": "about",
+          "reason": "Summer renovation restructured and furnished Smith Hall's lobby and added two new parking lots nearby."
+        },
+        {
+          "articleId": "1986-11-07-2",
+          "editionDate": "1986-11-07",
+          "headline": "6-point buck upsets meal",
+          "kind": "moment",
+          "reason": "A wounded six-point buck crashes through a window and runs through Smith Hall's crowded brunch dining room."
+        },
+        {
+          "articleId": "2004-01-28-18",
+          "editionDate": "2004-01-28",
+          "headline": "Broken Transformer Leaves Students In The Dark At Smith",
+          "kind": "about",
+          "reason": "A leaking transformer cut power to Smith Hall for 57 minutes, and crews replaced the failing transformer."
+        },
+        {
+          "articleId": "2004-03-03-2",
+          "editionDate": "2004-03-03",
+          "headline": "ResLife to reserve space for seniors",
+          "kind": "about",
+          "reason": "Residential Life reserves the third and fourth floors of Smith Hall East for a new senior-only living program."
+        },
+        {
+          "articleId": "2005-04-14-2",
+          "editionDate": "2005-04-14",
+          "headline": "Pet policy a double standard in dorms",
+          "kind": "about",
+          "reason": "A staff member's pet cat living in Smith Hall sparks debate over staff exemptions from the pet policy."
+        }
+      ],
+      "excluded": [],
+      "photo": null
+    },
+    "branch-rickey-arena": {
+      "stories": [
+        {
+          "articleId": "1974-01-10-4",
+          "editionDate": "1974-01-10",
+          "headline": "June 30th Goal Set For New Gym Fund",
+          "kind": "about",
+          "reason": "Fundraising and planning for the new gym, which will be named the Branch Rickey Physical Education Center."
+        },
+        {
+          "articleId": "1976-01-15-2",
+          "editionDate": "1976-01-15",
+          "headline": "Field House Opens, Arena Next Step",
+          "kind": "about",
+          "reason": "Field house opened; the 2,700-seat arena's interior funding and completion remain pending."
+        },
+        {
+          "articleId": "1980-04-10-11",
+          "editionDate": "1980-04-10",
+          "headline": "When It Rains... It Leaks",
+          "kind": "about",
+          "reason": "Branch Rickey Center has up to 40 leaks counted since problems began two years after completion."
+        },
+        {
+          "articleId": "1980-04-17-3",
+          "editionDate": "1980-04-17",
+          "headline": "OWU To Pay Part Of Bill For New Rickey Roof",
+          "kind": "about",
+          "reason": "Defective shingles force costly re-roofing of Branch Rickey Center, with the manufacturer offering only partial payment."
+        },
+        {
+          "articleId": "1980-09-18-13",
+          "editionDate": "1980-09-18",
+          "headline": "Rickey roof being fixed; OWU will pay $90,000",
+          "kind": "about",
+          "reason": "OWU replaces the leaking roof of the Branch Rickey Center at a cost of $90,000 in 1980."
+        },
+        {
+          "articleId": "1980-10-16-0",
+          "editionDate": "1980-10-16",
+          "headline": "Builder Says New Roof Should Last '5-10 Years'",
+          "kind": "about",
+          "reason": "Leaking roof of the Branch Rickey Center is replaced, with repair work, costs, and lasting concerns."
+        },
+        {
+          "articleId": "1982-01-28-12",
+          "editionDate": "1982-01-28",
+          "headline": "Borers munch arena floor",
+          "kind": "about",
+          "reason": "Wood borers have damaged the arena basketball floor, and officials say repairs are not yet needed."
+        },
+        {
+          "articleId": "1986-03-28-24",
+          "editionDate": "1986-03-28",
+          "headline": "Branch Rickey installs alarms, expect to stop theft, vandalism",
+          "kind": "about",
+          "reason": "Locks and alarms are installed throughout the complex to stop theft and vandalism, at a cost near $9,000."
+        },
+        {
+          "articleId": "1986-04-25-17",
+          "editionDate": "1986-04-25",
+          "headline": "Complex has many uses",
+          "kind": "about",
+          "reason": "The sports complex's community uses, from Red Cross and Boy Scouts to a swim-a-thon, and its underused facilities."
+        },
+        {
+          "articleId": "1988-01-20-1",
+          "editionDate": "1988-01-20",
+          "headline": "Wind storm causes $12,000 in damage",
+          "kind": "about",
+          "reason": "A December 1988 windstorm tore roofing from the arena, and staff explain its roof maintenance."
+        },
+        {
+          "articleId": "1993-10-06-9",
+          "editionDate": "1993-10-06",
+          "headline": "Findlay Spikers End OWU Five-Game Win Streak",
+          "kind": "moment",
+          "reason": "Volleyball team loses a fifth-game thriller to Capital in the Branch Rickey Arena."
+        },
+        {
+          "articleId": "2006-02-01-18",
+          "editionDate": "2006-02-01",
+          "headline": "Men Tie Home Scoring Record",
+          "kind": "moment",
+          "reason": "Bishops set a home scoring record in Branch Rickey Arena, winning 121-70 over Hiram."
+        }
+      ],
+      "excluded": [],
+      "photo": {
+        "articleId": "1980-10-16-0",
+        "editionDate": "1980-10-16",
+        "headline": "Builder Says New Roof Should Last '5-10 Years'",
+        "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1980-10-16/images/0001_Page 1_img1.webp",
+        "caption": "Two workers silhouetted while working on the Branch Rickey Center roof."
+      }
+    },
+    "hamilton-williams": {
+      "stories": [
+        {
+          "articleId": "1990-04-04-0",
+          "editionDate": "1990-04-04",
+          "headline": "Grant to speed Campus Center campaign",
+          "kind": "about",
+          "reason": "A $500,000 Kresge challenge grant helps finish construction of the Campus Center, which will house the Bookstore and dining."
+        },
+        {
+          "articleId": "1990-08-23-3",
+          "editionDate": "1990-08-23",
+          "headline": "Making progress",
+          "kind": "about",
+          "reason": "Construction of the Hamilton-Williams Campus Center began in December 1989, with completion expected by 1991."
+        },
+        {
+          "articleId": "1991-02-07-4",
+          "editionDate": "1991-02-07",
+          "headline": "Campus Center Estimate Overshot",
+          "kind": "about",
+          "reason": "Campus center construction overshoots its budget, forcing a $1 million interest-free advance from Marriott."
+        },
+        {
+          "articleId": "1991-02-07-6",
+          "editionDate": "1991-02-07",
+          "headline": "Marriott loan questionable",
+          "kind": "about",
+          "reason": "Marriott's interest-free $1 million loan for Campus Center cost overruns sparks questions about university ethics."
+        },
+        {
+          "articleId": "1991-09-11-3",
+          "editionDate": "1991-09-11",
+          "headline": "University President David Warren(center) Is Joined",
+          "kind": "about",
+          "reason": "Dedicated in 1991 after completion, the campus center was named for donor David Hamilton Smith."
+        },
+        {
+          "articleId": "1991-09-11-1",
+          "editionDate": "1991-09-11",
+          "headline": "Campus Propaganda",
+          "kind": "about",
+          "reason": "A letter faults Transcript and Contact coverage claiming the renovated Campus Center was finished while mostly still under construction."
+        },
+        {
+          "articleId": "1992-05-01-12",
+          "editionDate": "1992-05-01",
+          "headline": "The Year in Review from the WCSA leaders",
+          "kind": "about",
+          "reason": "Its opening last fall is praised as a bridge between residential life and academics, and it's now the campus hub."
+        },
+        {
+          "articleId": "1994-01-19-6",
+          "editionDate": "1994-01-19",
+          "headline": "Campus Center Springs a Leak",
+          "kind": "about",
+          "reason": "Pipes burst and flooded Hamilton-Williams Campus Center, forcing closure while repairs and insurance questions proceed."
+        },
+        {
+          "articleId": "1994-01-19-2",
+          "editionDate": "1994-01-19",
+          "headline": "Presidential Finalists Announced",
+          "kind": "about",
+          "reason": "Water main breaks damage Hamilton-Williams in January 1994; carpet and wall repairs are underway."
+        },
+        {
+          "articleId": "1999-09-15-12",
+          "editionDate": "1999-09-15",
+          "headline": "Ham-Wil door mistakenly destroyed by backhoe",
+          "kind": "about",
+          "reason": "A backhoe crashes into the JAYwalk entrance, wrecking doors and windows of the campus center."
+        },
+        {
+          "articleId": "2000-09-06-1",
+          "editionDate": "2000-09-06",
+          "headline": "Construction frustrates students",
+          "kind": "about",
+          "reason": "Campus Center roof is being replaced because faulty 1991 insulation is corroding the metal deck."
+        },
+        {
+          "articleId": "2000-09-13-21",
+          "editionDate": "2000-09-13",
+          "headline": "Ham-Will roof to be replaced again",
+          "kind": "about",
+          "reason": "A roof replacement goes wrong, with insulation melting away a third of the building and renovation extended."
+        }
+      ],
+      "excluded": [],
+      "photo": {
+        "articleId": "1990-04-04-0",
+        "editionDate": "1990-04-04",
+        "headline": "Grant to speed Campus Center campaign",
+        "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1990-04-04/images/0001_Page 1_img1.webp",
+        "caption": "Hamilton-Williams Campus Center construction"
+      }
+    },
+    "welch-hall": {
+      "stories": [
+        {
+          "articleId": "1964-01-15-22",
+          "editionDate": "1964-01-15",
+          "headline": "New Meal Plan Starts In Monnett Tonight",
+          "kind": "about",
+          "reason": "Welch Hall dinners will switch to a continuous, self-timed dining policy on Tuesday."
+        },
+        {
+          "articleId": "1964-10-28-1",
+          "editionDate": "1964-10-28",
+          "headline": "OWU In Red Last Year; Cuts Planned",
+          "kind": "about",
+          "reason": "Welch Hall was finished late and never half filled, adding to the university's 1964 deficit."
+        },
+        {
+          "articleId": "1970-04-08-25",
+          "editionDate": "1970-04-08",
+          "headline": "Drink-In Participants May Get Warnings",
+          "kind": "moment",
+          "reason": "A January drink-in held at Welch Hall led to student discipline and a disputed Joint Judicial hearing."
+        },
+        {
+          "articleId": "1981-04-23-32",
+          "editionDate": "1981-04-23",
+          "headline": "Welch fitness wing filled in one night",
+          "kind": "about",
+          "reason": "Welch Hall gets a new physical fitness wing, filled overnight by 35 women with a sports-themed living plan."
+        },
+        {
+          "articleId": "1986-02-28-13",
+          "editionDate": "1986-02-28",
+          "headline": "Welch students 'shocked'",
+          "kind": "about",
+          "reason": "Welch residents protest its inclusion in the general housing lottery, arguing it will end its academic community."
+        },
+        {
+          "articleId": "1986-03-07-0",
+          "editionDate": "1986-03-07",
+          "headline": "Residents protest Welch in lottery",
+          "kind": "about",
+          "reason": "Welch Hall residents petition to keep their special academic living unit out of the housing lottery."
+        },
+        {
+          "articleId": "1986-12-05-15",
+          "editionDate": "1986-12-05",
+          "headline": "Student wants Welch quiet",
+          "kind": "about",
+          "reason": "Students complain Welch Hall became noisier after the administration ended its Living and Learning Center status."
+        },
+        {
+          "articleId": "1988-03-23-15",
+          "editionDate": "1988-03-23",
+          "headline": "Figures at faculty meeting positive",
+          "kind": "about",
+          "reason": "Welch Hall's renovation, fully funded by trustees Gordon and Helen Smith, is due for completion by fall 1988."
+        },
+        {
+          "articleId": "1988-09-07-2",
+          "editionDate": "1988-09-07",
+          "headline": "Housing problems solved",
+          "kind": "about",
+          "reason": "Welch Hall received a one million dollar renovation with new windows and kitchenettes, nearly complete in 1988."
+        },
+        {
+          "articleId": "1989-02-01-3",
+          "editionDate": "1989-02-01",
+          "headline": "Fundraising for $9.5 million student center underway",
+          "kind": "about",
+          "reason": "Welch Hall gets a modernizing renovation funded by alumni Helen and Gordon Smith, with a new student center planned nearby."
+        },
+        {
+          "articleId": "1990-12-12-20",
+          "editionDate": "1990-12-12",
+          "headline": "Life Of Luxury?",
+          "kind": "about",
+          "reason": "A student humorously describes Welch Hall's residents' perks, including a private exercise room, gameroom, luxury kitchen and wide-screen TV."
+        },
+        {
+          "articleId": "2000-04-05-0",
+          "editionDate": "2000-04-05",
+          "headline": "OWU campus copes with apparent suicide",
+          "kind": "moment",
+          "reason": "A student's apparent suicide in his first-floor room prompts campus grief counseling and a memorial meeting in Welch."
+        }
+      ],
+      "excluded": [],
+      "photo": {
+        "articleId": "1981-04-16-6",
+        "editionDate": "1981-04-16",
+        "headline": "Splash!",
+        "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1981-04-16/images/0001_Page 1_img2.webp",
+        "caption": "Two juniors sliding down a muddy hill in front of Welch Hall after a rainstorm."
+      }
+    },
+    "bashford-hall": {
+      "stories": [
+        {
+          "articleId": "1966-02-09-2",
+          "editionDate": "1966-02-09",
+          "headline": "Frosh Couple Convicted Of 'Conduct Unbecoming'",
+          "kind": "moment",
+          "reason": "A freshman couple's locked-door presence in the Bashford Hall ladies' lounge leads to a conduct trial."
+        },
+        {
+          "articleId": "1986-09-26-5",
+          "editionDate": "1986-09-26",
+          "headline": "Bashford: taste of independence",
+          "kind": "about",
+          "reason": "Bashford Hall becomes a senior living experiment with single rooms, a career office and a new resident council."
+        },
+        {
+          "articleId": "1990-03-28-28",
+          "editionDate": "1990-03-28",
+          "headline": "Students and University Need to Take Greater Care with Residential Security",
+          "kind": "about",
+          "reason": "A 1989 rape in Bashford Hall spurs calls for tighter residence hall door security."
+        },
+        {
+          "articleId": "1990-09-26-1",
+          "editionDate": "1990-09-26",
+          "headline": "Bashford Women Do Not Feel Safe",
+          "kind": "about",
+          "reason": "Women living in Bashford's basement feel unsafe after repeated screen vandalism, and renovation is not a priority."
+        },
+        {
+          "articleId": "1992-03-24-4",
+          "editionDate": "1992-03-24",
+          "headline": "University Plans Memorial Service",
+          "kind": "moment",
+          "reason": "A freshman dies in his room in Bashford Hall, from apparent alcohol poisoning, prompting memorial services."
+        },
+        {
+          "articleId": "1992-03-24-3",
+          "editionDate": "1992-03-24",
+          "headline": "Alcohol Is Suspect in Death of Freshman Stephen Palmer",
+          "kind": "moment",
+          "reason": "A freshman dies of suspected alcohol poisoning in his Bashford Hall room, and students gather in its TV lounge afterward."
+        },
+        {
+          "articleId": "1992-03-24-5",
+          "editionDate": "1992-03-24",
+          "headline": "University Reacts to Student Death",
+          "kind": "moment",
+          "reason": "Students gather in the Bashford lounge after a classmate's death, with a meeting and prayer circle."
+        },
+        {
+          "articleId": "2000-09-13-15",
+          "editionDate": "2000-09-13",
+          "headline": "Bashford Hall renovated during summer break",
+          "kind": "about",
+          "reason": "Bashford Hall was closed over summer 2000 for renovations to bedrooms, bathrooms, the kitchen and hallways."
+        },
+        {
+          "articleId": "2000-09-20-14",
+          "editionDate": "2000-09-20",
+          "headline": "Event unifies community",
+          "kind": "moment",
+          "reason": "The Unity Through Music festival with X-Treme rides and games fills the Bashford Hall lawn."
+        },
+        {
+          "articleId": "2005-11-03-20",
+          "editionDate": "2005-11-03",
+          "headline": "New Head RA Named At Bashford Hall",
+          "kind": "about",
+          "reason": "A new head RA is named to live in and supervise Bashford Hall, adding staff presence there."
+        }
+      ],
+      "excluded": [],
+      "photo": null
+    },
+    "thomson-hall": {
+      "stories": [
+        {
+          "articleId": "1968-10-09-65",
+          "editionDate": "1968-10-09",
+          "headline": "Housing Urges New Social Life",
+          "kind": "about",
+          "reason": "Former men's dormitory Thomson Hall now houses women as part of coeducational residence changes."
+        },
+        {
+          "articleId": "1990-04-04-8",
+          "editionDate": "1990-04-04",
+          "headline": "Thomson Seeks Renovation",
+          "kind": "about",
+          "reason": "Residents push for Thomson Hall renovation, especially bathrooms, in the Five-Year Plan, noting it has changed little since 1954."
+        },
+        {
+          "articleId": "1999-09-15-6",
+          "editionDate": "1999-09-15",
+          "headline": "Six-hour power outage hits two residence halls",
+          "kind": "about",
+          "reason": "A six-hour power outage hits Thomson Hall, and the electrical system is slated for upgrading."
+        },
+        {
+          "articleId": "2000-09-20-0",
+          "editionDate": "2000-09-20",
+          "headline": "Students rescue resident from attacker",
+          "kind": "moment",
+          "reason": "A Thomson resident watching from his window helped rescue a woman attacked outside the hall."
+        }
+      ],
+      "excluded": [],
+      "photo": null
+    },
+    "phillips-hall": {
+      "stories": [
+        {
+          "articleId": "1958-01-15-11",
+          "editionDate": "1958-01-15",
+          "headline": "Phillips To Be Ready For Second Semester",
+          "kind": "about",
+          "reason": "Phillips Hall's classrooms and 250-seat auditorium are nearing completion for second semester classes."
+        },
+        {
+          "articleId": "1966-11-02-40",
+          "editionDate": "1966-11-02",
+          "headline": "Phi Bete Scholar Program Features Artist-Professor",
+          "kind": "moment",
+          "reason": "Artist Lamar Dodd gives a lecture on developing art in Phillips Hall Auditorium."
+        },
+        {
+          "articleId": "1970-04-08-15",
+          "editionDate": "1970-04-08",
+          "headline": "German Film",
+          "kind": "moment",
+          "reason": "Phillips Hall hosts a German Department film screening of The Good Soldier Schweik, free to the public."
+        },
+        {
+          "articleId": "1976-01-15-3",
+          "editionDate": "1976-01-15",
+          "headline": "Blacks Seize, Hold Film Series Movie",
+          "kind": "moment",
+          "reason": "Black students seize the film Birth of a Nation after a screening at Phillips Hall, sparking a campus dispute."
+        },
+        {
+          "articleId": "1982-05-13-12",
+          "editionDate": "1982-05-13",
+          "headline": "Author to Readworks Tonight",
+          "kind": "moment",
+          "reason": "Novelist Reynolds Price gives a tonight reading from his fiction and poetry in the auditorium."
+        }
+      ],
+      "excluded": [],
+      "photo": null
+    },
+    "science-center": {
+      "stories": [
+        {
+          "articleId": "1960-11-09-6",
+          "editionDate": "1960-11-09",
+          "headline": "Break Ground In June For $850,000 Building",
+          "kind": "about",
+          "reason": "Trustees fund the first $805,000 unit of the three-unit science center, with construction set to begin in June 1961."
+        },
+        {
+          "articleId": "1960-11-09-15",
+          "editionDate": "1960-11-09",
+          "headline": "New Science Center Points To OWU's Future",
+          "kind": "about",
+          "reason": "Trustees approve the new science center's first unit, a biological sciences facility marking OWU's renewed construction."
+        },
+        {
+          "articleId": "1965-01-13-57",
+          "editionDate": "1965-01-13",
+          "headline": "OWU Gets $20,000 For Science Center",
+          "kind": "about",
+          "reason": "A $20,000 foundation pledge funds chemistry lab facilities in the proposed new science center."
+        },
+        {
+          "articleId": "2001-09-05-0",
+          "editionDate": "2001-09-05",
+          "headline": "OWU Science Center Under Construction",
+          "kind": "about",
+          "reason": "Construction of the new Science Center links and renovates Bigelow-Rice and Stewart Halls, costing $34 to 35 million."
+        },
+        {
+          "articleId": "2004-04-14-24",
+          "editionDate": "2004-04-14",
+          "headline": "Zoology Museum Relocated To Science Center",
+          "kind": "about",
+          "reason": "A zoology museum moves into the science center, with one wing still closed while specimens are organized."
+        },
+        {
+          "articleId": "2004-09-22-7",
+          "editionDate": "2004-09-22",
+          "headline": "Modern dance 'attacks' audiences",
+          "kind": "moment",
+          "reason": "Attack Theater's abstract dance performance fills the science center stage during the 2004 Performance Arts Series."
+        },
+        {
+          "articleId": "2005-03-03-22",
+          "editionDate": "2005-03-03",
+          "headline": "Lecturer to speak on student research",
+          "kind": "moment",
+          "reason": "A biology lecture on undergraduate research is held in a science center room."
+        },
+        {
+          "articleId": "2005-09-29-7",
+          "editionDate": "2005-09-29",
+          "headline": "Media documentary to be presented",
+          "kind": "moment",
+          "reason": "A documentary on Western media portrayals of Arabs and Muslims is screened in a Science Center classroom."
+        }
+      ],
+      "excluded": [],
+      "photo": {
+        "articleId": "2001-09-05-0",
+        "editionDate": "2001-09-05",
+        "headline": "OWU Science Center Under Construction",
+        "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/2001-09-05/images/0001_Page 1_img1.webp",
+        "caption": "Top: construction site; Bottom: architectural model of the new Science Center."
       }
     }
   }

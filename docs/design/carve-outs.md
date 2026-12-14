@@ -109,11 +109,11 @@ The floating ColorCustomizer + FontCustomizer were removed. Their four brand tok
 
 ## 8. Campus map's own look (`/map`)
 
-**Where:** `src/features/campus-map/` (palette in `components/CampusMap.module.css`, on `.main`) and `src/app/map/layout.tsx` (Alegreya, Alegreya SC and Alegreya Sans, self-hosted from `src/app/fonts/`)
+**Where:** `src/features/campus-map/` (palette in `components/CampusMap.module.css`, on `.main`)
 
-**What it is:** the 1936 campus map keeps the look it was designed in: teal surface, paper cards, crimson ribbons, gold accents, Alegreya type. The colors are raw hex and the fonts are separate from the site's, both scoped to the map's root element, so nothing leaks into the rest of the site. The site header and footer stay in the site's design. The map's colors don't follow the site's dark mode, because the print itself has one set of colors.
+**What it is:** the 1936 campus map keeps the look it was designed in: teal surface, paper cards, crimson ribbons, gold accents. The colors are raw hex, scoped to the map's root element, so nothing leaks into the rest of the site. Its type is the site's two fonts, set through the map's own `--font-serif`, `--font-caps` and `--font-sans` names on `.main`. The site header and footer stay in the site's design. The map's colors don't follow the site's dark mode, because the print itself has one set of colors.
 
-**Rule:** keep the map's palette and fonts scoped to `.main`. Don't move them into `src/styles/tokens/`, and don't swap them for `--color-*` tokens.
+**Rule:** keep the map's palette scoped to `.main`. Don't move them into `src/styles/tokens/`, and don't swap them for `--color-*` tokens.
 
 ---
 
@@ -126,6 +126,6 @@ The floating ColorCustomizer + FontCustomizer were removed. Their four brand tok
 | `src/features/news-feed/components/variants/{TopStoriesPrintEdition,SectionPrintEdition}.tsx` | Period-matching print composition and type scale |
 | `src/styles/tokens/colors.css` | Hosts `--owu-*` legacy aliases |
 | `gold/**` | Regression baseline — read-only (local only, gitignored) |
-| `src/features/campus-map/**`, `src/app/map/layout.tsx` | The map's scoped palette and fonts |
+| `src/features/campus-map/**` | The map's scoped palette |
 
 Any PR modifying these files should link back to this doc and describe how the carve-out is preserved.

@@ -118,7 +118,7 @@ describe("Search accessibility", () => {
   it("keeps edition results as client-navigation links", () => {
     render(<SearchResultCard result={result} />);
     const link = screen.getByRole("link", { name: "Archive headline" });
-    expect(link).toHaveAttribute("href", "/edition/1988-10-12");
+    expect(link).toHaveAttribute("href", "/edition/1988-10-12?article=article-1");
     expect(link.className).toContain("min-h-[44px]");
   });
 });

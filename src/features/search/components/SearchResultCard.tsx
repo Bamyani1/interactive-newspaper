@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import sanitizeHtml from "sanitize-html";
 import type { SearchResult } from "@/src/types";
-import { markExplicitEditionNavigation } from "@/shared/navigation/editionNavigation";
+import { editionHref, markExplicitEditionNavigation } from "@/shared/navigation/editionNavigation";
 
 // Whitelist only the <mark> tags that PostgreSQL ts_headline() emits.
 // Everything else in the OCR'd body gets escaped, preventing raw HTML
@@ -30,7 +30,7 @@ export const SearchResultCard: React.FC<SearchResultCardProps> = ({ result }) =>
       </div>
 
       <Link
-        href={`/edition/${result.editionDate}`}
+        href={editionHref(result.editionDate, result.id)}
         className="group flex min-h-[44px] items-center"
         onClick={(event) => {
           if (

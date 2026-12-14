@@ -12,8 +12,9 @@
   right: 1.1rem;
   width: min(23rem, calc(100vw - 2.2rem));
   max-height: calc(100% - 11rem);
-  overflow-y: auto;
-  padding: 1.4rem 1.5rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; /* the contents scroll, so the close button stays put */
   background: var(--paper);
   color: var(--ink);
   border-radius: 2px;
@@ -57,6 +58,7 @@
   width: 2.25rem;
   height: 2.25rem;
   border-radius: 50%;
+  background: var(--paper);
   color: var(--ink);
   z-index: 1;
 }
@@ -76,6 +78,10 @@
 
 .content {
   position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1.4rem 1.5rem 1.5rem;
 }
 
 .header {
@@ -154,6 +160,13 @@
 
 .tag::first-letter {
   text-transform: uppercase;
+}
+
+/* a short screen (a phone on its side): no zoom buttons below, so use the height */
+@media (max-height: 500px) and (min-width: 721px) {
+  .placard {
+    max-height: calc(100% - 7rem);
+  }
 }
 
 @media (max-width: 720px) {
@@ -277,6 +290,169 @@
   grid-column: 1 / -1;
   font-size: var(--step--1);
   font-style: italic;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+
+/* ---------- Built after the map, and other notes under the year ---------- */
+.note {
+  margin-top: 0.35rem;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+/* ---------- The year slider's year ---------- */
+.yearFocus {
+  margin: 0 0 1.1rem;
+  padding: 0.75rem 0.9rem 0.6rem;
+  background: var(--paper-deep);
+  box-shadow: inset 0 0 0 1px rgb(30 53 54 / 0.35);
+}
+
+.yearTitle {
+  font-family: var(--font-caps), serif;
+  font-size: var(--step-1);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: lining-nums;
+}
+
+.yearCount {
+  margin-top: 0.15rem;
+  font-size: var(--step--1);
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+.yearList {
+  list-style: none;
+  margin-top: 0.35rem;
+}
+
+.yearList li + li {
+  border-top: 1px solid rgb(30 53 54 / 0.2);
+}
+
+.yearStory {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.4rem 0;
+  text-align: left;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.yearStory:hover span:first-child {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+/* ---------- Where the facts come from ---------- */
+.sources {
+  margin-top: 0.8rem;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.sourceLink {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+
+/* ---------- Every archive photo of the place ---------- */
+.strip {
+  margin-top: 1.3rem;
+  padding-top: 0.9rem;
+  border-top: 1.5px solid var(--ink);
+}
+
+.stripCount {
+  font-family: var(--font-serif), serif;
+  font-size: var(--step--1);
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.stripList {
+  display: flex;
+  gap: 0.6rem;
+  margin: 0.4rem -0.25rem 0;
+  padding: 0.25rem 0.25rem 0.6rem;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
+}
+
+.stripList li {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+.stripItem {
+  display: grid;
+  gap: 0.3rem;
+  width: 8.25rem;
+  text-align: left;
+}
+
+.stripFrame {
+  position: relative;
+  display: block;
+  height: 6.25rem;
+  outline: 1px solid var(--ink);
+  outline-offset: 2px;
+  background: var(--paper-deep);
+}
+
+.stripImage {
+  object-fit: cover;
+  filter: sepia(0.18) contrast(1.05);
+  transition: filter 160ms ease;
+}
+
+.stripItem:hover .stripImage,
+.stripItem:focus-visible .stripImage {
+  filter: none;
+}
+
+.stripYear {
+  font-family: var(--font-caps), serif;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  font-variant-numeric: oldstyle-nums;
+}
+
+/* ---------- Ask the archive ---------- */
+.ask {
+  margin-top: 1.3rem;
+  padding-top: 0.9rem;
+  border-top: 1.5px solid var(--ink);
+}
+
+.askLink {
+  display: inline-block;
+  padding: 0.5rem 0.95rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-caps), serif;
+  font-weight: 700;
+  line-height: 1.2;
+  border-radius: 2px;
+}
+
+.askLink:hover {
+  background: var(--crimson);
+}
+
+.askNote {
+  margin-top: 0.45rem;
+  font-size: var(--step--1);
   color: var(--ink-soft);
   line-height: 1.4;
 }

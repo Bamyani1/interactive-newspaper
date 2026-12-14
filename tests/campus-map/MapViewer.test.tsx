@@ -14,13 +14,21 @@ const { mockViewport, OpenSeadragonMock, PointMock } = vi.hoisted(() => {
     panBy: vi.fn(),
     goHome: vi.fn(),
     panTo: vi.fn(),
-    getCenter: vi.fn().mockReturnValue({ x: 0.5, y: 0.5 }),
+    getCenter: vi.fn().mockReturnValue({ x: 0.5, y: 0.3 }),
+    getZoom: vi.fn().mockReturnValue(1),
+    getMaxZoom: vi.fn().mockReturnValue(10),
+    getBounds: vi.fn().mockReturnValue({ x: 0, y: 0, width: 1, height: 0.6 }),
+    fitBounds: vi.fn(),
   };
 
   const viewer = {
     addHandler: vi.fn(),
     destroy: vi.fn(),
     viewport: viewport,
+    world: {
+      getItemCount: () => 1,
+      getHomeBounds: () => ({ x: 0, y: 0, width: 1, height: 0.69 }),
+    },
   };
 
   // MUST use function() not () => {} to support 'new'
@@ -32,6 +40,10 @@ const { mockViewport, OpenSeadragonMock, PointMock } = vi.hoisted(() => {
   // Attach Point to the mock function
   // @ts-expect-error - Attach Point to the mock function
   OpenSeadragonMock.Point = PointMock;
+  // @ts-expect-error - Attach Rect to the mock function
+  OpenSeadragonMock.Rect = vi.fn(function (x, y, width, height) {
+    return { x, y, width, height };
+  });
 
   return {
     mockViewport: viewport,
@@ -77,7 +89,9 @@ describe("MapViewer", () => {
     const container = getByRole("application");
 
     fireEvent.keyDown(container, { key: "+" });
-    expect(mockViewport.zoomBy).toHaveBeenCalledWith(1.2);
+    expect(mockViewport.fitBounds).toHaveBeenCalledWith(
+      expect.objectContaining({ width: expect.closeTo(1 / 1.2), height: expect.closeTo(0.5) })
+    );
   });
 
   it("handles keyboard events (Pan)", () => {
@@ -97,7 +111,9 @@ describe("MapViewer", () => {
 
     // Call exposed methods
     ref.current?.zoomIn();
-    expect(mockViewport.zoomBy).toHaveBeenCalledWith(1.5);
+    expect(mockViewport.fitBounds).toHaveBeenCalledWith(
+      expect.objectContaining({ width: expect.closeTo(1 / 1.5) })
+    );
 
     ref.current?.goHome();
     expect(mockViewport.goHome).toHaveBeenCalled();
@@ -108,20 +124,18 @@ describe("MapViewer", () => {
     const container = getByRole("application");
 
     fireEvent.keyDown(container, { key: "+" });
-    expect(mockViewport.zoomBy).not.toHaveBeenCalled();
+    expect(mockViewport.fitBounds).not.toHaveBeenCalled();
   });
 });
 
 describe("mapTiles", () => {
   it("serves local tiles without an image base URL", () => {
     expect(mapTiles(undefined).restored.Image.Url).toBe("/map-tiles/restored_files/");
-    expect(mapTiles("").original.Image.Url).toBe("/map-tiles/campus-map_files/");
   });
 
   it("serves R2 tiles under map/tiles/ with one", () => {
     const tiles = mapTiles("https://pub-x.r2.dev/");
     expect(tiles.restored.Image.Url).toBe("https://pub-x.r2.dev/map/tiles/restored_files/");
     expect(tiles.restored.Image.Size).toEqual({ Width: "26888", Height: "18538" });
-    expect(tiles.original.Image.Format).toBe("jpg");
   });
 });

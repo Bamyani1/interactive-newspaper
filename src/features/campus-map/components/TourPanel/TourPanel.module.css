@@ -45,265 +45,419 @@
   line-height: 1;
 }
 
-.panel {
-  position: relative;
-}
-
-/* ---------- a song card ---------- */
-.selector,
-.activePanel {
-  background: var(--song);
+/* ---------- the docked panel: a tall paper card beside the map ---------- */
+.dock {
+  position: absolute;
+  top: 5.9rem;
+  right: 1.1rem;
+  bottom: 4.8rem; /* above the zoom buttons */
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  width: min(27rem, calc(100vw - 2.2rem), calc(100% - 22rem)); /* clear of the since-1936 list */
+  background: var(--paper);
   color: var(--ink);
   border-radius: 2px;
-  box-shadow: var(--shadow-card);
+  box-shadow:
+    0 0 0 1.6px var(--ink),
+    0 18px 40px -14px rgb(8 20 20 / 0.7);
+  animation: dock-in 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.selector::before,
-.activePanel::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border: 1.6px solid var(--ink);
-  border-radius: 2px;
-  filter: url(#inked);
-  pointer-events: none;
+@media (max-height: 500px) and (min-width: 721px) {
+  /* too short to pin the footer: the whole dock scrolls */
+  .dock {
+    bottom: 1.1rem;
+    overflow-y: auto;
+  }
+
+  .dock > *,
+  .dock .menu > *,
+  .dock .stopBody,
+  .dock .tourList {
+    flex: none;
+    overflow: visible;
+  }
+
+  .dock .dockHead,
+  .dock .footer {
+    position: sticky;
+    z-index: 1;
+    background: var(--paper);
+  }
+
+  .dock .dockHead {
+    top: 0;
+  }
+
+  .dock .footer {
+    bottom: 0;
+  }
+
+  .dock::before {
+    display: none; /* the inner rule would scroll away with the contents */
+  }
 }
 
-.selector::after,
-.activePanel::after {
+/* a story open from a stop takes the dock's place until it's closed */
+.dock[hidden] {
+  display: none;
+}
+
+.dock::before {
   content: "";
   position: absolute;
   inset: 5px;
-  border: 1px solid var(--ink);
+  border: 1px solid rgb(30 53 54 / 0.4);
   pointer-events: none;
 }
 
-/* list of tours, dropping from the top-right corner */
-.selector {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: min(22rem, calc(100vw - 1.4rem));
-  max-height: calc(100dvh - var(--header-offset-total) - 2.2rem);
-  overflow-y: auto;
-  padding: 1rem 1.1rem 0.8rem;
+@keyframes dock-in {
+  from {
+    opacity: 0;
+    transform: translateX(1.5rem);
+  }
 }
 
-.selectorHeader {
+.dockHead {
   position: relative;
-  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1rem 0.4rem 1.35rem;
+}
+
+.dockTitle {
+  flex: 1;
+  font-family: var(--font-caps), serif;
+  font-size: var(--step-2);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.tourTitle {
+  flex: 1;
+  font-family: var(--font-caps), serif;
+  font-weight: 700;
+  font-size: var(--step-0);
+  line-height: 1.2;
+  color: var(--ink-soft);
+}
+
+.closeButton {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  color: var(--ink);
+}
+
+.closeButton:hover {
+  background: rgb(30 53 54 / 0.08);
+}
+
+.closeButton .glyph {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* ---------- the stops, as numbered dots ---------- */
+.progress {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 0.5rem;
+  gap: 0.75rem;
+  padding: 0.2rem 1.35rem 0.75rem;
   border-bottom: 1.5px solid var(--ink);
 }
 
-.selectorHeader h3 {
-  font-family: var(--font-caps), serif;
-  font-size: var(--step-1);
-  font-weight: 700;
-  letter-spacing: 0.03em;
+.progress ol {
+  display: flex;
+  gap: 0.35rem;
+  list-style: none;
 }
 
-.closeButton,
-.exitButton {
+.dot {
   display: grid;
   place-items: center;
   width: 2rem;
   height: 2rem;
   border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+  font-family: var(--font-caps), serif;
+  font-weight: 700;
+  font-size: var(--step--1);
+  font-variant-numeric: lining-nums;
+}
+
+.dot:hover {
+  background: rgb(234 164 60 / 0.3);
+}
+
+.dotPlayed {
+  background: var(--paper-deep);
+}
+
+.dotNow {
+  background: var(--gold);
   color: var(--ink);
-}
-
-.closeButton .glyph,
-.exitButton .glyph {
-  fill: none;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  width: 0.9rem;
-  height: 0.9rem;
-}
-
-.closeButton:hover,
-.exitButton:hover {
-  background: rgb(255 255 255 / 0.3);
-}
-
-.tourList {
-  position: relative;
-  z-index: 1;
-  display: grid;
-}
-
-.tourCard {
-  display: block;
-  width: 100%;
-  padding: 0.7rem 0.4rem 0.75rem;
-  text-align: left;
-  background: transparent;
-  border-bottom: 1px dotted var(--ink);
-}
-
-.tourCard:last-child {
-  border-bottom: none;
-}
-
-.tourCard:hover {
-  background: rgb(255 255 255 / 0.25);
-}
-
-.tourCard h4 {
-  font-family: var(--font-caps), serif;
-  font-size: 1.05rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
-
-.tourDescription {
-  margin-top: 0.2rem;
-  font-size: var(--step--1);
-  line-height: 1.45;
-}
-
-.tourMeta {
-  margin-top: 0.35rem;
-  font-size: var(--step--1);
-  font-style: italic;
-}
-
-/* ---------- running tour: a song card along the bottom ---------- */
-.activePanel {
-  position: fixed;
-  left: 50%;
-  bottom: 1.1rem;
-  transform: translateX(-50%);
-  width: min(36rem, calc(100vw - 2.2rem));
-  padding: 0.95rem 1.25rem 0.8rem;
-  z-index: 25;
-}
-
-.activePanel > * {
-  position: relative;
-  z-index: 1;
-}
-
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.tourTitle {
-  font-family: var(--font-caps), serif;
-  font-weight: 700;
-  font-size: var(--step-1);
-  letter-spacing: 0.03em;
-}
-
-.stops {
-  display: flex;
-  gap: 5px;
-  margin: 0.45rem 0 0.4rem;
-  list-style: none;
-}
-
-.stops li {
-  flex: 1;
-  height: 4px;
-  border: 1px solid var(--ink);
-  border-radius: 2px;
-}
-
-.stops .stopDone {
-  background: rgb(30 53 54 / 0.45);
-}
-
-.stops .stopNow {
-  background: var(--ink);
+  box-shadow:
+    inset 0 0 0 1.5px var(--ink),
+    0 0 0 2px var(--paper),
+    0 0 0 3.5px var(--ink);
 }
 
 .progressText {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 0.75rem;
-  font-size: var(--step--1);
   font-style: italic;
+  color: var(--ink-soft);
+  white-space: nowrap;
 }
 
-.stopName {
-  font-style: normal;
+/* ---------- a stop ---------- */
+.stopBody {
+  position: relative;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.1rem 1.35rem 1.25rem;
+}
+
+.placeRibbon {
+  display: inline-block;
+  margin-left: -1.35rem;
+  filter: var(--inked);
+}
+
+.placeRibbon span {
+  display: block;
+  padding: 0.3rem 1.4rem 0.35rem 1.55rem;
+  background: var(--ribbon);
+  color: var(--paper);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.7rem) 50%, 100% 100%, 0 100%);
   font-family: var(--font-caps), serif;
   font-weight: 700;
+  font-size: var(--step-0);
   letter-spacing: 0.02em;
 }
 
-.pausedBadge {
-  font-weight: 700;
+.stopTitle {
+  margin: 0.7rem 0 0.5rem;
+  font-size: var(--step-2);
+  font-weight: 800;
+  line-height: 1.15;
+  text-wrap: balance;
 }
 
-.narration,
-.completeMessage {
-  margin: 0.5rem 0 0.7rem;
-  line-height: 1.55;
-  max-width: 34em;
+.stopText {
+  font-size: 1.08rem;
+  line-height: 1.6;
 }
 
-.completeMessage {
+/* a clipping from the paper, pasted in */
+.clip {
+  margin: 1.1rem 0 0;
+  padding: 0.9rem 1rem 0.8rem 1.1rem;
+  background: #fbf7ec;
+  box-shadow:
+    inset 3px 0 0 var(--crimson),
+    0 1px 0 rgb(30 53 54 / 0.25),
+    0 6px 14px -10px rgb(8 20 20 / 0.5);
+  transform: rotate(-0.4deg);
+}
+
+.quote {
+  font-size: 1.08rem;
   font-style: italic;
+  line-height: 1.5;
 }
 
-.controls {
-  display: flex;
-  justify-content: center;
-  gap: 0.5rem;
+.quote::before {
+  content: "\201C";
 }
 
-.controlButton {
+.quote::after {
+  content: "\201D";
+}
+
+.clipCite {
   display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 50%;
+  gap: 0.1rem;
+  margin-top: 0.55rem;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.clipPaper {
+  font-family: var(--font-caps), serif;
+  font-weight: 500;
   color: var(--ink);
-  border: 1.5px solid var(--ink);
 }
 
-.controlButton:hover:not(:disabled) {
-  background: rgb(255 255 255 / 0.3);
+.clipHeadline {
+  font-weight: 700;
+  line-height: 1.3;
 }
 
-.controlButton:disabled {
+.clipCite .textButton {
+  justify-self: start;
+  margin-top: 0.3rem;
+}
+
+/* ---------- buttons ---------- */
+.footer {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.75rem 1.1rem 0.95rem;
+  border-top: 1.5px solid var(--ink);
+}
+
+.primary,
+.secondary {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.1rem;
+  border-radius: 2px;
+  font-family: var(--font-caps), serif;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.primary {
+  flex: 1;
+  background: var(--crimson);
+  color: var(--paper);
+}
+
+.primary:hover {
+  background: var(--ribbon-back);
+}
+
+.secondary {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.secondary:hover:not(:disabled) {
+  background: rgb(234 164 60 / 0.3);
+}
+
+.secondary:disabled {
   opacity: 0.35;
   cursor: default;
 }
 
-.playPause {
-  background: var(--ribbon);
-  color: var(--paper);
+.textButton {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
 }
 
-.playPause:hover:not(:disabled) {
-  background: var(--crimson);
+.textButton:hover {
+  color: var(--crimson);
 }
 
-.keyboardHints {
+/* ---------- the tour list ---------- */
+.menu {
+  position: relative;
   display: flex;
-  justify-content: center;
-  gap: 1.2rem;
-  margin-top: 0.5rem;
-  font-family: var(--font-sans), sans-serif;
-  font-size: 0.75rem;
-  color: rgb(30 53 54 / 0.75);
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+
+.menuIntro {
+  padding: 0 1.35rem 0.9rem;
+  border-bottom: 1.5px solid var(--ink);
+  line-height: 1.5;
+}
+
+.tourList {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.35rem 0.75rem;
+  list-style: none;
+}
+
+.tourList li + li {
+  border-top: 1px dotted rgb(30 53 54 / 0.45);
+}
+
+.tourCard {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  padding: 0.8rem 0.6rem;
+  border-radius: 2px;
+  text-align: left;
+}
+
+.tourCard:hover {
+  background: rgb(234 164 60 / 0.25);
+}
+
+.tourCardText {
+  display: grid;
+  flex: 1;
+  gap: 0.15rem;
+}
+
+.tourName {
+  font-family: var(--font-caps), serif;
+  font-size: var(--step-1);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.tourBlurb {
+  line-height: 1.4;
+}
+
+.tourMeta {
+  font-size: var(--step--1);
+  font-style: italic;
+  color: var(--ink-soft);
 }
 
 @media (max-width: 720px) {
-  .activePanel {
+  .dock {
+    top: auto;
+    left: 0.7rem;
+    right: 0.7rem;
     bottom: 0.7rem;
-    width: calc(100vw - 1.4rem);
+    width: auto;
+    height: 60vh;
+    animation-name: sheet-in;
   }
 
-  .keyboardHints {
-    display: none;
+  .stopTitle {
+    font-size: 1.4rem;
+  }
+
+  .stopBody {
+    padding-top: 0.8rem;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock {
+    animation: none;
+  }
+
+  .clip {
+    transform: none;
   }
 }

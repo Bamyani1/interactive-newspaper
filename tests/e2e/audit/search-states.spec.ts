@@ -333,13 +333,13 @@ test.describe("deterministic Search states", () => {
     await page.goto("/search");
     await page.getByRole("textbox", { name: "Search the archive" }).fill("campus");
     const resultLink = page.getByRole("link", { name: RESULT.headline });
-    await expect(resultLink).toHaveAttribute("href", "/edition/1960-01-13");
+    await expect(resultLink).toHaveAttribute("href", "/edition/1960-01-13?article=search-audit-1");
     await expectSearchStateHealthy(page, diagnostics, [
       { locator: resultLink, label: "edition-result link" },
     ]);
 
     await resultLink.click();
-    await expect(page).toHaveURL(/\/edition\/1960-01-13$/);
+    await expect(page).toHaveURL(/\/edition\/1960-01-13\?article=search-audit-1$/);
     await expect(page.getByText("Vol. 93 · No. 13")).toBeVisible();
     await waitForSettledUi(page);
     await expectNoHorizontalOverflow(page);
