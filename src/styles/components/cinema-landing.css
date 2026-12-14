@@ -533,7 +533,8 @@
   min-height: 44px;
   border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--ink-800) 72%, transparent);
-  color: color-mix(in srgb, var(--color-text-inverse) 82%, var(--ink-800));
+  /* full cream: on the see-through ink a softer label falls under 4.5:1 */
+  color: var(--color-text-inverse);
   font-family: var(--font-header);
   font-size: 1.1rem;
   font-weight: var(--font-bold);
@@ -933,7 +934,8 @@
   font-family: var(--font-label);
   font-size: var(--text-sm);
   line-height: 1.3;
-  color: color-mix(in srgb, var(--newsprint-50) 45%, transparent);
+  /* as faint as it can be and still read at 4.5:1 on the dark page */
+  color: color-mix(in srgb, var(--newsprint-50) 50%, transparent);
   text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
   text-decoration: none;
   transition: color var(--duration-fast) ease;
