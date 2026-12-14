@@ -18,6 +18,8 @@ async function openMap(page: Page) {
   const response = await page.goto("/map");
   expect(response?.status()).toBe(200);
   await expect(page.locator('[data-ready="true"]')).toBeAttached();
+  // the cover lifts once the map is in (two seconds at most)
+  await expect(page.getByRole("status").filter({ hasText: "Unfolding the map" })).toBeHidden();
   await expect(page.locator('svg[aria-label="Buildings"] g[data-building]')).toHaveCount(23);
 }
 

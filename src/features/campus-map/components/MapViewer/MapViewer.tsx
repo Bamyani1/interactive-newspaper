@@ -30,6 +30,29 @@ function zoomTowardMap(viewer: OpenSeadragon.Viewer, factor: number, at: OpenSea
   viewport.fitBounds(new OpenSeadragon.Rect(next.x, next.y, next.width, next.height));
 }
 
+/** OpenSeadragon's record of which tiles hide the blurrier ones under them
+    (private, so missing from its type definitions) */
+interface Coverage {
+  _setCoverage: (
+    coverage: unknown,
+    level: number,
+    x: number,
+    y: number,
+    covers: boolean
+  ) => void;
+}
+
+// a layer never fetches tiles outside its display rects; counted as gaps, they
+// would have the blurrier levels drawn under the edge layer's soft blend, so
+// they count as covered, and each layer draws as it did before
+function coverSkippedTiles(item: OpenSeadragon.TiledImage) {
+  const image = item as unknown as Coverage;
+  const setCoverage = image._setCoverage;
+  image._setCoverage = function (coverage, level, x, y, covers) {
+    setCoverage.call(this, coverage, level, x, y, covers || !item.source.tileExists(level, x, y));
+  };
+}
+
 export interface MapViewerHandle {
   zoomIn: () => void;
   zoomOut: () => void;
@@ -44,12 +67,17 @@ export interface MapViewerProps {
   sheet?: Sheet;
   onZoomChange?: (zoom: number) => void;
   onReady?: (viewer: OpenSeadragon.Viewer) => void;
+  /** Once, when the first view is drawn at full sharpness */
+  onLoaded?: () => void;
   enableKeyboard?: boolean;
   className?: string;
 }
 
 export const MapViewer = forwardRef<MapViewerHandle, MapViewerProps>(
-  ({ tileSources, sheet, onZoomChange, onReady, enableKeyboard = true, className }, ref) => {
+  (
+    { tileSources, sheet, onZoomChange, onReady, onLoaded, enableKeyboard = true, className },
+    ref
+  ) => {
     const containerRef = useRef<HTMLDivElement>(null);
     const deskRef = useRef<HTMLDivElement>(null);
     const viewerRef = useRef<OpenSeadragon.Viewer | null>(null);
@@ -77,6 +105,12 @@ export const MapViewer = forwardRef<MapViewerHandle, MapViewerProps>(
         // the WebGL drawer can't use R2 tiles without a CORS rule, and stalls
         // the GPU reading pixels back; the canvas drawer has neither problem
         drawer: "canvas",
+        // a big screen shows a few hundred tiles across the three layers; with
+        // OSD's 200 it threw tiles out and fetched them again while in view
+        maxImageCacheCount: 600,
+        // OSD starts one tile a frame per layer by default: the first view's
+        // 170 tiles took two seconds to start even from the browser's cache
+        maxTilesPerFrame: 8,
         showNavigationControl: false,
         showNavigator: false,
         showRotationControl: false,
@@ -108,6 +142,7 @@ export const MapViewer = forwardRef<MapViewerHandle, MapViewerProps>(
       });
 
       viewerRef.current = viewer;
+      viewer.world.addHandler("add-item", (event) => coverSkippedTiles(event.item));
 
       // the desk follows the print: where the map's top-left corner is on screen,
       // and how many screen pixels one map width takes (the CSS does the rest)
@@ -159,18 +194,45 @@ export const MapViewer = forwardRef<MapViewerHandle, MapViewerProps>(
         placeDesk();
         setIsReady(true);
         onReady?.(viewer);
+
+        // say when every layer has its first view in full
+        const items = Array.from({ length: viewer.world.getItemCount() }, (_, i) =>
+          viewer.world.getItemAt(i)
+        );
+        let told = false;
+        const check = () => {
+          if (told || !items.every((item) => item.getFullyLoaded())) return;
+          told = true;
+          items.forEach((item) => item.removeHandler("fully-loaded-change", check));
+          onLoaded?.();
+        };
+        items.forEach((item) => item.addHandler("fully-loaded-change", check));
+        check();
       });
       viewer.addHandler("zoom", (event) => onZoomChange?.(event.zoom));
-      viewer.addHandler("tile-load-failed", (event: OpenSeadragon.TileEvent) => {
-        // @ts-expect-error - preventDefaultAction exists at runtime but not in type definitions
-        event.preventDefaultAction = true;
+      // r2.dev answers bursts with 429, and OSD then gives the tile up for good,
+      // leaving the blurrier level under it on screen: try it again, waiting
+      // longer each time (OSD's own retry reaches only a few of a burst)
+      let open = true;
+      const tries = new WeakMap<OpenSeadragon.Tile, number>();
+      viewer.addHandler("tile-load-failed", ({ tile, tiledImage }) => {
+        const tried = (tries.get(tile) ?? 0) + 1;
+        if (tried > 4) return;
+        tries.set(tile, tried);
+        window.setTimeout(() => {
+          if (!open) return;
+          tile.exists = true;
+          // OSD's private "look at the tiles again" flag
+          (tiledImage as unknown as { _needsUpdate: boolean })._needsUpdate = true;
+        }, 1000 * 2 ** (tried - 1));
       });
 
       return () => {
+        open = false;
         viewer.destroy();
         viewerRef.current = null;
       };
-    }, [tileSources, sheet, onZoomChange, onReady, enableKeyboard]);
+    }, [tileSources, sheet, onZoomChange, onReady, onLoaded, enableKeyboard]);
 
     const handleKeyDown = useCallback(
       (event: KeyboardEvent) => {

@@ -75,13 +75,87 @@
   inset: 0;
 }
 
-.loading {
+/* ---------- the cover while the map gets ready ---------- */
+/* the dark room with one quiet line that fills while the map loads. Two
+   fades, one per element so neither restarts the other: the cover lifts once
+   the first view is sharp (data-done), and its face lifts on its own when the
+   line is full, two seconds after it appeared */
+.cover {
   position: absolute;
   inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  transition:
+    opacity 450ms ease,
+    visibility 0s linear 450ms;
+}
+
+.cover[data-done] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.coverFace {
+  --cover-wait: 2s;
+  height: 100%;
   display: grid;
-  place-items: center;
-  color: rgb(243 234 214 / 0.7);
+  place-content: center;
+  justify-items: center;
+  gap: 0.9rem;
+  background: radial-gradient(ellipse 70% 60% at 50% 45%, rgb(42 20 10), var(--desk) 75%);
+  color: rgb(243 234 214 / 0.72);
+  pointer-events: auto;
+  animation: cover-lift 450ms ease var(--cover-wait) forwards;
+}
+
+@keyframes cover-lift {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+.coverText {
+  margin: 0;
   font-style: italic;
+  font-size: var(--step-1);
+  letter-spacing: 0.01em;
+}
+
+.coverLine {
+  position: relative;
+  width: 7rem;
+  height: 1px;
+  overflow: hidden;
+  background: rgb(243 234 214 / 0.16);
+}
+
+.coverLine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(243 234 214 / 0.7);
+  transform-origin: left;
+  animation: cover-fill var(--cover-wait) cubic-bezier(0.3, 0, 0.3, 1) forwards;
+}
+
+@keyframes cover-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coverFace {
+    animation-duration: 1ms;
+  }
+
+  .coverLine {
+    display: none;
+  }
 }
 
 /* ---------- top: title, search, tours ---------- */
