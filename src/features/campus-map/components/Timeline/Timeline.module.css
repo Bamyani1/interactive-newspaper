@@ -1,0 +1,164 @@
+/* The year slider, a paper strip along the foot of the map */
+.bar {
+  position: absolute;
+  left: 50%;
+  bottom: 1.1rem;
+  z-index: 25;
+  width: min(34rem, calc(100vw - 2.2rem));
+  transform: translateX(-50%);
+  padding: 0.8rem 1.1rem 0.9rem;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 2px;
+  box-shadow:
+    0 0 0 1.6px var(--ink),
+    0 18px 40px -14px rgb(8 20 20 / 0.7);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.title {
+  font-family: var(--font-caps), serif;
+  font-size: var(--step-1);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: -0.4rem -0.5rem -0.4rem 0;
+  border-radius: 50%;
+}
+
+.close:hover {
+  background: rgb(30 53 54 / 0.08);
+}
+
+.close svg,
+.play svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.close svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.loading {
+  margin-top: 0.5rem;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 0.55rem;
+}
+
+.play {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.play svg {
+  fill: currentColor;
+}
+
+.play:hover {
+  background: var(--crimson);
+}
+
+.year {
+  min-width: 3.2ch;
+  font-family: var(--font-caps), serif;
+  font-size: var(--step-3);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.range {
+  width: 100%;
+  accent-color: var(--crimson);
+  cursor: pointer;
+}
+
+.scale {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.1rem 0 0 calc(2.6rem + 3.2ch + 1.6rem + 0.5rem);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  font-variant-numeric: oldstyle-nums;
+}
+
+.note {
+  margin-top: 0.45rem;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.leaders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+  list-style: none;
+}
+
+.leader {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  padding: 0.2rem 0.35rem 0.25rem 0.7rem;
+  border: 1px solid var(--ink);
+  border-radius: 1rem;
+  font-family: var(--font-caps), serif;
+  font-weight: 500;
+}
+
+.leader:hover {
+  background: rgb(234 164 60 / 0.3);
+}
+
+.leaderCount {
+  min-width: 1.5rem;
+  padding: 0 0.35rem;
+  border-radius: 1rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: var(--step--1);
+  text-align: center;
+  font-variant-numeric: lining-nums;
+}
+
+@media (max-width: 720px) {
+  .bar {
+    bottom: 0.7rem;
+    width: calc(100vw - 1.4rem);
+    padding: 0.7rem 0.85rem 0.8rem;
+  }
+
+  .scale {
+    margin-left: calc(2.6rem + 3.2ch + 1.6rem);
+  }
+}

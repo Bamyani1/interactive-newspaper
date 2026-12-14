@@ -6,20 +6,87 @@
  * Each building's drawn outline, laid over the sheet as one invisible SVG
  * pinned to the image, so it pans and zooms with the map. Nothing is drawn on
  * the art: hovering raises a name pennant, and the selected building (or the
- * tour's stop) is picked out by gently dimming the sheet around it.
+ * tour's stop) is picked out by gently dimming the sheet around it. The year
+ * slider lights buildings by how often the paper named them; a tour draws its
+ * route; a spot-it game takes taps on the sheet itself.
  */
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import OpenSeadragon from "openseadragon";
 import { IMAGE, type Building } from "@/features/campus-map/lib/buildings";
 import styles from "./BuildingLayer.module.css";
+
+/** A mark on the sheet for a spot-it game, in image pixels */
+export interface MapMark {
+  key: string;
+  x: number;
+  y: number;
+  kind: "miss" | "hit" | "answer";
+}
 
 export interface BuildingLayerProps {
   viewer: OpenSeadragon.Viewer;
   buildings: Building[];
   selectedId: string | null;
   onSelect: (id: string) => void;
+  /** How brightly each building glows, 0 to 1, while the year slider is open */
+  glow?: Record<string, number> | null;
+  /** Stories that year, shown on a tag over each lit building */
+  counts?: Record<string, number> | null;
+  /** A tour's stops in order, in image pixels, and how far along it is */
+  route?: { points: [number, number][]; current: number } | null;
+  marks?: MapMark[];
+  /** While set, a tap on the sheet goes here (image pixels) instead of selecting */
+  onAim?: ((x: number, y: number) => void) | null;
+}
+
+/** Something pinned to one point of the sheet that keeps its screen size as the map zooms. */
+function Pin({
+  viewer,
+  x,
+  y,
+  className,
+  children,
+}: {
+  viewer: OpenSeadragon.Viewer;
+  x: number;
+  y: number;
+  className: string;
+  children?: ReactNode;
+}) {
+  const [el, setEl] = useState<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const div = document.createElement("div");
+    div.className = className;
+    viewer.addOverlay({
+      element: div,
+      location: new OpenSeadragon.Point(x / IMAGE.width, y / IMAGE.width),
+      placement: OpenSeadragon.Placement.CENTER,
+    });
+    setEl(div);
+    return () => {
+      try {
+        viewer.removeOverlay(div);
+      } catch {
+        /* viewer already destroyed */
+      }
+    };
+  }, [viewer, x, y, className]);
+  return el ? createPortal(children, el) : null;
+}
+
+const MARK_CLASS: Record<MapMark["kind"], string> = {
+  miss: styles.markMiss,
+  hit: styles.markHit,
+  answer: styles.markAnswer,
+};
+
+/** A gently bowed line from a to b, like a route inked by hand */
+function leg([x1, y1]: [number, number], [x2, y2]: [number, number]) {
+  const mx = (x1 + x2) / 2 - (y2 - y1) * 0.12;
+  const my = (y1 + y2) / 2 + (x2 - x1) * 0.12;
+  return `M${x1} ${y1}Q${mx} ${my} ${x2} ${y2}`;
 }
 
 interface Pennant {
@@ -28,7 +95,17 @@ interface Pennant {
   y: number;
 }
 
-export function BuildingLayer({ viewer, buildings, selectedId, onSelect }: BuildingLayerProps) {
+export function BuildingLayer({
+  viewer,
+  buildings,
+  selectedId,
+  onSelect,
+  glow = null,
+  counts = null,
+  route = null,
+  marks = [],
+  onAim = null,
+}: BuildingLayerProps) {
   const [host, setHost] = useState<HTMLDivElement | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
   const [pennant, setPennant] = useState<Pennant | null>(null);
@@ -85,6 +162,12 @@ export function BuildingLayer({ viewer, buildings, selectedId, onSelect }: Build
   useEffect(() => {
     const click = (event: OpenSeadragon.CanvasClickEvent) => {
       if (!event.quick) return;
+      if (onAim) {
+        const pt = viewer.viewport.pointFromPixel(event.position, true);
+        event.preventDefaultAction = true;
+        onAim(pt.x * IMAGE.width, pt.y * IMAGE.width);
+        return;
+      }
       // OSD captures the pointer, so the event's own target is the canvas
       const e = event.originalEvent as MouseEvent;
       const target = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-building]");
@@ -97,7 +180,13 @@ export function BuildingLayer({ viewer, buildings, selectedId, onSelect }: Build
     return () => {
       viewer.removeHandler("canvas-click", click);
     };
-  }, [viewer, onSelect]);
+  }, [viewer, onSelect, onAim]);
+
+  // big outlines underneath, so a small building inside one stays clickable
+  const layered = useMemo(
+    () => [...buildings].sort((a, b) => b.box.w * b.box.h - a.box.w * a.box.h),
+    [buildings]
+  );
 
   const named = pennant ? buildings.find((b) => b.id === pennant.id) : null;
   const spot = spotId ? buildings.find((b) => b.id === spotId) : null;
@@ -137,10 +226,29 @@ export function BuildingLayer({ viewer, buildings, selectedId, onSelect }: Build
                 />
               </>
             )}
-            {buildings.map((b) => (
+            {glow &&
+              layered.map((b) =>
+                glow[b.id] ? (
+                  <path
+                    key={`glow-${b.id}`}
+                    className={styles.glow}
+                    d={b.path}
+                    style={{ fillOpacity: 0.12 + 0.5 * glow[b.id] }}
+                  />
+                ) : null
+              )}
+            {route &&
+              route.points.slice(1).map((p, i) => (
+                <path
+                  key={`leg-${i}`}
+                  className={i < route.current ? styles.legDone : styles.leg}
+                  d={leg(route.points[i], p)}
+                />
+              ))}
+            {layered.map((b) => (
               <g
                 key={b.id}
-                className={styles.building}
+                className={`${styles.building} ${onAim ? styles.aiming : ""}`}
                 data-building={b.id}
                 role="button"
                 tabIndex={0}
@@ -164,7 +272,44 @@ export function BuildingLayer({ viewer, buildings, selectedId, onSelect }: Build
           </svg>,
           host
         )}
-      {named && pennant && named.id !== selectedId && (
+      {counts &&
+        buildings.map((b) =>
+          counts[b.id] ? (
+            <Pin
+              key={`count-${b.id}`}
+              viewer={viewer}
+              x={b.box.x + b.box.w / 2}
+              y={b.box.y + b.box.h / 2}
+              className={styles.countPin}
+            >
+              <span className={styles.count}>{counts[b.id]}</span>
+            </Pin>
+          ) : null
+        )}
+      {route &&
+        route.points.map(([x, y], i) => (
+          <Pin
+            key={`stop-${i}`}
+            viewer={viewer}
+            x={x}
+            y={y}
+            className={styles.stopPin}
+          >
+            <span
+              className={`${styles.stopDot} ${
+                i < route.current ? styles.stopDone : i === route.current ? styles.stopNow : ""
+              }`}
+            >
+              {i + 1}
+            </span>
+          </Pin>
+        ))}
+      {marks.map((m) => (
+        <Pin key={m.key} viewer={viewer} x={m.x} y={m.y} className={styles.markPin}>
+          <span className={`${styles.mark} ${MARK_CLASS[m.kind]}`} />
+        </Pin>
+      ))}
+      {named && pennant && named.id !== selectedId && !onAim && (
         <div
           className={styles.pennant}
           style={{ left: pennant.x, top: pennant.y }}

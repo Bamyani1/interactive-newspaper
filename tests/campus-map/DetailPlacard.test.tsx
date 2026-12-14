@@ -5,8 +5,19 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
+
+vi.mock("next/image", () => ({
+  __esModule: true,
+  default: (props: React.ImgHTMLAttributes<HTMLImageElement> & { fill?: boolean; sizes?: string }) => {
+    const { alt, src, fill: _fill, sizes: _sizes, ...rest } = props;
+    void _fill;
+    void _sizes;
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img alt={alt ?? ""} src={String(src)} {...rest} />;
+  },
+}));
 import { render, screen, fireEvent } from "@testing-library/react";
-import { DetailPlacard } from "@/features/campus-map/components/DetailPlacard";
+import { DetailPlacard, askQuestion } from "@/features/campus-map/components/DetailPlacard/DetailPlacard";
 import type { LocationDetails } from "@/features/campus-map/components/DetailPlacard";
 
 const mockLocation: LocationDetails = {
@@ -209,6 +220,103 @@ describe("DetailPlacard", () => {
       expect(
         screen.queryByRole("heading", { name: /from the transcript/i })
       ).not.toBeInTheDocument();
+    });
+  });
+
+  describe("More from the archive", () => {
+    const shot = (n: number, year: string) => ({
+      articleId: `${year}-01-01-${n}`,
+      editionDate: `${year}-01-01`,
+      headline: `Story ${n}`,
+      src: `https://example.test/${n}.webp`,
+      caption: `Photo ${n}`,
+    });
+
+    it("lists every other photo by year, without repeating the lead, and opens its story", () => {
+      const onOpenStory = vi.fn();
+      const photos = [shot(1, "1950"), shot(2, "1960"), shot(3, "1988")];
+      render(
+        <DetailPlacard
+          location={mockLocation}
+          isOpen={true}
+          onClose={mockOnClose}
+          photo={photos[1]}
+          photos={photos}
+          onOpenStory={onOpenStory}
+        />
+      );
+      const strip = screen.getByRole("region", { name: /in the paper.s photos/i });
+      expect(strip).toHaveTextContent("1950");
+      expect(strip).toHaveTextContent("1988");
+      expect(strip).not.toHaveTextContent("1960");
+      fireEvent.click(screen.getByRole("button", { name: /Photo 3/ }));
+      expect(onOpenStory).toHaveBeenCalledWith(photos[2]);
+    });
+
+    it("links to Ask with a question about the place", () => {
+      const onAsk = vi.fn();
+      render(<DetailPlacard location={mockLocation} isOpen={true} onClose={mockOnClose} onAsk={onAsk} />);
+      const link = screen.getByRole("link", { name: "Ask the archive about Elliott" });
+      expect(link).toHaveAttribute(
+        "href",
+        `/ask?q=${encodeURIComponent(askQuestion("Elliott Hall"))}`
+      );
+      link.addEventListener("click", (e) => e.preventDefault()); // jsdom can't navigate
+      fireEvent.click(link);
+      expect(onAsk).toHaveBeenCalledWith("elliott-hall");
+    });
+
+    it("cites its sources: a Transcript story opens in the reader, a web page in a new tab", () => {
+      const onOpenStory = vi.fn();
+      const story = { articleId: "1980-10-09-19", editionDate: "1980-10-09", headline: "Landmarks" };
+      render(
+        <DetailPlacard
+          location={{
+            ...mockLocation,
+            yearGone: 1978,
+            note: "The map's lettering says 1837.",
+            sources: [
+              { label: "The Transcript, Oct 9, 1980", story },
+              { label: "OWU historic sites", href: "https://www.owu.edu/x" },
+            ],
+          }}
+          isOpen={true}
+          onClose={mockOnClose}
+          onOpenStory={onOpenStory}
+        />
+      );
+      expect(screen.getByText("Torn down 1978")).toBeInTheDocument();
+      expect(screen.getByText("The map's lettering says 1837.")).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "The Transcript, Oct 9, 1980" }));
+      expect(onOpenStory).toHaveBeenCalledWith(story);
+      expect(screen.getByRole("link", { name: "OWU historic sites" })).toHaveAttribute("target", "_blank");
+    });
+
+    it("shows the year slider's year: how often the paper named the place, and those stories", () => {
+      const onOpenStory = vi.fn();
+      const s = { articleId: "1980-04-24-3", editionDate: "1980-04-24", headline: "Chapel re-opens" };
+      const { rerender } = render(
+        <DetailPlacard
+          location={mockLocation}
+          isOpen={true}
+          onClose={mockOnClose}
+          yearFocus={{ year: "1980", n: 34, stories: [s] }}
+          onOpenStory={onOpenStory}
+        />
+      );
+      expect(screen.getByRole("heading", { name: "In 1980" })).toBeInTheDocument();
+      expect(screen.getByText("Named in 34 stories that year.")).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: /chapel re-opens/i }));
+      expect(onOpenStory).toHaveBeenCalledWith(s);
+      rerender(
+        <DetailPlacard
+          location={mockLocation}
+          isOpen={true}
+          onClose={mockOnClose}
+          yearFocus={{ year: "1951", n: 0, stories: [] }}
+        />
+      );
+      expect(screen.getByText(/don.t name it/)).toBeInTheDocument();
     });
   });
 });

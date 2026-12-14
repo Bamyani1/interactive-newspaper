@@ -1,0 +1,991 @@
+{
+  "generatedAt": "2026-12-14T00:27:44.497Z",
+  "places": {
+    "elliott-hall": {
+      "photos": [
+        {
+          "articleId": "1980-10-09-19",
+          "editionDate": "1980-10-09",
+          "headline": "3 OWU Buildings Listed As Architectural Landmarks",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1980-10-09/images/0006_Page 6_img1.webp",
+          "caption": "Elliott Hall"
+        },
+        {
+          "articleId": "1990-10-24-7",
+          "editionDate": "1990-10-24",
+          "headline": "University President David Warren Holds the Ribbon",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1990-10-24/images/0002_Page 2_img1.webp",
+          "caption": "University president David Warren holds the ribbon while alumni Peter and Eleanor Pottman Kleist cut it during the rededication of Elliott Hall."
+        }
+      ],
+      "excluded": []
+    },
+    "stuyvesant-hall": {
+      "photos": [
+        {
+          "articleId": "1960-03-16-33",
+          "editionDate": "1960-03-16",
+          "headline": "Sledding Diverts Coeds On Stuyvesant's Slopes",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1960-03-16/images/0006_Page 6_img2.webp",
+          "caption": "Sledding on the hill in front of Stuyvesant Hall."
+        },
+        {
+          "articleId": "1977-11-10-14",
+          "editionDate": "1977-11-10",
+          "headline": "Stuy chimes ring again",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1977-11-10/images/0005_Page 5_img1.webp",
+          "caption": "Bells are ringing for juniors Betsy Day, left, and Chris Misner who have revived a tradition with their performances on the chimes at Stuyvesant Hall. At left is the keyboard that controls the bells. (Photo by Drew Jackson)"
+        },
+        {
+          "articleId": "1980-02-21-7",
+          "editionDate": "1980-02-21",
+          "headline": "Saturday Snurfing?",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1980-02-21/images/0003_Page 3_img1.webp",
+          "caption": "Sophomore Peter Grampp attempts the Stuy hill jump on his snurfer."
+        },
+        {
+          "articleId": "1981-04-09-22",
+          "editionDate": "1981-04-09",
+          "headline": "Sign Up",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1981-04-09/images/0003_Page 3_img1.webp",
+          "caption": "Junior Sabrina Spencer adds her name to the list of students soliciting money for the \"Aid For Atlanta\" drive at a rally in Stuyvesant Hall Smoker."
+        },
+        {
+          "articleId": "1983-01-20-0",
+          "editionDate": "1983-01-20",
+          "headline": "Here At Last",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1983-01-20/images/0001_Page 1_img1.webp",
+          "caption": "Local children sled down Stuyvesant hill after the first snowfall of the term."
+        },
+        {
+          "articleId": "1986-10-31-19",
+          "editionDate": "1986-10-31",
+          "headline": "BOO!",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1986-10-31/images/0005_Page 5_img1.webp",
+          "caption": "Freshmen David Dickey, Frank Metula and a buddy yell out Halloween greetings with a skeleton from their third-floor Stuyvesant Hall room."
+        },
+        {
+          "articleId": "1988-04-13-4",
+          "editionDate": "1988-04-13",
+          "headline": "This is where the Stuyvesant fountain stood",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1988-04-13/images/0002_Page 2_img1.webp",
+          "caption": "Stuyvesant fountain"
+        },
+        {
+          "articleId": "2004-04-14-23",
+          "editionDate": "2004-04-14",
+          "headline": "Ghost's Stories To Be Told",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/2004-04-14/images/0006_Page 6_img1.webp",
+          "caption": "a blurry photograph of a purported ghost in Stuyvesant Hall"
+        }
+      ],
+      "excluded": [
+        "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/2004-04-14/images/0001_Page 1_img1.webp"
+      ]
+    },
+    "sanborn-hall": {
+      "photos": [
+        {
+          "articleId": "1981-10-22-63",
+          "editionDate": "1981-10-22",
+          "headline": "OSU Student Makes Buildings And Movies",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1981-10-22/images/0021_Page 21_img1.webp",
+          "caption": "Romeo Eggleton balances himself on scaffolding on the third floor of Sanborn Hall."
+        },
+        {
+          "articleId": "1982-01-14-13",
+          "editionDate": "1982-01-14",
+          "headline": "One Day Between Sanborn & Slocum.....",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1982-01-14/images/0004_Page 4_img2.webp",
+          "caption": "A cartoon illustration depicting a winter scene titled \"ONE DAY BETWEEN SANBORN & SLOCUM.\""
+        },
+        {
+          "articleId": "1982-10-14-68",
+          "editionDate": "1982-10-14",
+          "headline": "Nearly Finished",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1982-10-14/images/0021_Page 21_img3.webp",
+          "caption": "A view of Sanborn Hall during its renovation project."
+        }
+      ],
+      "excluded": []
+    },
+    "edwards-gym": {
+      "photos": [
+        {
+          "articleId": "1961-01-11-23",
+          "editionDate": "1961-01-11",
+          "headline": "Heavyweight Bob White Is Shown Grappling",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1961-01-11/images/0010_Page 10_img1.webp",
+          "caption": "Heavyweight Bob White is shown grappling with Muskingum's Phil Wenger in Edwards Gym Saturday."
+        },
+        {
+          "articleId": "1973-11-22-5",
+          "editionDate": "1973-11-22",
+          "headline": "SURVIVORS FROM THE CRUSH",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1973-11-22/images/0001_Page 1_img1.webp",
+          "caption": "Students registering for physical education courses at Edwards Gym."
+        }
+      ],
+      "excluded": []
+    },
+    "sturges-hall": {
+      "photos": [
+        {
+          "articleId": "1980-09-18-0",
+          "editionDate": "1980-09-18",
+          "headline": "Are You Sure You Don't Want To Go To Denison?-",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1980-09-18/images/0001_Page 1_img1.webp",
+          "caption": "Freshmen Charlette Wadlington and Eric Kline relax in front of Sturges Hall and read the OWU Lookbook."
+        },
+        {
+          "articleId": "1981-01-29-1",
+          "editionDate": "1981-01-29",
+          "headline": "Winter Wonderland??",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1981-01-29/images/0001_Page 1_img1.webp",
+          "caption": "Three freshmen, Teresa Godfrey, Keith Connor and Liz Peterson, outside in the low fifties temperatures in front of Sturges."
+        }
+      ],
+      "excluded": []
+    },
+    "slocum-library": {
+      "photos": [
+        {
+          "articleId": "1959-01-14-9",
+          "editionDate": "1959-01-14",
+          "headline": "Main Reading Room",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1959-01-14/images/0002_Page 2_img1.webp",
+          "caption": "A photo of the main reading room of Slocum Library, showing students at study tables under hanging lamps."
+        },
+        {
+          "articleId": "1979-01-11-4",
+          "editionDate": "1979-01-11",
+          "headline": "Snow Job-A",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1979-01-11/images/0002_Page 2_img1.webp",
+          "caption": "a buildings and grounds workman removes snow from the walks outside of Slocum Hall"
+        },
+        {
+          "articleId": "1980-10-16-44",
+          "editionDate": "1980-10-16",
+          "headline": "\"I Wanna Be A Lawyer\"",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1980-10-16/images/0014_Page 14_img2.webp",
+          "caption": "About two dozen OWU students taking the Law School Admission Test in Slocum."
+        },
+        {
+          "articleId": "1981-10-22-11",
+          "editionDate": "1981-10-22",
+          "headline": "Senior Tom Milligan",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1981-10-22/images/0017_Page 17_img1.webp",
+          "caption": "Senior Tom Milligan and sophomore Tom Shannon march in front of Slocum Hall to publicize The Rice Meal."
+        },
+        {
+          "articleId": "1981-10-22-38",
+          "editionDate": "1981-10-22",
+          "headline": "Procrastinators Find 'Scope-Um' A Haven",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1981-10-22/images/0005_Page 5_img1.webp",
+          "caption": "A photograph of the interior of Slocum Hall, showing study tables and overhead lamps."
+        },
+        {
+          "articleId": "1986-04-11-7",
+          "editionDate": "1986-04-11",
+          "headline": "TAKE A WALK",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1986-04-11/images/0001_Page 1_img1.webp",
+          "caption": "Senior Lou Corrao walking on the Slocum walkway."
+        },
+        {
+          "articleId": "2005-09-29-4",
+          "editionDate": "2005-09-29",
+          "headline": "Campus Beautification",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/2005-09-29/images/0002_Page 2_img1.webp",
+          "caption": "Senior Leigh Ammon studies at a table in the new garden behind Slocum Hall."
+        }
+      ],
+      "excluded": [
+        "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1982-01-14/images/0004_Page 4_img2.webp"
+      ]
+    },
+    "gray-chapel": {
+      "photos": [
+        {
+          "articleId": "1950-10-18-36",
+          "editionDate": "1950-10-18",
+          "headline": "Better Knowledge Of Economy Less Government Control-Taft",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1950-10-18/images/0003_Page 3_img2.webp",
+          "caption": "Charles Taft speaking at Gray chapel."
+        },
+        {
+          "articleId": "1960-02-24-1",
+          "editionDate": "1960-02-24",
+          "headline": "LOUIS \"SATCHMO\" ARMSTRONG (second from left) and several of his All-Stars offer",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1960-02-24/images/0001_Page 1_img2.webp",
+          "caption": "Louis 'Satchmo' Armstrong and several of his All-Stars performing at Gray Chapel."
+        },
+        {
+          "articleId": "1960-03-16-7",
+          "editionDate": "1960-03-16",
+          "headline": "FRATERNITY SONG FEST",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1960-03-16/images/0002_Page 2_img1.webp",
+          "caption": "The Chi Phi fraternity singing group performing at the men's song fest in Gray Chapel."
+        },
+        {
+          "articleId": "1963-05-01-13",
+          "editionDate": "1963-05-01",
+          "headline": "Near-Professionals Needed In 'Twelfth Night'",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1963-05-01/images/0006_Page 6_img1.webp",
+          "caption": "Barclay Brown, Barb Aring and Allan Benson performing a scene from 'Twelfth Night' on the Gray Chapel stage."
+        },
+        {
+          "articleId": "1965-04-28-7",
+          "editionDate": "1965-04-28",
+          "headline": "THE PITTSBURGH SYMPHONY",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1965-04-28/images/0002_Page 2_img1.webp",
+          "caption": "The Pittsburgh Symphony performing on stage in Gray Chapel"
+        },
+        {
+          "articleId": "1967-04-12-26",
+          "editionDate": "1967-04-12",
+          "headline": "WITH A SPORTY AIR",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1967-04-12/images/0009_Page 9_img1.webp",
+          "caption": "tenor Glen Yarborough singing during a concert in Gray Chapel"
+        },
+        {
+          "articleId": "1968-01-31-5",
+          "editionDate": "1968-01-31",
+          "headline": "FAMED FLUTIST Herbie Mann listens attentively",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1968-01-31/images/0001_Page 1_img2.webp",
+          "caption": "Herbie Mann and his jazz band performing for a crowd in Gray Chapel."
+        },
+        {
+          "articleId": "1968-10-09-6",
+          "editionDate": "1968-10-09",
+          "headline": "CAPACITY CROWDS",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1968-10-09/images/0001_Page 1_img1.webp",
+          "caption": "War critic Dr. Benjamin Spock speaking at a podium in Gray Chapel."
+        },
+        {
+          "articleId": "1978-01-12-15",
+          "editionDate": "1978-01-12",
+          "headline": "Film Critic Judith Crist Told An Audience",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1978-01-12/images/0007_Page 7_img1.webp",
+          "caption": "Film critic Judith Crist speaking into a microphone at Gray Chapel."
+        },
+        {
+          "articleId": "1980-02-07-11",
+          "editionDate": "1980-02-07",
+          "headline": "Klais Organ Finds a Home in Gray Chapel",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1980-02-07/images/0010_Page 10_img1.webp",
+          "caption": "Three photos showing components of the Klais organ and the installation process within Gray Chapel."
+        },
+        {
+          "articleId": "1980-04-10-15",
+          "editionDate": "1980-04-10",
+          "headline": "Getting Organ-Ized",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1980-04-10/images/0008_Page 8_img1.webp",
+          "caption": "Gray Chapel gets the finishing touches as the new Klaus organ is tuned."
+        },
+        {
+          "articleId": "1980-04-24-6",
+          "editionDate": "1980-04-24",
+          "headline": "Gray Chapel Re-Opening",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1980-04-24/images/0002_Page 2_img1.webp",
+          "caption": "The Osaka Symphony Orchestra performs in the renovated Gray Chapel."
+        },
+        {
+          "articleId": "1981-02-05-0",
+          "editionDate": "1981-02-05",
+          "headline": "Common Hour Speaker",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1981-02-05/images/0001_Page 1_img1.webp",
+          "caption": "A man speaking at a podium during the Common Hour at Gray Chapel."
+        },
+        {
+          "articleId": "1981-02-19-0",
+          "editionDate": "1981-02-19",
+          "headline": "Common Hour",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1981-02-19/images/0001_Page 1_img2.webp",
+          "caption": "Mexican artist Rolando Guillermo Prieto speaking during a Common Hour at Gray Chapel."
+        },
+        {
+          "articleId": "1981-09-24-3",
+          "editionDate": "1981-09-24",
+          "headline": "'Lucy' Author to Discuss Findings Tomorrow",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1981-09-24/images/0001_Page 1_img2.webp",
+          "caption": "Donald Johanson will open the Performing Arts- Lecture Series tomorrow in Gray Chapel."
+        },
+        {
+          "articleId": "1986-09-12-21",
+          "editionDate": "1986-09-12",
+          "headline": "Speaker: ERA failed, but helped",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1986-09-12/images/0006_Page 6_img1.webp",
+          "caption": "Janet Boles speaking at Gray Chapel, Wednesday night."
+        },
+        {
+          "articleId": "1987-02-13-1",
+          "editionDate": "1987-02-13",
+          "headline": "Biden raps relations",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1987-02-13/images/0001_Page 1_img1.webp",
+          "caption": "U.S. Sen. Joseph Biden speaking in Gray Chapel."
+        },
+        {
+          "articleId": "1987-02-27-1",
+          "editionDate": "1987-02-27",
+          "headline": "Larry Griffin, assistant professor of music,",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1987-02-27/images/0001_Page 1_img1.webp",
+          "caption": "Larry Griffin, assistant professor of music, plays his trumpet in Gray Chapel accompanied by other musicians."
+        },
+        {
+          "articleId": "1988-08-24-1",
+          "editionDate": "1988-08-24",
+          "headline": "NC 5: Sports World",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1988-08-24/images/0001_Page 1_img1.webp",
+          "caption": "Gray Chapel"
+        },
+        {
+          "articleId": "1990-02-14-9",
+          "editionDate": "1990-02-14",
+          "headline": "Alumna to be married May 5 in Gray Chapel",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1990-02-14/images/0003_Page 3_img1.webp",
+          "caption": "The interior of Gray Chapel where the wedding is scheduled to take place."
+        },
+        {
+          "articleId": "2000-02-23-11",
+          "editionDate": "2000-02-23",
+          "headline": "Students just don't get it, destroy historic instrument",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/2000-02-23/images/0006_Page 6_img1.webp",
+          "caption": "The organ in Gray Chapel was a beautiful, elegant instrument before it was brutally destroyed by students."
+        },
+        {
+          "articleId": "2001-10-10-1",
+          "editionDate": "2001-10-10",
+          "headline": "PALS hosts Patterson",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/2001-10-10/images/0001_Page 1_img1.webp",
+          "caption": "Author Richard North Patterson speaking at a podium during his PALS presentation in Gray Chapel."
+        },
+        {
+          "articleId": "2002-02-27-6",
+          "editionDate": "2002-02-27",
+          "headline": "QleenKut Comes to OWU",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/2002-02-27/images/0005_Page 5_img1.webp",
+          "caption": "A musical group, QleenKut, performing at Gray Chapel, featuring a drummer and a female vocalist on stage."
+        },
+        {
+          "articleId": "2003-02-26-16",
+          "editionDate": "2003-02-26",
+          "headline": "Award-winning Vagina Monologues performed at OWU",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/2003-02-26/images/0007_Page 7_img2.webp",
+          "caption": "Cast members performing on stage during 'The Vagina Monologues' at Gray Chapel."
+        },
+        {
+          "articleId": "2004-01-28-14",
+          "editionDate": "2004-01-28",
+          "headline": "Mock Convention Kicks Off",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/2004-01-28/images/0004_Page 4_img3.webp",
+          "caption": "A conceptual drawing of the Mock Convention stage layout in Gray Chapel."
+        },
+        {
+          "articleId": "2005-11-03-2",
+          "editionDate": "2005-11-03",
+          "headline": "Stephen Lynch Makes Music Funny",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/2005-11-03/images/0001_Page 1_img1.webp",
+          "caption": "Stephen Lynch performing with a microphone at Gray Chapel."
+        }
+      ],
+      "excluded": []
+    },
+    "merrick-hall": {
+      "photos": [
+        {
+          "articleId": "1988-01-20-0",
+          "editionDate": "1988-01-20",
+          "headline": "Cable 10 moves to new home",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1988-01-20/images/0001_Page 1_img1.webp",
+          "caption": "Professor Mike Murrie shows some students how to work the camera in the new TV station located in previously vacated Merrick Hall."
+        },
+        {
+          "articleId": "1999-03-03-1",
+          "editionDate": "1999-03-03",
+          "headline": "Merrick to be renovated into student apartments",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1999-03-03/images/0001_Page 1_img1.webp",
+          "caption": "a photograph of Merrick Hall, which is proposed to be renovated into student apartments"
+        },
+        {
+          "articleId": "2006-04-20-23",
+          "editionDate": "2006-04-20",
+          "headline": "Historic Merrick, Vacant Since '80s, to Be Renovated",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/2006-04-20/images/0004_Page Page 4_img1.webp",
+          "caption": "An exterior view of Merrick Hall, a 19th-century stone building."
+        },
+        {
+          "articleId": "2006-04-20-23",
+          "editionDate": "2006-04-20",
+          "headline": "Historic Merrick, Vacant Since '80s, to Be Renovated",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/2006-04-20/images/0004_Page Page 4_img2.webp",
+          "caption": "A close-up of the architectural cupola that sits atop Merrick Hall."
+        }
+      ],
+      "excluded": []
+    },
+    "edgar-hall": {
+      "photos": [
+        {
+          "articleId": "2001-09-05-8",
+          "editionDate": "2001-09-05",
+          "headline": "Art classes get new home in renovated Edgar Hall",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/2001-09-05/images/0005_Page 5_img1.webp",
+          "caption": "The exterior of the newly renovated Edgar Hall building."
+        }
+      ],
+      "excluded": []
+    },
+    "student-observatory": {
+      "photos": [],
+      "excluded": []
+    },
+    "selby-stadium": {
+      "photos": [
+        {
+          "articleId": "1984-09-27-2",
+          "editionDate": "1984-09-27",
+          "headline": "Fan-Tastic Parade",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1984-09-27/images/0001_Page 1_img2.webp",
+          "caption": "A parade of cheerleaders, pep band, and picnickers heading to Selby Stadium."
+        },
+        {
+          "articleId": "1986-09-19-0",
+          "editionDate": "1986-09-19",
+          "headline": "ENEMY DEFENDERS AT 9 O'CLOCK!",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1986-09-19/images/0001_Page 1_img2.webp",
+          "caption": "Senior running back Eric Gray attempts to get around a Wabash defender in Saturday's game at Selby Field."
+        },
+        {
+          "articleId": "1987-09-16-13",
+          "editionDate": "1987-09-16",
+          "headline": "Football team loses second straight",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1987-09-16/images/0007_Page 7_img1.webp",
+          "caption": "The bleachers at Selby Stadium are still under renovation."
+        },
+        {
+          "articleId": "2003-10-22-25",
+          "editionDate": "2003-10-22",
+          "headline": "The Bishops Football Team Lost",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/2003-10-22/images/0008_Page 8_img3.webp",
+          "caption": "The Ohio Wesleyan football team in action against Wabash at Selby Field."
+        }
+      ],
+      "excluded": []
+    },
+    "monnett-hall": {
+      "photos": [
+        {
+          "articleId": "1950-05-10-38",
+          "editionDate": "1950-05-10",
+          "headline": "Monnett Day Committee Chairmen",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1950-05-10/images/0003_Page 3_img1.webp",
+          "caption": "The chairmen of the Monnett Day Committee pose for a group photo while holding a golden key."
+        },
+        {
+          "articleId": "1950-05-17-3",
+          "editionDate": "1950-05-17",
+          "headline": "The Old Order Changeth-",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1950-05-17/images/0001_Page 1_img1.webp",
+          "caption": "Two queens being crowned during Monnett weekend festivities, with university officials and guests present."
+        },
+        {
+          "articleId": "1960-05-04-5",
+          "editionDate": "1960-05-04",
+          "headline": "Monnett Week End Attractions Include Senior Show, Dolphins",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1960-05-04/images/0001_Page 1_img1.webp",
+          "caption": "\"SOUTH PACIFIC\" — Cast members of the 1960 Senior Show rehearse for their Monnett Week End performances of South Pacific. (Photo by Cryder)"
+        },
+        {
+          "articleId": "1978-09-14-14",
+          "editionDate": "1978-09-14",
+          "headline": "Three plans offered to save Monnett Hall",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1978-09-14/images/0001_Page 1_img1.webp",
+          "caption": "Monnett Hall, empty, rundown and condemned, awaits decision to renovate or demolish the structure."
+        },
+        {
+          "articleId": "1981-05-14-7",
+          "editionDate": "1981-05-14",
+          "headline": "The Coast Is Clear... Monnett Weekend Is Over- Bring In The Soy Beans",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1981-05-14/images/0004_Page 4_img2.webp",
+          "caption": "A cartoon depicting a person carrying a tray with text about Monnett Weekend and soy beans."
+        },
+        {
+          "articleId": "1982-05-06-50",
+          "editionDate": "1982-05-06",
+          "headline": "Monnett... A Tradition Liveson",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1982-05-06/images/0011_Page 11_img3.webp",
+          "caption": "A vintage photograph of Monnett Hall with the article headline above it."
+        },
+        {
+          "articleId": "1983-05-12-0",
+          "editionDate": "1983-05-12",
+          "headline": "IS EVERYBODY HAPPY?",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/ocr-assets/7810ce03a0578e30b46aebfca2ea431a7fc79bd36852c7cf04320b158d4e7125.webp",
+          "caption": "IS EVERYBODY HAPPY? Senior Joanie Schacht and freshman Bernice Wright pose with University President Thomas Wenzlau during a Monnett Weekend reception held Saturday at his home. (Mohsen Shirzadian photo)"
+        },
+        {
+          "articleId": "1987-04-08-8",
+          "editionDate": "1987-04-08",
+          "headline": "Window preserves romance memories",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1987-04-08/images/0004_Page 4_img1.webp",
+          "caption": "A historical photo of Monnett Hall, taken in 1972."
+        },
+        {
+          "articleId": "1990-04-04-3",
+          "editionDate": "1990-04-04",
+          "headline": "Monnett 1990 spring celebration this weekend",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1990-04-04/images/0011_Page 11_img1.webp",
+          "caption": "1990 Monnett Committee"
+        }
+      ],
+      "excluded": [
+        "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1962-02-14/images/0004_Page 4_img2.webp",
+        "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1970-01-28/images/0002_Page 2_img1.webp"
+      ]
+    },
+    "austin-hall": {
+      "photos": [
+        {
+          "articleId": "1973-01-11-1",
+          "editionDate": "1973-01-11",
+          "headline": "Austin Hall's Parking Lot",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1973-01-11/images/0003_Page 3_img1.webp",
+          "caption": "A photo of Austin Hall's parking lot showing several cars parked in front of a multi-story brick building."
+        },
+        {
+          "articleId": "1980-01-31-0",
+          "editionDate": "1980-01-31",
+          "headline": "Luxury of Austin gone, condition declines",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1980-01-31/images/0007_Page 7_img2.webp",
+          "caption": "exterior view of Austin Hall"
+        },
+        {
+          "articleId": "1981-02-26-0",
+          "editionDate": "1981-02-26",
+          "headline": "Austin shower repairs delayed",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1981-02-26/images/0001_Page 1_img2.webp",
+          "caption": "Pipes and showers on the east side of Austin Hall's third floor."
+        },
+        {
+          "articleId": "1981-10-22-0",
+          "editionDate": "1981-10-22",
+          "headline": "Austin in Autumn",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1981-10-22/images/0001_Page 1_img2.webp",
+          "caption": "With the arrival of fall, these students can be seen relaxing outside Austin Hall."
+        },
+        {
+          "articleId": "1987-10-14-4",
+          "editionDate": "1987-10-14",
+          "headline": "Austin Hall behind schedule",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1987-10-14/images/0002_Page 2_img1.webp",
+          "caption": "Austin Hall"
+        }
+      ],
+      "excluded": []
+    },
+    "gauthier-home": {
+      "photos": [
+        {
+          "articleId": "1950-03-22-34",
+          "editionDate": "1950-03-22",
+          "headline": "Gauthier In 30th Year As Mentor Of Ohio Wesleyan Track Teams",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1950-03-22/images/0006_Page 6_img1.webp",
+          "caption": "George Gauthier"
+        },
+        {
+          "articleId": "1955-05-25-11",
+          "editionDate": "1955-05-25",
+          "headline": "Little Giant Ends Successful 34 Years Service Career",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1955-05-25/images/0004_Page 4_img1.webp",
+          "caption": "An illustration of George E. Gauthier celebrating his 34-year career as a coach, including his title as Delaware \"Citizen of the Year\" in 1954."
+        },
+        {
+          "articleId": "1955-05-25-2",
+          "editionDate": "1955-05-25",
+          "headline": "Gauthier Is Honored On Eve Of Retirement",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1955-05-25/images/0001_Page 1_img2.webp",
+          "caption": "Portrait of George Gauthier"
+        },
+        {
+          "articleId": "1986-04-25-18",
+          "editionDate": "1986-04-25",
+          "headline": "Tracksters get new track",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1986-04-25/images/0007_Page 7_img1.webp",
+          "caption": "Aerial view of the Gauthier Track"
+        }
+      ],
+      "excluded": []
+    },
+    "lyon-art-hall": {
+      "photos": [],
+      "excluded": []
+    },
+    "greek-row": {
+      "photos": [
+        {
+          "articleId": "1960-01-13-1",
+          "editionDate": "1960-01-13",
+          "headline": "PHI KAPPA PSI fraternity's new house is shown nearing completion.",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1960-01-13/images/0001_Page 1_img1.webp",
+          "caption": "PHI KAPPA PSI fraternity's new house is shown nearing completion. The lodge, third to be built on the Williams Campus, is expected to be ready for occupancy by the semester break, accordingly to Phi Psi spokesmen. It will house 52 men. (Photo by Schwindt)"
+        },
+        {
+          "articleId": "1960-03-16-7",
+          "editionDate": "1960-03-16",
+          "headline": "FRATERNITY SONG FEST",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1960-03-16/images/0002_Page 2_img1.webp",
+          "caption": "The Chi Phi fraternity singing group performing at the men's song fest in Gray Chapel."
+        },
+        {
+          "articleId": "1964-10-28-8",
+          "editionDate": "1964-10-28",
+          "headline": "THE ANNUAL MESS on Fraternity Row",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1964-10-28/images/0003_Page 3_img1.webp",
+          "caption": "debris and floats on Fraternity Row after Homecoming"
+        },
+        {
+          "articleId": "1966-02-09-7",
+          "editionDate": "1966-02-09",
+          "headline": "GREEKS WENT ON TRIAL Monday",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1966-02-09/images/0001_Page 1_img1.webp",
+          "caption": "A panel of three professors and University President Elden T. Smith during a trial regarding the Greek system in chapel."
+        },
+        {
+          "articleId": "1970-01-14-5",
+          "editionDate": "1970-01-14",
+          "headline": "BETA THETA PI fraternity members",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1970-01-14/images/0001_Page 1_img2.webp",
+          "caption": "BETA THETA PI fraternity members waiting for their first pledge."
+        },
+        {
+          "articleId": "1979-01-11-20",
+          "editionDate": "1979-01-11",
+          "headline": "Fraternity Retreat",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1979-01-11/images/0004_Page 4_img1.webp",
+          "caption": "Editorial cartoon showing students celebrating at a fraternity retreat."
+        },
+        {
+          "articleId": "1981-04-30-17",
+          "editionDate": "1981-04-30",
+          "headline": "Greek-Weekend - A Dive In The Mud",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1981-04-30/images/0004_Page 4_img3.webp",
+          "caption": "An illustration of a person diving into mud with a crowd watching, titled 'Greek-Weekend - A Dive In The MUD'."
+        },
+        {
+          "articleId": "1981-10-01-19",
+          "editionDate": "1981-10-01",
+          "headline": "\"Welcome To OWU, My Name's Wendy... I'm A Family Studies Major W/ A Minor In Fraternities.\"",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1981-10-01/images/0004_Page 4_img2.webp",
+          "caption": "Sorority Rush"
+        },
+        {
+          "articleId": "1982-05-06-28",
+          "editionDate": "1982-05-06",
+          "headline": "Another Side of Greek Living",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1982-05-06/images/0016_Page 16_img2.webp",
+          "caption": "Cynthia Bridge, a housemother, standing with a dog in front of a Sigma Chi fraternity house."
+        },
+        {
+          "articleId": "1986-10-03-6",
+          "editionDate": "1986-10-03",
+          "headline": "Last week's annual Greek Week kicked off on Wednesday",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1986-10-03/images/0002_Page 2_img1.webp",
+          "caption": "Three people, two of whom are being carried on shoulders, during Greek Week festivities."
+        },
+        {
+          "articleId": "1988-02-03-0",
+          "editionDate": "1988-02-03",
+          "headline": "Fraternity Men Engage in a Round of Egg Throwing During a Hell Week",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1988-02-03/images/0001_Page 1_img1.webp",
+          "caption": "Fraternity men engage in a round of egg throwing during a Hell Week."
+        },
+        {
+          "articleId": "2000-09-20-6",
+          "editionDate": "2000-09-20",
+          "headline": "So, what's that for dessert at the Greek Olympics?",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/2000-09-20/images/0005_Page 5_img1.webp",
+          "caption": "Sophomore Jason Hazen competes in a pie-eating contest at the Greek Olympics."
+        },
+        {
+          "articleId": "2000-09-20-6",
+          "editionDate": "2000-09-20",
+          "headline": "So, what's that for dessert at the Greek Olympics?",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/2000-09-20/images/0005_Page 5_img2.webp",
+          "caption": "Senior Stephen Cady competes in a pie-eating contest at the Greek Olympics."
+        },
+        {
+          "articleId": "2000-09-20-6",
+          "editionDate": "2000-09-20",
+          "headline": "So, what's that for dessert at the Greek Olympics?",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/2000-09-20/images/0005_Page 5_img3.webp",
+          "caption": "Junior Tiffany Jordan competes in a pie-eating contest at the Greek Olympics."
+        },
+        {
+          "articleId": "2002-09-25-7",
+          "editionDate": "2002-09-25",
+          "headline": "Contests Galore for Greek Week Participants",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/2002-09-25/images/0003_Page 3_img1.webp",
+          "caption": "Members of the Greek community playing a volleyball match outdoors during Greek Week."
+        },
+        {
+          "articleId": "2003-10-22-21",
+          "editionDate": "2003-10-22",
+          "headline": "Members of Tri Delt Sorority",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/2003-10-22/images/0007_Page 7_img3.webp",
+          "caption": "A composite image showing Tri Delt sorority members carving pumpkins and their finished work."
+        },
+        {
+          "articleId": "2004-01-28-20",
+          "editionDate": "2004-01-28",
+          "headline": "Greek Recruitment",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/2004-01-28/images/0005_Page 5_img2.webp",
+          "caption": "Two photographs side-by-side showing students during Greek recruitment events."
+        }
+      ],
+      "excluded": [
+        "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1996-09-04/images/0003_Page 3_img1.webp",
+        "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1999-01-20/images/0001_Page 1_img2.webp",
+        "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1999-01-20/images/0001_Page 1_img3.webp",
+        "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/2000-01-26/images/0011_Page 11_img3.webp",
+        "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/2004-04-14/images/0003_Page 3_img1.webp",
+        "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/2004-09-22/images/0001_Page 1_img1.webp"
+      ]
+    },
+    "buns": {
+      "photos": [
+        {
+          "articleId": "2004-01-28-26",
+          "editionDate": "2004-01-28",
+          "headline": "Buns Restaurant in downtown Delware re-opened this weekend",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/2004-01-28/images/0007_Page 7_img1.webp",
+          "caption": "The exterior of Buns Restaurant and its iconic sign."
+        }
+      ],
+      "excluded": []
+    },
+    "strand-theater": {
+      "photos": [],
+      "excluded": []
+    },
+    "transcript-office": {
+      "photos": [],
+      "excluded": []
+    },
+    "sulphur-spring": {
+      "photos": [
+        {
+          "articleId": "1980-02-14-24",
+          "editionDate": "1980-02-14",
+          "headline": "Historic plate depicts 'Mansion House' scene",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1980-02-14/images/0009_Page 9_img1.webp",
+          "caption": "A decorative china plate featuring an illustration of the Mansion House at White Sulphur Springs."
+        },
+        {
+          "articleId": "1988-04-06-10",
+          "editionDate": "1988-04-06",
+          "headline": "The smells of spring",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1988-04-06/images/0006_Page 6_img1.webp",
+          "caption": "The sulfur spring located behind Phillips Hall on the Ohio Wesleyan campus."
+        }
+      ],
+      "excluded": []
+    },
+    "branch-rickey-field": {
+      "photos": [
+        {
+          "articleId": "1965-01-13-30",
+          "editionDate": "1965-01-13",
+          "headline": "Fund Drive Chief Baseball Legend",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1965-01-13/images/0003_Page 3_img1.webp",
+          "caption": "Portrait of Branch Rickey"
+        },
+        {
+          "articleId": "2004-01-28-2",
+          "editionDate": "2004-01-28",
+          "headline": "Descendants Of Baseball Greats To Speak At This Year's Commencement Ceremony",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/2004-01-28/images/0001_Page 1_img1.webp",
+          "caption": "A black and white portrait of Branch Rickey."
+        }
+      ],
+      "excluded": [
+        "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1980-04-10/images/0007_Page 7_img1.webp",
+        "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1980-09-18/images/0006_Page 6_img1.webp",
+        "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1980-10-16/images/0001_Page 1_img1.webp",
+        "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1999-04-21/images/0008_Page 8_img1.webp"
+      ]
+    },
+    "perkins-sign": {
+      "photos": [
+        {
+          "articleId": "2005-03-03-20",
+          "editionDate": "2005-03-03",
+          "headline": "Be our guest: Perkins Observatory invites visitors to weekend guest nights",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/2005-03-03/images/0003_Page 3_img1.webp",
+          "caption": "An exterior view of the Perkins Observatory building and its dome."
+        }
+      ],
+      "excluded": []
+    },
+    "tug-of-war": {
+      "photos": [
+        {
+          "articleId": "1954-01-13-23",
+          "editionDate": "1954-01-13",
+          "headline": "'Blue' Freshman-Sophomore Party Proves Success For Classes",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1954-01-13/images/0006_Page 6_img1.webp",
+          "caption": "A crowded dance floor with freshmen and sophomores celebrating at their annual Frosh-Soph dance in the Memorial Ballroom."
+        }
+      ],
+      "excluded": [
+        "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1982-05-06/images/0014_Page 14_img1.webp"
+      ]
+    },
+    "beeghly-library": {
+      "photos": [
+        {
+          "articleId": "1980-04-24-10",
+          "editionDate": "1980-04-24",
+          "headline": "Beeghly Library",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1980-04-24/images/0004_Page 4_img1.webp",
+          "caption": "A four-panel comic strip titled Beeghly Library by Walker."
+        },
+        {
+          "articleId": "2001-10-10-15",
+          "editionDate": "2001-10-10",
+          "headline": "'Tiger Lilies' featured in campus exhibits",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/2001-10-10/images/0007_Page 7_img2.webp",
+          "caption": "Artist Chris Adams and junior art student Stephanie Rummel discuss one of the 'found object' pieces on display in Beeghly Library."
+        }
+      ],
+      "excluded": []
+    },
+    "chappelear-drama-center": {
+      "photos": [],
+      "excluded": []
+    },
+    "smith-hall": {
+      "photos": [
+        {
+          "articleId": "1975-01-16-1",
+          "editionDate": "1975-01-16",
+          "headline": "Just Dial 00",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1975-01-16/images/0001_Page 1_img1.webp",
+          "caption": "University switchboard operator Kathy McKay receives a call at the new switchboard in Smith Hall."
+        }
+      ],
+      "excluded": []
+    },
+    "branch-rickey-arena": {
+      "photos": [
+        {
+          "articleId": "1980-04-10-11",
+          "editionDate": "1980-04-10",
+          "headline": "When It Rains... It Leaks",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1980-04-10/images/0007_Page 7_img1.webp",
+          "caption": "A person stands in the Branch Rickey Center where multiple buckets are placed on the floor to catch water from ceiling leaks."
+        },
+        {
+          "articleId": "1980-10-16-0",
+          "editionDate": "1980-10-16",
+          "headline": "Builder Says New Roof Should Last '5-10 Years'",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1980-10-16/images/0001_Page 1_img1.webp",
+          "caption": "Two workers silhouetted while working on the Branch Rickey Center roof."
+        },
+        {
+          "articleId": "1999-04-21-25",
+          "editionDate": "1999-04-21",
+          "headline": "State Science Day Held April 17",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1999-04-21/images/0008_Page 8_img1.webp",
+          "caption": "Middle and high school students exhibiting science fair projects in Branch Rickey Arena."
+        }
+      ],
+      "excluded": []
+    },
+    "hamilton-williams": {
+      "photos": [
+        {
+          "articleId": "1990-04-04-0",
+          "editionDate": "1990-04-04",
+          "headline": "Grant to speed Campus Center campaign",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1990-04-04/images/0001_Page 1_img1.webp",
+          "caption": "Hamilton-Williams Campus Center construction"
+        },
+        {
+          "articleId": "1991-09-11-3",
+          "editionDate": "1991-09-11",
+          "headline": "University President David Warren(center) Is Joined",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1991-09-11/images/0001_Page 1_img1.webp",
+          "caption": "University President David Warren, Dr. David Hamilton Smith, and his wife Joan cutting the ribbon at the dedication of the Hamilton-Williams Campus Center."
+        },
+        {
+          "articleId": "1999-09-15-12",
+          "editionDate": "1999-09-15",
+          "headline": "Ham-Wil door mistakenly destroyed by backhoe",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1999-09-15/images/0006_Page 6_img1.webp",
+          "caption": "A photo of a backhoe positioned near a building, illustrating the accidental damage caused to the Ham-Wil door."
+        },
+        {
+          "articleId": "2000-09-13-21",
+          "editionDate": "2000-09-13",
+          "headline": "Ham-Will roof to be replaced again",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/2000-09-13/images/0009_Page 9_img1.webp",
+          "caption": "GRAPHIC BY JASON MORRISON/THE TRANSCRIPT Hamilton-Williams Campus Center melts from material stress. The roof is under repair."
+        }
+      ],
+      "excluded": []
+    },
+    "welch-hall": {
+      "photos": [
+        {
+          "articleId": "1981-04-16-6",
+          "editionDate": "1981-04-16",
+          "headline": "Splash!",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1981-04-16/images/0001_Page 1_img2.webp",
+          "caption": "Two juniors sliding down a muddy hill in front of Welch Hall after a rainstorm."
+        }
+      ],
+      "excluded": []
+    },
+    "bashford-hall": {
+      "photos": [],
+      "excluded": []
+    },
+    "thomson-hall": {
+      "photos": [],
+      "excluded": []
+    },
+    "phillips-hall": {
+      "photos": [
+        {
+          "articleId": "1988-04-06-10",
+          "editionDate": "1988-04-06",
+          "headline": "The smells of spring",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1988-04-06/images/0006_Page 6_img1.webp",
+          "caption": "The sulfur spring located behind Phillips Hall on the Ohio Wesleyan campus."
+        }
+      ],
+      "excluded": []
+    },
+    "science-center": {
+      "photos": [
+        {
+          "articleId": "1991-12-11-0",
+          "editionDate": "1991-12-11",
+          "headline": "Trustee demoted",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1991-12-11/images/0001_Page 1_img1.webp",
+          "caption": "George Conrades"
+        },
+        {
+          "articleId": "2001-09-05-0",
+          "editionDate": "2001-09-05",
+          "headline": "OWU Science Center Under Construction",
+          "src": "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/2001-09-05/images/0001_Page 1_img1.webp",
+          "caption": "Top: construction site; Bottom: architectural model of the new Science Center."
+        }
+      ],
+      "excluded": [
+        "https://pub-6b4b0bceb63e48c1af6578ad09beb2e5.r2.dev/1960-02-24/images/0001_Page 1_img5.webp"
+      ]
+    }
+  }
+}

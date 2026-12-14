@@ -5,7 +5,7 @@
  *
  * Deep-zoom viewer for the 1936 map. Two layers: the restored print, and the
  * original scan above it, faded in when `showOriginal` is set (its tiles load
- * only once it is shown).
+ * only once it is shown), or cut off at `compareAt` to show the two side by side.
  */
 
 import { useEffect, useRef, useCallback, useState, forwardRef, useImperativeHandle } from "react";
@@ -27,6 +27,8 @@ export interface MapViewerProps {
   /** Original scan (DZI), shown over the restored print on request */
   originalSource?: DeepZoomSource;
   showOriginal?: boolean;
+  /** Show the original only left of this fraction of the viewer's width */
+  compareAt?: number | null;
   onZoomChange?: (zoom: number) => void;
   onReady?: (viewer: OpenSeadragon.Viewer) => void;
   enableKeyboard?: boolean;
@@ -41,6 +43,7 @@ export const MapViewer = forwardRef<MapViewerHandle, MapViewerProps>(
       tileSources,
       originalSource,
       showOriginal = false,
+      compareAt = null,
       onZoomChange,
       onReady,
       enableKeyboard = true,
@@ -123,18 +126,21 @@ export const MapViewer = forwardRef<MapViewerHandle, MapViewerProps>(
       };
     }, [tileSources, originalSource, onZoomChange, onReady, enableKeyboard]);
 
+    const comparing = compareAt !== null;
+
     // Cross-fade the original scan in and out.
     useEffect(() => {
       const viewer = viewerRef.current;
       if (!viewer || !isReady || !originalSource) return;
       const item = viewer.world.getItemAt(1);
       if (!item) return;
+      const shown = showOriginal || comparing;
       // the scan has fewer pixels than the print: while it shows, stop at its own 1:1
       const printWidth = viewer.world.getItemAt(0)?.source.dimensions.x ?? 0;
       const scanShare = printWidth ? Math.min(1, item.source.dimensions.x / printWidth) : 1;
-      viewer.viewport.setMaxZoomPixelRatio(MAP.maxZoomPixelRatio * (showOriginal ? scanShare : 1));
+      viewer.viewport.setMaxZoomPixelRatio(MAP.maxZoomPixelRatio * (shown ? scanShare : 1));
       const from = item.getOpacity();
-      const to = showOriginal ? 1 : 0;
+      const to = shown ? 1 : 0;
       const start = performance.now();
       let frame = 0;
       const step = (now: number) => {
@@ -144,7 +150,34 @@ export const MapViewer = forwardRef<MapViewerHandle, MapViewerProps>(
       };
       frame = requestAnimationFrame(step);
       return () => cancelAnimationFrame(frame);
-    }, [showOriginal, isReady, originalSource]);
+    }, [showOriginal, comparing, isReady, originalSource]);
+
+    // While comparing, clip the scan at the divider, following the map as it moves.
+    useEffect(() => {
+      const viewer = viewerRef.current;
+      if (!viewer || !isReady || !originalSource) return;
+      const item = viewer.world.getItemAt(1);
+      if (!item) return;
+      if (compareAt === null) {
+        item.setClip(null);
+        return;
+      }
+      const clip = () => {
+        const size = viewer.viewport.getContainerSize();
+        const at = viewer.viewport.pointFromPixel(
+          new OpenSeadragon.Point(size.x * compareAt, 0),
+          true
+        );
+        const cut = item.viewportToImageCoordinates(at).x;
+        const { x: w, y: h } = item.source.dimensions;
+        item.setClip(new OpenSeadragon.Rect(0, 0, Math.min(w, Math.max(1, cut)), h));
+      };
+      clip();
+      viewer.addHandler("update-viewport", clip);
+      return () => {
+        viewer.removeHandler("update-viewport", clip);
+      };
+    }, [compareAt, isReady, originalSource]);
 
     const handleKeyDown = useCallback(
       (event: KeyboardEvent) => {

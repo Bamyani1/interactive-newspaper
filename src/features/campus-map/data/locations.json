@@ -1,230 +1,697 @@
 {
-    "locations": [
+  "locations": [
+    {
+      "id": "elliott-hall",
+      "name": "Elliott Hall",
+      "shortName": "Elliott",
+      "kind": "building",
+      "coordinates": {
+        "x": 0.8825,
+        "y": 0.5144
+      },
+      "yearBuilt": 1833,
+      "yearAcquired": 1842,
+      "note": "The map's lettering says 1837; the building dates from 1833.",
+      "shortDescription": "OWU's first building, and a spa hotel before that.",
+      "longDescription": "It went up in 1833 as the Mansion House, a hotel for visitors to the Sulphur Spring. Delaware's citizens bought it for the new university, and for its first decade it was the whole campus. It first stood where University Hall is now and was moved in the early 1890s to make room. It is Ohio's oldest Greek Revival college building.",
+      "tags": [
+        "founding",
+        "historic",
+        "academic",
+        "national-register"
+      ],
+      "sources": [
         {
-            "id": "elliott-hall",
-            "name": "Elliott Hall",
-            "shortName": "Elliott",
-            "coordinates": {
-                "x": 0.8825,
-                "y": 0.5144
-            },
-            "yearBuilt": 1833,
-            "yearAcquired": 1842,
-            "shortDescription": "The oldest building on campus and OWU's founding home. Ohio's oldest collegiate Greek Revival structure.",
-            "longDescription": "Originally constructed in 1833 as the Mansion House Hotel, this Greek Revival landmark became the sole building of the fledgling university when it opened in 1842.",
-            "tags": [
-                "founding",
-                "historic",
-                "academic",
-                "national-register"
-            ],
-            "tours": [
-                "founding-walk"
-            ]
+          "label": "The Transcript, Oct 9, 1980",
+          "story": {
+            "articleId": "1980-10-09-19",
+            "editionDate": "1980-10-09",
+            "headline": "3 OWU Buildings Listed As Architectural Landmarks"
+          }
         },
         {
-            "id": "stuyvesant-hall",
-            "name": "Stuyvesant Hall",
-            "shortName": "Stuyvesant",
-            "coordinates": {
-                "x": 0.6162,
-                "y": 0.5104
-            },
-            "yearBuilt": 1930,
-            "shortDescription": "A stately residence hall from the 1930s era of campus expansion.",
-            "longDescription": "Built in 1930, Stuyvesant Hall represents the university's growth during the early 20th century.",
-            "tags": [
-                "residence",
-                "historic"
-            ],
-            "tours": []
+          "label": "OWU historic sites",
+          "href": "https://www.owu.edu/about/history-traditions/historic-sites/"
         },
         {
-            "id": "sanborn-hall",
-            "name": "Sanborn Hall",
-            "shortName": "Sanborn",
-            "coordinates": {
-                "x": 0.5240,
-                "y": 0.4716
-            },
-            "yearBuilt": 1906,
-            "shortDescription": "A significant academic building on the historic campus core.",
-            "longDescription": "Sanborn Hall has served the university's academic needs for over a century.",
-            "tags": [
-                "academic",
-                "historic"
-            ],
-            "tours": []
-        },
-        {
-            "id": "edwards-gym",
-            "name": "Edwards Gymnasium",
-            "shortName": "Edwards Gym",
-            "coordinates": {
-                "x": 0.8672,
-                "y": 0.5857
-            },
-            "yearBuilt": 1905,
-            "shortDescription": "The university's early athletic facility and gathering space.",
-            "longDescription": "Edwards Gymnasium served as the center of athletic life on campus for generations.",
-            "tags": [
-                "athletics",
-                "historic"
-            ],
-            "tours": []
-        },
-        {
-            "id": "sturges-hall",
-            "name": "Sturges Hall",
-            "shortName": "Sturges",
-            "coordinates": {
-                "x": 0.8517,
-                "y": 0.5489
-            },
-            "yearBuilt": 1855,
-            "shortDescription": "One of the earliest campus buildings, originally serving as the university's first dedicated library.",
-            "longDescription": "Built in 1855, Sturges Hall represents an important milestone in Ohio Wesleyan's growth.",
-            "tags": [
-                "founding",
-                "historic",
-                "academic",
-                "library",
-                "national-register"
-            ],
-            "tours": [
-                "founding-walk"
-            ]
-        },
-        {
-            "id": "slocum-library",
-            "name": "Slocum Library",
-            "shortName": "Slocum",
-            "coordinates": {
-                "x": 0.8384,
-                "y": 0.5207
-            },
-            "yearBuilt": 1898,
-            "shortDescription": "A historic academic building continuing the campus's tradition of classical architecture.",
-            "longDescription": "Completed in 1898, Slocum Hall extended the university's footprint as enrollment grew.",
-            "tags": [
-                "historic",
-                "academic",
-                "library"
-            ],
-            "tours": []
-        },
-        {
-            "id": "gray-chapel",
-            "name": "Gray Chapel",
-            "shortName": "Chapel",
-            "coordinates": {
-                "x": 0.8180,
-                "y": 0.4780
-            },
-            "yearBuilt": 1893,
-            "shortDescription": "A premier concert hall within University Hall, home to the Central Ohio Symphony and the magnificent Klais Organ.",
-            "longDescription": "Gray Chapel, nestled within University Hall, is one of the region's finest concert venues.",
-            "tags": [
-                "landmark",
-                "arts",
-                "music",
-                "spiritual"
-            ],
-            "tours": [
-                "founding-walk"
-            ]
-        },
-        {
-            "id": "merrick-hall",
-            "name": "Merrick Hall",
-            "shortName": "Merrick",
-            "coordinates": {
-                "x": 0.8530,
-                "y": 0.4626
-            },
-            "yearBuilt": 1873,
-            "shortDescription": "A historic academic building named after a university benefactor.",
-            "longDescription": "Merrick Hall has served various academic departments throughout its long history.",
-            "tags": [
-                "historic",
-                "academic"
-            ],
-            "tours": []
-        },
-        {
-            "id": "edgar-hall",
-            "name": "Edgar Hall",
-            "shortName": "Edgar",
-            "coordinates": {
-                "x": 0.7880,
-                "y": 0.4364
-            },
-            "yearBuilt": 1895,
-            "shortDescription": "A distinguished academic building from the late 19th century.",
-            "longDescription": "Edgar Hall contributes to the classical architectural character of the campus.",
-            "tags": [
-                "historic",
-                "academic"
-            ],
-            "tours": []
-        },
-        {
-            "id": "student-observatory",
-            "name": "Student Observatory",
-            "shortName": "Observatory",
-            "coordinates": {
-                "x": 0.5461,
-                "y": 0.5159
-            },
-            "yearBuilt": 1880,
-            "shortDescription": "The historic astronomical observatory used for student research and stargazing.",
-            "longDescription": "The Student Observatory represents OWU's long tradition of scientific education and research.",
-            "tags": [
-                "science",
-                "historic",
-                "astronomy"
-            ],
-            "tours": []
-        },
-        {
-            "id": "selby-stadium",
-            "name": "Selby Stadium",
-            "shortName": "Selby",
-            "coordinates": {
-                "x": 0.9275,
-                "y": 0.4110
-            },
-            "yearBuilt": 1929,
-            "shortDescription": "Among the oldest Olympic-spec athletic facilities in the nation, home to Battling Bishops football and track.",
-            "longDescription": "Opened in 1929 at a cost of $160,000, Selby Stadium was named for trustee George D. Selby. With 9,100 seats, it remains one of the nation's oldest facilities built to original Olympic specifications. The first football game was a 52-0 victory over Marietta.",
-            "tags": [
-                "athletics",
-                "historic",
-                "national-register"
-            ],
-            "tours": [
-                "battling-bishops"
-            ]
-        },
-        {
-            "id": "monnett-hall",
-            "name": "Monnett Hall",
-            "shortName": "Monnett",
-            "coordinates": {
-                "x": 0.4855,
-                "y": 0.4530
-            },
-            "yearBuilt": 1857,
-            "shortDescription": "Historic women's dormitory, center of the Ohio Wesleyan Female College.",
-            "longDescription": "Named after benefactress Mary Monnett Bain, this building housed the Ohio Wesleyan Female College starting in 1857. After the Female College merged with OWU in 1877, Monnett Hall became the primary women's dormitory for nearly a century.",
-            "tags": [
-                "residence",
-                "historic",
-                "women-education"
-            ],
-            "tours": [
-                "campus-life"
-            ]
+          "label": "National Register nomination",
+          "href": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/64000639_text"
         }
-    ]
+      ]
+    },
+    {
+      "id": "stuyvesant-hall",
+      "name": "Stuyvesant Hall",
+      "shortName": "Stuyvesant",
+      "kind": "building",
+      "coordinates": {
+        "x": 0.6162,
+        "y": 0.5104
+      },
+      "yearBuilt": 1930,
+      "shortDescription": "The grand women's dorm of 1930, bell tower and all.",
+      "longDescription": "Frank E. Stuyvesant's gift built it for about 255 first-year women, with “date parlors” and a recreation room with a stage. It ended the days of freshmen living in scattered cottages. Today it is co-ed housing, restored in 2011–12 down to the chimes in its tower.",
+      "tags": [
+        "residence",
+        "historic"
+      ],
+      "sources": [
+        {
+          "label": "National Register nomination",
+          "href": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/64000639_text"
+        },
+        {
+          "label": "OWU news, 2012",
+          "href": "https://www.owu.edu/news-media/details/ohio-wesleyan-rededicates-fully-renovated-campus-landmark/"
+        },
+        {
+          "label": "The Transcript, Apr 13, 1988",
+          "story": {
+            "articleId": "1988-04-13-4",
+            "editionDate": "1988-04-13",
+            "headline": "This is where the Stuyvesant fountain stood"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sanborn-hall",
+      "name": "Sanborn Hall",
+      "shortName": "Sanborn",
+      "kind": "building",
+      "coordinates": {
+        "x": 0.524,
+        "y": 0.4716
+      },
+      "yearBuilt": 1909,
+      "shortDescription": "Home of OWU's music school since 1909.",
+      "longDescription": "Anna Sanborn Clason, Class of 1859, gave it in memory of her mother and her brother. Music has filled it ever since. In 1980 the school grew into Presser Hall, an addition named for Theodore Presser, who started OWU's music school in the 1870s.",
+      "tags": [
+        "music",
+        "academic",
+        "historic"
+      ],
+      "sources": [
+        {
+          "label": "OWU historic sites",
+          "href": "https://www.owu.edu/about/history-traditions/historic-sites/"
+        },
+        {
+          "label": "OWU style guide",
+          "href": "https://www.owu.edu/about/offices-services-directory/marketing-communications/ohio-wesleyan-brand/writing-style-guide/"
+        },
+        {
+          "label": "The Transcript, Oct 16, 1980",
+          "story": {
+            "articleId": "1980-10-16-19",
+            "editionDate": "1980-10-16",
+            "headline": "Music program grows with Presser addition"
+          }
+        }
+      ]
+    },
+    {
+      "id": "edwards-gym",
+      "name": "Edwards Gymnasium",
+      "shortName": "Edwards Gym",
+      "kind": "building",
+      "coordinates": {
+        "x": 0.8672,
+        "y": 0.5857
+      },
+      "yearBuilt": 1905,
+      "shortDescription": "The 1905 gym where Bishops basketball began.",
+      "longDescription": "Named for trustee John Edwards and dedicated in February 1906, it was home to OWU's first varsity basketball team, which started playing before the building was even finished. It hosted Ohio's high-school basketball championships into the 1930s. In the 1970s the Branch Rickey center went up beside it.",
+      "tags": [
+        "athletics",
+        "historic"
+      ],
+      "sources": [
+        {
+          "label": "Pride of the Bishops",
+          "href": "https://prideofthebishops.owu.edu/?p=1696"
+        },
+        {
+          "label": "National Register nomination",
+          "href": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/64000639_text"
+        },
+        {
+          "label": "The Transcript, Jan 10, 1974",
+          "story": {
+            "articleId": "1974-01-10-4",
+            "editionDate": "1974-01-10",
+            "headline": "June 30th Goal Set For New Gym Fund"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sturges-hall",
+      "name": "Sturges Hall",
+      "shortName": "Sturges",
+      "kind": "building",
+      "coordinates": {
+        "x": 0.8517,
+        "y": 0.5489
+      },
+      "yearBuilt": 1855,
+      "shortDescription": "OWU's first library, built for 7,000 donated books.",
+      "longDescription": "William Sturges gave the books, and the brick hall rose beside Elliott, its near twin in style. It was the library until Slocum opened in 1898, and it has held classrooms and offices since.",
+      "tags": [
+        "founding",
+        "historic",
+        "academic",
+        "library",
+        "national-register"
+      ],
+      "sources": [
+        {
+          "label": "OWU historic sites",
+          "href": "https://www.owu.edu/about/history-traditions/historic-sites/"
+        },
+        {
+          "label": "The Transcript, Oct 9, 1980",
+          "story": {
+            "articleId": "1980-10-09-19",
+            "editionDate": "1980-10-09",
+            "headline": "3 OWU Buildings Listed As Architectural Landmarks"
+          }
+        },
+        {
+          "label": "National Register nomination",
+          "href": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/64000639_text"
+        }
+      ]
+    },
+    {
+      "id": "slocum-library",
+      "name": "Slocum Library",
+      "shortName": "Slocum",
+      "kind": "building",
+      "coordinates": {
+        "x": 0.8384,
+        "y": 0.5207
+      },
+      "yearBuilt": 1898,
+      "shortDescription": "The library under a ceiling of glass portraits.",
+      "longDescription": "Named for Dr. Charles Elihu Slocum of Defiance, Ohio, it was the university library from 1898 until Beeghly opened in 1966. President Bashford visited more than 40 libraries to help design it. Its glass ceiling holds 18 portraits, Lincoln, Shakespeare and Beethoven among them.",
+      "tags": [
+        "historic",
+        "academic",
+        "library"
+      ],
+      "sources": [
+        {
+          "label": "OWU news: Slocum Hall",
+          "href": "https://www.owu.edu/news-media/details/slocum-hall/"
+        },
+        {
+          "label": "OWU historic sites",
+          "href": "https://www.owu.edu/about/history-traditions/historic-sites/"
+        }
+      ]
+    },
+    {
+      "id": "gray-chapel",
+      "name": "Gray Chapel",
+      "shortName": "Gray Chapel",
+      "kind": "building",
+      "coordinates": {
+        "x": 0.818,
+        "y": 0.478
+      },
+      "yearBuilt": 1893,
+      "note": "The map's lettering says 1891; the hall was dedicated in 1893.",
+      "shortDescription": "The great hall under the 148-foot tower.",
+      "longDescription": "Gray Chapel fills the heart of University Hall, dedicated in June 1893 and named for David Gray, an Ohio pioneer minister. Speakers and performers from Louis Armstrong to Joe Biden have crowded its stage. Since 1980 it has held a Klais pipe organ of more than 4,600 pipes, and its spire inspired alumnus Richard North Patterson's novel The Spire.",
+      "tags": [
+        "landmark",
+        "arts",
+        "music",
+        "speakers"
+      ],
+      "sources": [
+        {
+          "label": "1808 Delaware",
+          "href": "https://1808delaware.com/history-tourism/a-look-back-owu-dedicates-gray-chapel-june-1893/"
+        },
+        {
+          "label": "OWU style guide",
+          "href": "https://www.owu.edu/about/offices-services-directory/marketing-communications/ohio-wesleyan-brand/writing-style-guide/"
+        },
+        {
+          "label": "OWU historic sites",
+          "href": "https://www.owu.edu/about/history-traditions/historic-sites/"
+        }
+      ]
+    },
+    {
+      "id": "merrick-hall",
+      "name": "Merrick Hall",
+      "shortName": "Merrick",
+      "kind": "building",
+      "coordinates": {
+        "x": 0.853,
+        "y": 0.4626
+      },
+      "yearBuilt": 1873,
+      "note": "The map's lettering says 1889; the hall was finished in 1873.",
+      "shortDescription": "A blue-limestone science hall that slept for 30 years.",
+      "longDescription": "Named for President Frederick Merrick, it was first called Science Hall, with the sciences below and a natural-history museum on the third floor. It stood empty from the mid-1980s, as the paper reported in 2006, until an $8 million gift reopened it in 2015.",
+      "tags": [
+        "historic",
+        "academic",
+        "science"
+      ],
+      "sources": [
+        {
+          "label": "The Transcript, Apr 20, 2006",
+          "story": {
+            "articleId": "2006-04-20-23",
+            "editionDate": "2006-04-20",
+            "headline": "Historic Merrick, Vacant Since '80s, to Be Renovated"
+          }
+        },
+        {
+          "label": "OWU news: Merrick Hall",
+          "href": "https://owu.edu/news-media/details/merrick-hall-history"
+        },
+        {
+          "label": "OWU historic sites",
+          "href": "https://www.owu.edu/about/history-traditions/historic-sites/"
+        }
+      ]
+    },
+    {
+      "id": "edgar-hall",
+      "name": "Edgar Hall",
+      "shortName": "Edgar",
+      "kind": "building",
+      "coordinates": {
+        "x": 0.788,
+        "y": 0.4364
+      },
+      "yearBuilt": 1910,
+      "yearAcquired": 1928,
+      "shortDescription": "A factory turned college hall.",
+      "longDescription": "It went up in 1910 as the Delaware Underwear Company's factory, known around town as “the Panty Factory.” In 1928 Edwin Edgar, Class of 1894, and his wife Elizabeth gave $143,500 to buy it for the university, which is why the map labels it the Alumni Office. Its basement later held the Air Force ROTC rifle range.",
+      "tags": [
+        "historic",
+        "academic"
+      ],
+      "sources": [
+        {
+          "label": "Delaware County Historian, 2016",
+          "href": "https://delawareohiohistory.org/wp-content/uploads/2016/01/DCHSspring2016color.pdf"
+        }
+      ]
+    },
+    {
+      "id": "student-observatory",
+      "name": "Student Observatory",
+      "shortName": "Observatory",
+      "kind": "building",
+      "coordinates": {
+        "x": 0.5461,
+        "y": 0.5159
+      },
+      "yearBuilt": 1896,
+      "shortDescription": "OWU's first observatory, older than Perkins.",
+      "longDescription": "Hiram Perkins, his wife and his sister paid for it, and it was first called the Perkins Astronomical Observatory, decades before the big Perkins Observatory south of town. Its telescope dates from about 1897; in 1980 a student spent more than 250 hours rebuilding it and painted it bright blue. Students rescued the building itself from disrepair in the 1980s.",
+      "tags": [
+        "science",
+        "historic",
+        "astronomy"
+      ],
+      "sources": [
+        {
+          "label": "OWU historic sites",
+          "href": "https://www.owu.edu/about/history-traditions/historic-sites/"
+        },
+        {
+          "label": "The Transcript, Oct 30, 1980",
+          "story": {
+            "articleId": "1980-10-30-32",
+            "editionDate": "1980-10-30",
+            "headline": "80-year-old telescope refurbished by Decker"
+          }
+        },
+        {
+          "label": "Delaware County Historical Society",
+          "href": "https://www.delawareohiohistory.org/history/landmark-owu-student-observatory/"
+        }
+      ]
+    },
+    {
+      "id": "selby-stadium",
+      "name": "Selby Stadium",
+      "shortName": "Selby",
+      "kind": "building",
+      "coordinates": {
+        "x": 0.9275,
+        "y": 0.411
+      },
+      "yearBuilt": 1929,
+      "shortDescription": "Coach Gauthier's stadium, opened with a 52–0 win.",
+      "longDescription": "George D. Selby's four sons gave $100,000 of its $160,000 cost, and Coach George Gauthier designed it. The first game, on September 18, 1929, beat Marietta 52–0 before 9,000 fans. All 9,100 seats sit between the 15-yard lines. OWU believes it is the oldest US stadium built to Olympic specifications still in its original form.",
+      "tags": [
+        "athletics",
+        "historic",
+        "national-register"
+      ],
+      "sources": [
+        {
+          "label": "OWU athletics: Selby Stadium",
+          "href": "https://www.owu.edu/athletics/athletics-fitness-facilities/selby-stadium/"
+        },
+        {
+          "label": "The Transcript, May 25, 1955",
+          "story": {
+            "articleId": "1955-05-25-11",
+            "editionDate": "1955-05-25",
+            "headline": "Little Giant Ends Successful 34 Years Service Career"
+          }
+        }
+      ]
+    },
+    {
+      "id": "monnett-hall",
+      "name": "Monnett Hall",
+      "shortName": "Monnett",
+      "kind": "building",
+      "coordinates": {
+        "x": 0.4855,
+        "y": 0.453
+      },
+      "yearBuilt": 1857,
+      "yearGone": 1978,
+      "note": "The map's lettering says 1855; the Female College moved in in 1857.",
+      "shortDescription": "Home of the Ohio Wesleyan Female College, gone since 1978.",
+      "longDescription": "Mary Monnett's gift built it for the Female College, which merged with OWU in 1877; after that it was the main women's dorm. The city closed it in 1968 as a fire hazard, and it was torn down in 1978. Its stained glass and Mary Monnett's portrait now hang in the alumni center.",
+      "tags": [
+        "residence",
+        "historic",
+        "women"
+      ],
+      "sources": [
+        {
+          "label": "The Transcript, May 6, 1982",
+          "story": {
+            "articleId": "1982-05-06-50",
+            "editionDate": "1982-05-06",
+            "headline": "Monnett... A Tradition Liveson"
+          }
+        },
+        {
+          "label": "OWU Magazine, 2018",
+          "href": "https://www.owu.edu/news-media/owu-magazine/fall-2018/monnett-legacy/"
+        },
+        {
+          "label": "OWU history",
+          "href": "https://owu.edu/about/history-traditions/"
+        }
+      ]
+    },
+    {
+      "id": "austin-hall",
+      "name": "Austin Hall",
+      "shortName": "Austin",
+      "kind": "building",
+      "coordinates": {
+        "x": 0.4786,
+        "y": 0.4159
+      },
+      "yearBuilt": 1923,
+      "note": "The map's lettering says 1924; it was built in 1923.",
+      "shortDescription": "A women's residence hall for 230, next door to Monnett.",
+      "longDescription": "Built in 1923 and named for Dean Cyrus B. Austin, Class of 1879, it housed 230 women. By 1980 the paper wrote that the “luxury of Austin” was gone. It became apartments in 1988, and OWU has since sold it.",
+      "tags": [
+        "residence",
+        "historic",
+        "women"
+      ],
+      "sources": [
+        {
+          "label": "The Transcript, Jan 31, 1980",
+          "story": {
+            "articleId": "1980-01-31-0",
+            "editionDate": "1980-01-31",
+            "headline": "Luxury of Austin gone, condition declines"
+          }
+        },
+        {
+          "label": "National Register nomination",
+          "href": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/64000639_text"
+        },
+        {
+          "label": "OWU Magazine, 2019",
+          "href": "https://www.owu.edu/news-media/owu-magazine/winter-2019/austin-manor-sale-allows-for-campus-improvements/"
+        }
+      ]
+    },
+    {
+      "id": "gauthier-home",
+      "name": "Coach Gauthier's Home",
+      "shortName": "Gauthier",
+      "kind": "place",
+      "coordinates": {
+        "x": 0.4282,
+        "y": 0.3017
+      },
+      "shortDescription": "Where “the Little Giant” lived: George Gauthier, coach for 34 years.",
+      "longDescription": "Gauthier came to OWU in 1921, coached football for 26 seasons, ran its athletics for 34 years and designed Selby Stadium. When he retired in 1955 the paper called him the Little Giant. The map draws him outside his house, waving a W.",
+      "tags": [
+        "athletics",
+        "people",
+        "coach"
+      ],
+      "sources": [
+        {
+          "label": "Pride of the Bishops",
+          "href": "https://prideofthebishops.owu.edu/?p=736"
+        },
+        {
+          "label": "The Transcript, May 25, 1955",
+          "story": {
+            "articleId": "1955-05-25-11",
+            "editionDate": "1955-05-25",
+            "headline": "Little Giant Ends Successful 34 Years Service Career"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lyon-art-hall",
+      "name": "Lyon Art Hall",
+      "shortName": "Lyon",
+      "kind": "building",
+      "coordinates": {
+        "x": 0.5379,
+        "y": 0.4298
+      },
+      "yearBuilt": 1854,
+      "note": "The map's lettering says 1855; the house was built in 1854.",
+      "shortDescription": "A blue-limestone castle that was OWU's art hall.",
+      "longDescription": "George W. Campbell built it as his house in 1854. After his death it was bought for OWU in the name of Dr. Aaron J. Lyons and was the art hall for about 70 years. It left OWU in 1969 and is now the Arts Castle, Delaware's community arts center.",
+      "tags": [
+        "arts",
+        "historic"
+      ],
+      "sources": [
+        {
+          "label": "The Arts Castle",
+          "href": "https://www.artscastle.org/self-guided-tour/"
+        }
+      ]
+    },
+    {
+      "id": "greek-row",
+      "name": "Greek Row",
+      "shortName": "Greek Row",
+      "kind": "place",
+      "coordinates": {
+        "x": 0.614,
+        "y": 0.4122
+      },
+      "shortDescription": "Two dozen fraternity and sorority houses, lettered one by one.",
+      "longDescription": "The map packs the blocks around Central Avenue and Washington Street with chapter houses: Phi Delt, Phi Gam, Sigma Phi Epsilon, Kappa Kappa Gamma, Delta Delta Delta, Pi Beta Phi, Chi Omega and more. The paper followed Greek life for decades, from rush and Hell Week to pie-eating at the Greek Olympics.",
+      "tags": [
+        "greek",
+        "student-life",
+        "residence"
+      ],
+      "sources": []
+    },
+    {
+      "id": "buns",
+      "name": "Bun's",
+      "shortName": "Bun's",
+      "kind": "place",
+      "coordinates": {
+        "x": 0.7083,
+        "y": 0.3505
+      },
+      "shortDescription": "The downtown bakery turned restaurant, there since 1864.",
+      "longDescription": "It began in 1864 as the Hoffman family's bakery; “Bun” was a baker's nickname. The map marks it with a giant hamburger. An arson fire closed it in 2002, and it reopened two years later.",
+      "tags": [
+        "town",
+        "food"
+      ],
+      "sources": [
+        {
+          "label": "Delaware County Historical Society",
+          "href": "https://www.delawareohiohistory.org/?p=345157"
+        }
+      ]
+    },
+    {
+      "id": "strand-theater",
+      "name": "The Strand",
+      "shortName": "Strand",
+      "kind": "place",
+      "coordinates": {
+        "x": 0.7727,
+        "y": 0.3429
+      },
+      "shortDescription": "Delaware's movie house since 1916.",
+      "longDescription": "Henry Bieberson Jr. opened it on April 10, 1916, and it is among the ten longest-running movie theaters in the country. For generations of OWU students it was the place to see a film downtown.",
+      "tags": [
+        "town",
+        "movies"
+      ],
+      "sources": [
+        {
+          "label": "Delaware County Historian, 2016",
+          "href": "https://delawareohiohistory.org/wp-content/uploads/2016/01/DCHSspring2016color.pdf"
+        }
+      ]
+    },
+    {
+      "id": "transcript-office",
+      "name": "The Transcript & Le Bijou",
+      "shortName": "Transcript",
+      "kind": "place",
+      "coordinates": {
+        "x": 0.7924,
+        "y": 0.551
+      },
+      "shortDescription": "Where this newspaper, and the yearbook, were made.",
+      "longDescription": "The Transcript began in 1867 as the Western Collegian and has gone by its current name since 1972. Le Bijou is OWU's yearbook. The map draws a newsboy outside the office, shouting “Wuxtra!”",
+      "tags": [
+        "transcript",
+        "student-life"
+      ],
+      "sources": [
+        {
+          "label": "The Transcript's history",
+          "href": "https://owutranscript.com/?p=3157"
+        }
+      ]
+    },
+    {
+      "id": "sulphur-spring",
+      "name": "Sulphur Spring",
+      "shortName": "Sulphur Spring",
+      "kind": "place",
+      "coordinates": {
+        "x": 0.864,
+        "y": 0.4335
+      },
+      "shortDescription": "The spring that started it all.",
+      "longDescription": "Its waters drew 1830s visitors to the Mansion House hotel, which became Elliott Hall and OWU's first building. Legend says Rutherford B. Hayes met Lucy Webb here. From the 1920s, freshmen caught without their beanies were dunked in it. It is capped now and rarely flows.",
+      "tags": [
+        "founding",
+        "traditions"
+      ],
+      "sources": [
+        {
+          "label": "OWU Magazine, 2020",
+          "href": "https://www.owu.edu/alumni-family-friends/owu-magazine/winter-2020/healing-romancing-dunking-for-200-years-at-sulphur-spring/"
+        }
+      ]
+    },
+    {
+      "id": "branch-rickey-field",
+      "name": "Branch Rickey",
+      "shortName": "Rickey",
+      "kind": "place",
+      "coordinates": {
+        "x": 0.946,
+        "y": 0.5892
+      },
+      "shortDescription": "OWU's most famous alumnus, drawn at the ball field.",
+      "longDescription": "Rickey graduated in 1904 and coached OWU baseball while still a student. When a hotel turned away his Black catcher, Charles Thomas, Rickey took him into his own room, a story he told for the rest of his life; later, running the Brooklyn Dodgers, he signed Jackie Robinson. The map draws him with a St. Louis Cardinal, the club he ran in 1936, saying “me an' Diz an' Paul,” the Dean brothers who pitched for it.",
+      "tags": [
+        "people",
+        "athletics",
+        "baseball"
+      ],
+      "sources": [
+        {
+          "label": "OWU: Branch Rickey",
+          "href": "https://www.owu.edu/about/history-traditions/branch-rickey/"
+        },
+        {
+          "label": "Pride of the Bishops",
+          "href": "https://prideofthebishops.owu.edu/?p=1693"
+        }
+      ]
+    },
+    {
+      "id": "perkins-sign",
+      "name": "Perkins Observatory",
+      "shortName": "Perkins",
+      "kind": "place",
+      "coordinates": {
+        "x": 0.8809,
+        "y": 0.6187
+      },
+      "shortDescription": "The sign pointing to the great telescope south of town.",
+      "longDescription": "Hiram Perkins's observatory got its 69-inch mirror in 1931, then the third-largest in the world. The telescope moved to Arizona's Lowell Observatory in 1961, and the mirror came home in 1999. Perkins himself was 6-foot-4 and 97 pounds, too thin for the Union Army.",
+      "tags": [
+        "science",
+        "astronomy"
+      ],
+      "sources": [
+        {
+          "label": "OWU: Perkins Observatory history",
+          "href": "https://owu.edu/about/offices-services-directory/perkins-observatory/history"
+        }
+      ]
+    },
+    {
+      "id": "tug-of-war",
+      "name": "Frosh vs. Sophs",
+      "shortName": "Frosh vs. Sophs",
+      "kind": "place",
+      "coordinates": {
+        "x": 0.7442,
+        "y": 0.1776
+      },
+      "shortDescription": "The yearly freshman–sophomore tug-of-war.",
+      "longDescription": "From the late 1880s into the 1960s, freshmen and sophomores pulled a rope across the water, and the losers got soaked: Delaware Run, nicknamed Dishwater Run, in the early years, and the Olentangy River by 1950, the Transcript reported. Win, and the freshmen could take off their beanies, called dinks.",
+      "tags": [
+        "traditions",
+        "student-life"
+      ],
+      "sources": [
+        {
+          "label": "The Transcript, Nov 8, 1950",
+          "story": {
+            "articleId": "1950-11-08-3",
+            "editionDate": "1950-11-08",
+            "headline": "Heavens And Freshmen Make Sophomores Wet"
+          }
+        },
+        {
+          "label": "Delaware County Historian, 2016",
+          "href": "https://delawareohiohistory.org/wp-content/uploads/2016/01/DCHSspring2016color.pdf"
+        },
+        {
+          "label": "OWU Magazine, 2020",
+          "href": "https://www.owu.edu/alumni-family-friends/owu-magazine/winter-2020/healing-romancing-dunking-for-200-years-at-sulphur-spring/"
+        }
+      ]
+    }
+  ]
 }

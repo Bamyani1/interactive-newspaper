@@ -1,203 +1,151 @@
 /**
- * TourContext Unit Tests
- *
- * Tests for guided tour state management, navigation, and animations.
+ * TourContext: a tour taken at the reader's pace, with a game per stop,
+ * a score and a passport.
  */
 
+import { useEffect } from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, act } from "@testing-library/react";
 import { TourProvider, useTour } from "@/features/campus-map/context/TourContext";
-import { ReactNode } from "react";
+import { TOURS, type Game } from "@/features/campus-map/lib/tours";
 
-// Mock GSAP
-vi.mock("gsap", () => ({
-  gsap: {
-    to: vi.fn(() => ({
-      kill: vi.fn(),
-      pause: vi.fn(),
-      resume: vi.fn(),
-    })),
-  },
-}));
+vi.mock("gsap", () => ({ gsap: { to: vi.fn(() => ({ kill: vi.fn() })) } }));
+vi.mock("@vercel/analytics", () => ({ track: vi.fn() }));
 
-// Mock OpenSeadragon viewport
-const mockViewport = {
-  getCenter: vi.fn(() => ({ x: 0.5, y: 0.5 })),
-  getZoom: vi.fn(() => 1),
-  panTo: vi.fn(),
-  zoomTo: vi.fn(),
-  goHome: vi.fn(),
-};
+const tour = TOURS[0];
 
-const mockViewer = {
-  viewport: mockViewport,
-};
-
-// Test component that exposes tour context
-function TestConsumer() {
-  const tour = useTour();
-
+let api: ReturnType<typeof useTour>;
+function Probe() {
+  const value = useTour();
+  useEffect(() => {
+    api = value;
+  });
   return (
     <div>
-      <button onClick={() => tour.startTour("founding-walk")}>Start Tour</button>
-      <button onClick={() => tour.nextStop()}>Next</button>
-      <button onClick={() => tour.prevStop()}>Prev</button>
-      <button onClick={() => tour.pauseTour()}>Pause</button>
-      <button onClick={() => tour.resumeTour()}>Resume</button>
-      <button onClick={() => tour.exitTour()}>Exit</button>
-      <button onClick={() => tour.setViewer(mockViewer as unknown as Parameters<typeof tour.setViewer>[0])}>Set Viewer</button>
-
-      <div data-testid="tour-status">{tour.activeTour ? "Active" : "Inactive"}</div>
-      <div data-testid="current-stop">{tour.currentStopIndex}</div>
-      <div data-testid="is-playing">{tour.isPlaying ? "Playing" : "Not Playing"}</div>
-      <div data-testid="is-paused">{tour.isPaused ? "Paused" : "Not Paused"}</div>
-      <div data-testid="tours-count">{tour.tours.length}</div>
+      <div data-testid="tour">{value.activeTour?.id ?? "none"}</div>
+      <div data-testid="stop">{value.currentStopIndex}</div>
+      <div data-testid="score">{value.score}</div>
+      <div data-testid="finished">{String(value.finished)}</div>
     </div>
   );
 }
 
-function renderWithProvider(ui: ReactNode) {
-  return render(<TourProvider>{ui}</TourProvider>);
+function setup() {
+  render(
+    <TourProvider>
+      <Probe />
+    </TourProvider>
+  );
+  act(() => api.startTour(tour.id));
+}
+
+/** A right answer, and a wrong one, for a stop's game */
+function answers(g: Game): { right: () => void; wrong: () => void } {
+  if (g.type === "spot") {
+    const { x, y, r } = g.target;
+    return { right: () => api.tap(x, y), wrong: () => api.tap(x + r * 3, y) };
+  }
+  if (g.type === "truefalse") return { right: () => api.answer(g.answer), wrong: () => api.answer(!g.answer) };
+  if (g.type === "year") {
+    const other = g.options.find((o) => o !== g.answer)!;
+    return { right: () => api.answer(g.answer), wrong: () => api.answer(other) };
+  }
+  return { right: () => api.answer(g.answer), wrong: () => api.answer((g.answer + 1) % g.options.length) };
 }
 
 describe("TourContext", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
+  beforeEach(() => localStorage.clear());
+
+  it("starts with no tour", () => {
+    render(
+      <TourProvider>
+        <Probe />
+      </TourProvider>
+    );
+    expect(screen.getByTestId("tour")).toHaveTextContent("none");
+    expect(api.tours.length).toBeGreaterThan(0);
   });
 
-  describe("Initial State", () => {
-    it("provides tours data from JSON", () => {
-      renderWithProvider(<TestConsumer />);
-
-      const toursCount = screen.getByTestId("tours-count");
-      expect(parseInt(toursCount.textContent || "0")).toBeGreaterThan(0);
-    });
-
-    it("starts with no active tour", () => {
-      renderWithProvider(<TestConsumer />);
-
-      expect(screen.getByTestId("tour-status")).toHaveTextContent("Inactive");
-      expect(screen.getByTestId("is-playing")).toHaveTextContent("Not Playing");
-    });
-
-    it("starts at stop index 0", () => {
-      renderWithProvider(<TestConsumer />);
-
-      expect(screen.getByTestId("current-stop")).toHaveTextContent("0");
-    });
+  it("starts a tour at its first stop and closes the menu", () => {
+    render(
+      <TourProvider>
+        <Probe />
+      </TourProvider>
+    );
+    act(() => api.setMenuOpen(true));
+    act(() => api.startTour(tour.id));
+    expect(screen.getByTestId("tour")).toHaveTextContent(tour.id);
+    expect(screen.getByTestId("stop")).toHaveTextContent("0");
+    expect(api.menuOpen).toBe(false);
   });
 
-  describe("Starting Tour", () => {
-    it("activates tour when startTour is called", () => {
-      renderWithProvider(<TestConsumer />);
-
-      fireEvent.click(screen.getByText("Start Tour"));
-
-      expect(screen.getByTestId("tour-status")).toHaveTextContent("Active");
-      expect(screen.getByTestId("is-playing")).toHaveTextContent("Playing");
-    });
-
-    it("resets to stop 0 when starting new tour", () => {
-      renderWithProvider(<TestConsumer />);
-
-      fireEvent.click(screen.getByText("Start Tour"));
-
-      expect(screen.getByTestId("current-stop")).toHaveTextContent("0");
-    });
+  it("moves between stops at the reader's pace, never past the ends", () => {
+    setup();
+    act(() => api.prevStop());
+    expect(screen.getByTestId("stop")).toHaveTextContent("0");
+    act(() => api.nextStop());
+    expect(screen.getByTestId("stop")).toHaveTextContent("1");
+    act(() => api.goToStop(99));
+    expect(screen.getByTestId("stop")).toHaveTextContent(String(tour.stops.length - 1));
   });
 
-  describe("Navigation", () => {
-    it("advances to next stop", () => {
-      renderWithProvider(<TestConsumer />);
-
-      fireEvent.click(screen.getByText("Start Tour"));
-      fireEvent.click(screen.getByText("Next"));
-
-      expect(screen.getByTestId("current-stop")).toHaveTextContent("1");
-    });
-
-    it("goes back to previous stop", () => {
-      renderWithProvider(<TestConsumer />);
-
-      fireEvent.click(screen.getByText("Start Tour"));
-      fireEvent.click(screen.getByText("Next"));
-      fireEvent.click(screen.getByText("Prev"));
-
-      expect(screen.getByTestId("current-stop")).toHaveTextContent("0");
-    });
-
-    it("does not go below stop 0", () => {
-      renderWithProvider(<TestConsumer />);
-
-      fireEvent.click(screen.getByText("Start Tour"));
-      fireEvent.click(screen.getByText("Prev"));
-
-      expect(screen.getByTestId("current-stop")).toHaveTextContent("0");
-    });
+  it("scores a right answer once, and takes no second answer", () => {
+    setup();
+    const a = answers(tour.stops[0].game);
+    act(() => a.right());
+    expect(screen.getByTestId("score")).toHaveTextContent("1");
+    if (tour.stops[0].game.type !== "spot") {
+      act(() => a.wrong());
+      expect(api.results[0].correct).toBe(true);
+    }
   });
 
-  describe("Pause/Resume", () => {
-    it("pauses the tour", () => {
-      renderWithProvider(<TestConsumer />);
-
-      fireEvent.click(screen.getByText("Start Tour"));
-      fireEvent.click(screen.getByText("Pause"));
-
-      expect(screen.getByTestId("is-paused")).toHaveTextContent("Paused");
-    });
-
-    it("resumes the tour", () => {
-      renderWithProvider(<TestConsumer />);
-
-      fireEvent.click(screen.getByText("Start Tour"));
-      fireEvent.click(screen.getByText("Pause"));
-      fireEvent.click(screen.getByText("Resume"));
-
-      expect(screen.getByTestId("is-paused")).toHaveTextContent("Not Paused");
-    });
+  it("gives a spot-it game three taps, then stops taking them", () => {
+    setup();
+    const i = tour.stops.findIndex((s) => s.game.type === "spot");
+    if (i < 0) return;
+    act(() => api.goToStop(i));
+    const a = answers(tour.stops[i].game);
+    act(() => a.wrong());
+    act(() => a.wrong());
+    act(() => a.wrong());
+    act(() => a.right());
+    expect(api.results[i].taps).toHaveLength(3);
+    expect(api.results[i].correct).toBe(false);
   });
 
-  describe("Exit Tour", () => {
-    it("deactivates tour on exit", () => {
-      renderWithProvider(<TestConsumer />);
-
-      fireEvent.click(screen.getByText("Start Tour"));
-      fireEvent.click(screen.getByText("Exit"));
-
-      expect(screen.getByTestId("tour-status")).toHaveTextContent("Inactive");
-      expect(screen.getByTestId("is-playing")).toHaveTextContent("Not Playing");
-    });
-
-    it("resets stop index on exit", () => {
-      renderWithProvider(<TestConsumer />);
-
-      fireEvent.click(screen.getByText("Start Tour"));
-      fireEvent.click(screen.getByText("Next"));
-      fireEvent.click(screen.getByText("Exit"));
-
-      expect(screen.getByTestId("current-stop")).toHaveTextContent("0");
-    });
+  it("stamps the passport at the end and remembers the best score", () => {
+    setup();
+    act(() => answers(tour.stops[0].game).right());
+    for (let i = 0; i < tour.stops.length; i++) act(() => api.nextStop());
+    expect(screen.getByTestId("finished")).toHaveTextContent("true");
+    expect(api.passport[tour.id]).toMatchObject({ score: 1, of: tour.stops.length });
+    expect(JSON.parse(localStorage.getItem("campus-map-passport")!)[tour.id].score).toBe(1);
   });
 
-  describe("Viewer Integration", () => {
-    it("accepts viewer instance via setViewer", () => {
-      renderWithProvider(<TestConsumer />);
+  it("leaves the tour and clears its answers", () => {
+    setup();
+    act(() => answers(tour.stops[0].game).right());
+    act(() => api.exitTour());
+    expect(screen.getByTestId("tour")).toHaveTextContent("none");
+    expect(screen.getByTestId("score")).toHaveTextContent("0");
+  });
 
-      // Should not throw
-      fireEvent.click(screen.getByText("Set Viewer"));
-    });
+  it("steps with the arrow keys and leaves with Escape", () => {
+    setup();
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(screen.getByTestId("stop")).toHaveTextContent("1");
+    fireEvent.keyDown(window, { key: "ArrowLeft" });
+    expect(screen.getByTestId("stop")).toHaveTextContent("0");
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.getByTestId("tour")).toHaveTextContent("none");
   });
 });
 
-describe("useTour Hook", () => {
-  it("throws error when used outside provider", () => {
-    // Suppress console.error for this test
+describe("useTour", () => {
+  it("needs a TourProvider", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
-
-    expect(() => {
-      render(<TestConsumer />);
-    }).toThrow("useTour must be used within a TourProvider");
-
+    expect(() => render(<Probe />)).toThrow("useTour must be used within a TourProvider");
     spy.mockRestore();
   });
 });

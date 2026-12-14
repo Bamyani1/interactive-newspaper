@@ -45,8 +45,9 @@
   line-height: 1.5;
 }
 
-.main button,
-.main input {
+/* zero specificity, so any component's own colours win */
+:where(.main) button,
+:where(.main) input {
   font: inherit;
   color: inherit;
 }
@@ -151,4 +152,42 @@
   .bottomRight {
     display: none; /* pinch to zoom */
   }
+}
+
+/* ---------- more to see: the year slider and the since-1936 list ---------- */
+.bottomLeft {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.extras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.extra {
+  padding: 0.4rem 0.85rem 0.45rem;
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 1.6px var(--ink),
+    var(--shadow-card);
+  font-family: var(--font-caps), serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.extra:hover {
+  background: #f6d9a8;
+}
+
+.extra[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
 }

@@ -155,4 +155,34 @@ describe("buildStoriesFile", () => {
     expect(next.buildings["gray-chapel"].stories.map((s) => s.articleId)).toEqual(["y"]);
     expect(next.model).toBe("claude-haiku-5-5");
   });
+
+  it("with only, picks just those entries and leaves every other list as it was", () => {
+    const kept = {
+      stories: [
+        {
+          articleId: "old",
+          editionDate: "1955-01-01",
+          headline: "Reviewed story",
+          kind: "about" as const,
+          reason: "Kept from the reviewed run.",
+        },
+      ],
+      excluded: ["gone"],
+      photo: null,
+    };
+    const previous = { generatedAt: null, model: null, buildings: { "gray-chapel": kept } };
+    const next = buildStoriesFile(
+      previous,
+      {
+        "gray-chapel": [candidate("new-gc", "1990-01-01")],
+        "austin-hall": [candidate("new-a", "1970-01-01", { building_id: "austin-hall" })],
+      },
+      "claude-haiku-5-5",
+      "2026-12-14T00:00:00.000Z",
+      ["austin-hall"]
+    );
+    expect(next.buildings["gray-chapel"]).toEqual(kept);
+    expect(next.buildings["austin-hall"].stories.map((s) => s.articleId)).toEqual(["new-a"]);
+    expect(next.buildings["beeghly-library"]).toEqual({ stories: [], excluded: [], photo: null });
+  });
 });

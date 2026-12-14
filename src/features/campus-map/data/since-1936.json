@@ -1,0 +1,210 @@
+{
+  "buildings": [
+    {
+      "id": "bashford-hall",
+      "name": "Bashford Hall",
+      "shortName": "Bashford",
+      "yearBuilt": 1956,
+      "yearGone": 2025,
+      "shortDescription": "A 1950s residence hall, later an intercultural center.",
+      "longDescription": "Bashford Hall went up in the 1950s as housing and later served as the Bashford Intercultural Center. It came down in 2025, paid for by a state grant, and its site became green space.",
+      "tags": [
+        "residence"
+      ],
+      "sources": [
+        {
+          "label": "OWU news",
+          "href": "https://www.owu.edu/news-media/details/improving-owu/"
+        }
+      ],
+      "kind": "since",
+      "note": "Built after the 1936 map was drawn."
+    },
+    {
+      "id": "thomson-hall",
+      "name": "Thomson Hall",
+      "shortName": "Thomson",
+      "yearBuilt": 1954,
+      "shortDescription": "A residence hall named for OWU's first president.",
+      "longDescription": "Named for Bishop Edward Thomson, who led OWU from its opening in 1842, Thomson Hall was among the halls OWU built as enrollment grew after World War II.",
+      "tags": [
+        "residence"
+      ],
+      "sources": [
+        {
+          "label": "OWU style guide",
+          "href": "https://www.owu.edu/about/offices-services-directory/marketing-communications/ohio-wesleyan-brand/writing-style-guide/"
+        }
+      ],
+      "kind": "since",
+      "note": "Built after the 1936 map was drawn."
+    },
+    {
+      "id": "phillips-hall",
+      "name": "Phillips Hall",
+      "shortName": "Phillips",
+      "yearBuilt": 1958,
+      "shortDescription": "The classroom hall beside the Sulphur Spring.",
+      "longDescription": "A gift of Ellis and Kathryn Sisson Phillips, Class of 1901, it was built next to the spring where OWU began. The paper's photographers found the spring “behind Phillips Hall” decades later.",
+      "tags": [
+        "academic"
+      ],
+      "sources": [
+        {
+          "label": "OWU style guide",
+          "href": "https://www.owu.edu/about/offices-services-directory/marketing-communications/ohio-wesleyan-brand/writing-style-guide/"
+        }
+      ],
+      "kind": "since",
+      "note": "Built after the 1936 map was drawn."
+    },
+    {
+      "id": "welch-hall",
+      "name": "Welch Hall",
+      "shortName": "Welch",
+      "yearBuilt": 1963,
+      "shortDescription": "A residence hall on the hill, famous for mud slides.",
+      "longDescription": "Named for Bishop Herbert Welch, OWU's fifth president. In 1981 the paper caught two juniors sliding down the muddy hill in front of it after a rainstorm.",
+      "tags": [
+        "residence"
+      ],
+      "sources": [
+        {
+          "label": "OWU style guide",
+          "href": "https://www.owu.edu/about/offices-services-directory/marketing-communications/ohio-wesleyan-brand/writing-style-guide/"
+        }
+      ],
+      "kind": "since",
+      "note": "Built after the 1936 map was drawn."
+    },
+    {
+      "id": "beeghly-library",
+      "name": "Beeghly Library",
+      "shortName": "Beeghly",
+      "yearBuilt": 1966,
+      "shortDescription": "The library that replaced Slocum, for almost 60 years.",
+      "longDescription": "Named for Leon A. Beeghly, it took over from Slocum in 1966 and served for nearly six decades, long enough to star in its own Transcript comic strip. It closed in 2023 to be rebuilt as the John F. Milligan Library.",
+      "tags": [
+        "library",
+        "academic"
+      ],
+      "sources": [
+        {
+          "label": "OWU style guide",
+          "href": "https://www.owu.edu/about/offices-services-directory/marketing-communications/ohio-wesleyan-brand/writing-style-guide/"
+        },
+        {
+          "label": "OWU news: Slocum Hall",
+          "href": "https://www.owu.edu/news-media/details/slocum-hall/"
+        }
+      ],
+      "kind": "since",
+      "note": "Built after the 1936 map was drawn."
+    },
+    {
+      "id": "smith-hall",
+      "name": "Smith Hall",
+      "shortName": "Smith",
+      "yearBuilt": 1968,
+      "shortDescription": "OWU's first co-ed residence hall.",
+      "longDescription": "Named for President Elden T. Smith, Class of 1932, and Betty Nilson Smith, Class of 1936. It was the first hall at OWU to house men and women under one roof.",
+      "tags": [
+        "residence"
+      ],
+      "sources": [
+        {
+          "label": "OWU news: Smith Hall",
+          "href": "https://owu.edu/news-media/details/smith-hall"
+        },
+        {
+          "label": "OWU style guide",
+          "href": "https://www.owu.edu/about/offices-services-directory/marketing-communications/ohio-wesleyan-brand/writing-style-guide/"
+        }
+      ],
+      "kind": "since",
+      "note": "Built after the 1936 map was drawn."
+    },
+    {
+      "id": "chappelear-drama-center",
+      "name": "Chappelear Drama Center",
+      "shortName": "Chappelear",
+      "yearBuilt": 1972,
+      "shortDescription": "Home of OWU theatre since 1972.",
+      "longDescription": "Named for Mr. and Mrs. Monroe Chappelear, it gave OWU theatre a building of its own.",
+      "tags": [
+        "arts",
+        "theatre"
+      ],
+      "sources": [
+        {
+          "label": "OWU style guide",
+          "href": "https://www.owu.edu/about/offices-services-directory/marketing-communications/ohio-wesleyan-brand/writing-style-guide/"
+        }
+      ],
+      "kind": "since",
+      "note": "Built after the 1936 map was drawn."
+    },
+    {
+      "id": "branch-rickey-arena",
+      "name": "Branch Rickey Arena",
+      "shortName": "Rickey Arena",
+      "yearBuilt": 1976,
+      "shortDescription": "The physical education center named for OWU's most famous alumnus.",
+      "longDescription": "Built beside Edwards Gym and named for Branch Rickey, Class of 1904, it gave OWU basketball a new home. The paper watched its leaky roof get fixed in 1980; it was renovated in 2020.",
+      "tags": [
+        "athletics"
+      ],
+      "sources": [
+        {
+          "label": "OWU style guide",
+          "href": "https://www.owu.edu/about/offices-services-directory/marketing-communications/ohio-wesleyan-brand/writing-style-guide/"
+        }
+      ],
+      "kind": "since",
+      "note": "Built after the 1936 map was drawn."
+    },
+    {
+      "id": "hamilton-williams",
+      "name": "Hamilton-Williams Campus Center",
+      "shortName": "Ham-Wil",
+      "yearBuilt": 1991,
+      "shortDescription": "The campus center everyone calls Ham-Wil.",
+      "longDescription": "Dedicated on September 6, 1991, and named for the mother of David Hamilton Smith, Class of 1953. It holds the dining hall, the bookstore and Peale Chapel, named for Norman Vincent Peale, Class of 1920.",
+      "tags": [
+        "student-life"
+      ],
+      "sources": [
+        {
+          "label": "OWU news: Happy birthday, Ham-Wil",
+          "href": "https://www.owu.edu/news-media/details/happy-birthday-ham-wil/"
+        }
+      ],
+      "kind": "since",
+      "note": "Built after the 1936 map was drawn."
+    },
+    {
+      "id": "science-center",
+      "name": "Schimmel/Conrades Science Center",
+      "shortName": "Science Center",
+      "yearBuilt": 2004,
+      "shortDescription": "The science center that joined the old science halls.",
+      "longDescription": "Biology moved into its first part in 2002, and the center was finished in 2004, joined to Stewart Hall (1966). Its Wetherell wing came from a gift by George and Patsy Conrades and David Wetherell, Class of 1976.",
+      "tags": [
+        "science",
+        "academic"
+      ],
+      "sources": [
+        {
+          "label": "OWU style guide",
+          "href": "https://www.owu.edu/about/offices-services-directory/marketing-communications/ohio-wesleyan-brand/writing-style-guide/"
+        },
+        {
+          "label": "OWU biology history",
+          "href": "https://www.owu.edu/academics/departments-programs/biological-sciences-department/bomi-department-history/"
+        }
+      ],
+      "kind": "since",
+      "note": "Built after the 1936 map was drawn."
+    }
+  ]
+}
