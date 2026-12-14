@@ -52,7 +52,9 @@ test.describe("campus map", () => {
     await page.getByRole("button", { name: /The Founding Walk/ }).click();
     const tour = page.getByRole("region", { name: "Tour: The Founding Walk" });
     await expect(tour.getByText("Stop 1 of 5")).toBeVisible();
-    // the story takes the tour panel's place, and goes back to it
+    // the story takes the tour panel's place, and goes back to it. CI seeds
+    // only three editions, so the stop's edition is answered here
+    await page.route("**/api/editions/*", (route) => route.fulfill({ json: { articles: [] } }));
     await tour.getByRole("button", { name: "Read the whole story" }).click();
     await expect(tour).toBeHidden();
     await page.getByRole("button", { name: "Back to the tour" }).click();
