@@ -192,7 +192,7 @@
    ========================================= */
 
 .cinema-paper {
-  padding: 48px 52px;
+  padding: var(--space-7);
   position: relative;
   overflow: visible;
   filter: drop-shadow(8px 12px 50px rgba(0, 0, 0, 0.45))
@@ -246,13 +246,17 @@
    PAPER CARD — TWO-COLUMN GRID
    ========================================= */
 
+/* Spacing on the paper follows one scale: title to subtitle --space-2,
+   subtitle to rule --space-4, rule to the columns --space-6, a label to its
+   text --space-2, text to the buttons --space-5, buttons to the map row
+   --space-6. */
 .cinema-paper-grid {
   display: grid;
   grid-template-columns: 1fr 1px 1fr;
-  gap: 0 30px;
+  gap: var(--space-5) var(--space-6);
   align-items: stretch;
   max-width: 576px;
-  margin: 10px auto 0;
+  margin: 0 auto;
 }
 
 .cinema-col-brand {
@@ -303,24 +307,66 @@
   gap: var(--space-6);
 }
 
+/* beside each other, the two columns share two lines: their labels start on
+   the first and their buttons sit on the second */
+@media (min-width: 641px) {
+  .cinema-paper-grid {
+    grid-template-rows: auto auto;
+  }
+
+  .cinema-col-brand,
+  .cinema-col-action {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    gap: normal;
+    justify-items: center;
+    align-items: start;
+  }
+
+  .cinema-col-brand {
+    grid-column: 1;
+  }
+
+  .cinema-divider {
+    grid-column: 2;
+    grid-row: 1 / -1;
+  }
+
+  .cinema-col-action {
+    grid-column: 3;
+  }
+
+  .cinema-col-brand .cinema-btn-stamp,
+  .cinema-col-action .cinema-btn {
+    align-self: center;
+    margin-top: 0;
+  }
+
+  .cinema-paper-grid--picker-open {
+    grid-template-rows: auto;
+  }
+}
+
 /* =========================================
    PAPER CARD CONTENT
    ========================================= */
 
 .cinema-masthead {
   text-align: center;
-  padding-bottom: 18px;
+  padding-bottom: var(--space-4);
   border-bottom: 3px solid var(--color-accent);
   max-width: 576px;
-  margin: 0 auto 36px;
+  margin: 0 auto var(--space-6);
 }
 
+/* sized to sit on one line inside the 576px masthead */
 .cinema-title {
   font-family: var(--font-masthead);
-  font-size: 3.2rem;
+  font-size: 2.8rem;
   font-weight: var(--font-bold);
   line-height: var(--leading-none);
-  margin-bottom: 6px;
+  margin-bottom: var(--space-2);
   color: var(--color-text-primary);
 }
 
@@ -375,16 +421,16 @@
    CTA BUTTON
    ========================================= */
 
-/* Chapter-head CTA: Playfair bold upright with a double accent-red
+/* Chapter-head CTA: Newsreader bold upright with a double accent-red
    rule beneath. No box, no fill — just typography plus decorative
    rules. Hover: primary rule extends full-width, secondary rule
    nudges right, text goes accent. */
 .cinema-btn {
   display: inline-flex;
   justify-content: center;
-  align-items: baseline;
+  align-items: center;
   margin-top: auto;
-  padding: 4px 14px 14px;
+  padding: 0 var(--space-4);
   background: transparent;
   color: var(--color-text-primary);
   border: none;
@@ -407,7 +453,7 @@
   content: "";
   position: absolute;
   left: 12%;
-  bottom: 7px;
+  bottom: 3px;
   width: 76%;
   height: 3px;
   background: var(--color-accent);
@@ -421,7 +467,7 @@
   content: "";
   position: absolute;
   left: 32%;
-  bottom: 1px;
+  bottom: -3px;
   width: 40%;
   height: 1.5px;
   background: color-mix(in srgb, var(--color-accent) 75%, transparent);
@@ -473,8 +519,11 @@
 
 /* Dateline stamp — Ask CTA variant. Pressed-ink rectangle with a
    cream inner rim and a 1px misregistered accent-red offset. Hover:
-   button settles flat onto the offset, rim flashes red. */
+   button settles flat onto the offset, rim flashes red. The ink is a
+   little see-through, so the rim is its own line rather than a second
+   inset shadow (which would double the ink around the edge). */
 .cinema-btn-stamp {
+  position: relative;
   margin-top: auto;
   display: inline-flex;
   align-items: center;
@@ -482,7 +531,8 @@
   padding: 11px 26px;
   min-width: 180px;
   min-height: 44px;
-  background: color-mix(in srgb, var(--ink-800) 85%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--ink-800) 72%, transparent);
   color: color-mix(in srgb, var(--color-text-inverse) 82%, var(--ink-800));
   font-family: var(--font-header);
   font-size: 1.1rem;
@@ -493,13 +543,19 @@
   white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
-  box-shadow:
-    1px 1px 0 0 var(--color-accent),
-    inset 0 0 0 4px color-mix(in srgb, var(--ink-800) 85%, transparent),
-    inset 0 0 0 5px color-mix(in srgb, var(--color-text-inverse) 82%, var(--ink-800));
+  box-shadow: 1px 1px 0 0 var(--color-accent);
   transition:
     box-shadow var(--duration-normal) ease,
     transform var(--duration-normal) ease;
+}
+
+.cinema-btn-stamp::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid color-mix(in srgb, var(--color-text-inverse) 82%, var(--ink-800));
+  pointer-events: none;
+  transition: border-color var(--duration-normal) ease;
 }
 
 .cinema-btn:focus-visible,
@@ -512,10 +568,11 @@
 @media (hover: hover) {
   .cinema-btn-stamp:hover {
     transform: translate(1px, 1px);
-    box-shadow:
-      0 0 0 0 var(--color-accent),
-      inset 0 0 0 4px color-mix(in srgb, var(--ink-800) 85%, transparent),
-      inset 0 0 0 5px var(--color-accent);
+    box-shadow: 0 0 0 0 var(--color-accent);
+  }
+
+  .cinema-btn-stamp:hover::after {
+    border-color: var(--color-accent);
   }
 }
 
@@ -615,8 +672,14 @@
     max-width: 900px;
   }
 
+  /* the same torn sheet, turned and trimmed, sized to the card rather than
+     its width: narrow tablets keep their tall content on the paper */
   .cinema-paper::before {
-    width: 75%;
+    width: 92%;
+    height: calc(100% + 80px);
+    aspect-ratio: auto;
+    transform: translate(-50%, -50%);
+    background-image: url("/shape/landing-paper-wide.webp");
   }
 
   .cinema-title {
@@ -624,7 +687,7 @@
   }
 
   .cinema-paper-grid {
-    gap: 0 20px;
+    gap: var(--space-5);
     max-width: 72%;
   }
 }
@@ -648,7 +711,7 @@
 
   .cinema-paper-grid {
     grid-template-columns: 1fr;
-    gap: 20px 0;
+    gap: var(--space-5) 0;
     max-width: none;
   }
 
@@ -741,11 +804,12 @@
   /* Reserve the largest prompt geometry before the client chooses the
        day-specific question, preventing the CTA and paper from shifting.
        Values are measured worst cases over QUESTION_POOL, per breakpoint —
-       re-measure when the pool gains longer prompts. */
-  min-height: 8.75rem;
+       re-measure when the pool gains longer prompts (last measured in
+       Newsreader, 2026-12-14: 107px on desktop, 179px on tablets). */
+  min-height: 6.75rem;
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: flex-start;
   width: 100%;
 }
 
@@ -755,7 +819,7 @@
   /* Narrowest column still using desktop type, so the prompt wraps to
        the most lines here — this band reserves the tallest slot. */
   .cinema-ask-teaser-slot {
-    min-height: 13.25rem;
+    min-height: 11.25rem;
   }
 }
 
@@ -784,7 +848,7 @@
 
 .cinema-ask-teaser-label {
   display: block;
-  margin-bottom: 0.55rem;
+  margin-bottom: var(--space-2);
   font-family: var(--font-mono);
   font-size: 0.75rem;
   font-weight: 600;
@@ -814,6 +878,97 @@
   transform: translateX(4px);
 }
 
+/* the map's way in: one line under both columns, set like the picker's
+   "Change" label; the padding makes a 44px target */
+.cinema-map-row {
+  max-width: 576px;
+  margin: var(--space-6) auto 0;
+  border-top: 1px solid color-mix(in srgb, var(--color-accent) 25%, transparent);
+  text-align: center;
+}
+
+.cinema-map-link {
+  display: inline-block;
+  padding: var(--space-3) 0;
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  letter-spacing: var(--tracking-label-sm);
+  text-transform: uppercase;
+  color: var(--color-accent);
+  text-decoration: none;
+  transition:
+    color var(--duration-normal) var(--ease-default),
+    letter-spacing var(--duration-normal) var(--ease-default);
+}
+
+.cinema-map-link:hover,
+.cinema-map-link:focus-visible {
+  color: var(--color-accent-hover);
+  letter-spacing: var(--tracking-label-md);
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  .cinema-map-row {
+    max-width: 72%;
+  }
+}
+
+@media (max-width: 640px) {
+  .cinema-map-row {
+    max-width: none;
+    margin-top: var(--space-5);
+  }
+}
+
+/* the way out to the walkthrough of how the archive is built: one quiet line,
+   under the paper on smaller screens and in the corner beside it on wide ones;
+   the padding makes a 44px target */
+.cinema-howto {
+  flex-shrink: 0;
+  width: fit-content;
+  margin-top: var(--space-5);
+  padding: 13px 0;
+  font-family: var(--font-label);
+  font-size: var(--text-sm);
+  line-height: 1.3;
+  color: color-mix(in srgb, var(--newsprint-50) 45%, transparent);
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+  text-decoration: none;
+  transition: color var(--duration-fast) ease;
+}
+
+.cinema-howto:hover,
+.cinema-howto:focus-visible {
+  color: var(--newsprint-50);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* tablets: the torn sheet reaches 40px below the card */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .cinema-howto {
+    margin-top: var(--space-7);
+  }
+}
+
+@media (min-width: 1280px) {
+  .cinema-howto {
+    position: absolute;
+    right: var(--space-6);
+    bottom: var(--space-4);
+    margin: 0;
+  }
+}
+
+/* under the paper the content can outgrow the screen: keep its top reachable */
+@media (max-width: 1279px) {
+  .cinema-content {
+    justify-content: safe center;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cinema-ticker,
   .cinema-paper {
@@ -832,6 +987,7 @@
   .cinema-btn::after,
   .cinema-btn-arrow,
   .cinema-btn-stamp,
+  .cinema-btn-stamp::after,
   .cinema-ask-teaser,
   .cinema-ask-teaser-arrow {
     transition: none;
