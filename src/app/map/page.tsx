@@ -13,7 +13,7 @@ export default function MapPage() {
   return (
     <PageShell variant="default" hasHeader>
       <TimeControls />
-      <CampusMap tiles={mapTiles(process.env.IMAGE_BASE_URL)} />
+      <CampusMap tiles={mapTiles()} />
     </PageShell>
   );
 }

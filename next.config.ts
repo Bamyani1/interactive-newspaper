@@ -3,8 +3,26 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // LAN ranges only, for on-device mobile testing against the dev server.
   allowedDevOrigins: ["192.168.*.*", "10.*.*.*"],
+  // The map's tiles come through the site's own address: Vercel serves them
+  // over HTTP/2 and keeps a copy, where R2's r2.dev host sends six at a time
+  // and turns bursts away. Before public/ files, so the env var alone decides.
+  async rewrites() {
+    const base = process.env.IMAGE_BASE_URL?.replace(/\/$/, "");
+    if (!base) return [];
+    return {
+      beforeFiles: [{ source: "/map-tiles/:path*", destination: `${base}/map/tiles/:path*` }],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   async headers() {
     return [
+      {
+        // keep R2's year-long cache on the CDN (the project predates Vercel
+        // caching rewritten responses by default)
+        source: "/map-tiles/:path*",
+        headers: [{ key: "x-vercel-enable-rewrite-caching", value: "1" }],
+      },
       {
         source: "/(.*)",
         headers: [

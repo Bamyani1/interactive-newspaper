@@ -1,14 +1,14 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, act } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import MapViewer, { MapViewerHandle } from "@/features/campus-map/components/MapViewer/MapViewer";
 import { MAP } from "@/features/campus-map/lib/constants";
 import { mapTiles } from "@/features/campus-map/lib/tiles";
 import React from "react";
 
-const tiles = mapTiles(undefined).restored;
+const tiles = mapTiles().restored;
 
 // Create hoisted mocks
-const { mockViewport, OpenSeadragonMock, PointMock } = vi.hoisted(() => {
+const { mockViewport, mockViewer, OpenSeadragonMock, PointMock } = vi.hoisted(() => {
   const viewport = {
     zoomBy: vi.fn(),
     panBy: vi.fn(),
@@ -26,8 +26,10 @@ const { mockViewport, OpenSeadragonMock, PointMock } = vi.hoisted(() => {
     destroy: vi.fn(),
     viewport: viewport,
     world: {
-      getItemCount: () => 1,
-      getHomeBounds: () => ({ x: 0, y: 0, width: 1, height: 0.69 }),
+      addHandler: vi.fn(),
+      getItemCount: vi.fn(() => 1),
+      getItemAt: vi.fn(),
+      getHomeBounds: () => ({ x: 0, y: 0, width: 1, height: 0.69, getTopLeft: () => ({ x: 0, y: 0 }) }),
     },
   };
 
@@ -128,14 +130,110 @@ describe("MapViewer", () => {
   });
 });
 
-describe("mapTiles", () => {
-  it("serves local tiles without an image base URL", () => {
-    expect(mapTiles(undefined).restored.Image.Url).toBe("/map-tiles/restored_files/");
+/** The handler the viewer (or its world) registered for an event */
+function handlerFor(target: { addHandler: ReturnType<typeof vi.fn> }, name: string) {
+  const call = target.addHandler.mock.calls.find(([event]) => event === name);
+  if (!call) throw new Error(`no ${name} handler`);
+  return call[1] as (event?: unknown) => void;
+}
+
+/** A layer as OSD hands it over, with its private coverage record */
+function fakeItem(exists: (level: number, x: number, y: number) => boolean) {
+  const handlers: Record<string, () => void> = {};
+  const item = {
+    loaded: false,
+    source: { tileExists: exists },
+    _setCoverage: vi.fn(),
+    getFullyLoaded: () => item.loaded,
+    addHandler: (name: string, fn: () => void) => {
+      handlers[name] = fn;
+    },
+    removeHandler: vi.fn(),
+    finish() {
+      item.loaded = true;
+      handlers["fully-loaded-change"]?.();
+    },
+  };
+  return item;
+}
+
+describe("MapViewer loading", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    // what opening touches: the zoom spring and the desk's placing
+    Object.assign(mockViewport, {
+      zoomSpring: {},
+      getHomeZoom: () => 1,
+      pixelFromPoint: () => ({ x: 0, y: 0 }),
+      deltaPixelsFromPoints: () => ({ x: 1, y: 0 }),
+    });
   });
 
-  it("serves R2 tiles under map/tiles/ with one", () => {
-    const tiles = mapTiles("https://pub-x.r2.dev/");
-    expect(tiles.restored.Image.Url).toBe("https://pub-x.r2.dev/map/tiles/restored_files/");
-    expect(tiles.restored.Image.Size).toEqual({ Width: "26888", Height: "18538" });
+  it("counts a tile its layer never fetches as covered", () => {
+    render(<MapViewer tileSources={tiles} />);
+    const item = fakeItem((level, x) => x !== 3);
+    const original = item._setCoverage;
+    handlerFor(mockViewer.world, "add-item")({ item });
+
+    item._setCoverage({}, 12, 3, 0, false);
+    expect(original).toHaveBeenLastCalledWith({}, 12, 3, 0, true);
+    item._setCoverage({}, 12, 4, 0, false);
+    expect(original).toHaveBeenLastCalledWith({}, 12, 4, 0, false);
+  });
+
+  it("says once when every layer's first view is in", () => {
+    const onLoaded = vi.fn();
+    render(<MapViewer tileSources={tiles} onLoaded={onLoaded} />);
+    const layers = [fakeItem(() => true), fakeItem(() => true)];
+    mockViewer.world.getItemCount.mockReturnValue(2);
+    mockViewer.world.getItemAt.mockImplementation((i: number) => layers[i]);
+    act(() => handlerFor(mockViewer, "open")());
+
+    act(() => layers[0].finish());
+    expect(onLoaded).not.toHaveBeenCalled();
+    act(() => layers[1].finish());
+    expect(onLoaded).toHaveBeenCalledTimes(1);
+    act(() => layers[0].finish());
+    expect(onLoaded).toHaveBeenCalledTimes(1);
+  });
+
+  it("tries a failed tile again, waiting longer each time", () => {
+    vi.useFakeTimers();
+    try {
+      render(<MapViewer tileSources={tiles} />);
+      const failed = handlerFor(mockViewer, "tile-load-failed");
+      const tile = { exists: false };
+      const tiledImage = { _needsUpdate: false };
+
+      failed({ tile, tiledImage });
+      vi.advanceTimersByTime(999);
+      expect(tile.exists).toBe(false);
+      vi.advanceTimersByTime(1);
+      expect(tile.exists).toBe(true);
+      expect(tiledImage._needsUpdate).toBe(true);
+
+      // then two, four and eight seconds; a fifth failure is left alone
+      for (const wait of [2000, 4000, 8000]) {
+        tile.exists = false;
+        failed({ tile, tiledImage });
+        vi.advanceTimersByTime(wait - 1);
+        expect(tile.exists).toBe(false);
+        vi.advanceTimersByTime(1);
+        expect(tile.exists).toBe(true);
+      }
+      tile.exists = false;
+      failed({ tile, tiledImage });
+      vi.advanceTimersByTime(60_000);
+      expect(tile.exists).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("mapTiles", () => {
+  it("serves the tiles from the site's own address", () => {
+    expect(mapTiles().restored.Image.Url).toBe("/map-tiles/restored_files/");
+    expect(mapTiles().restored.Image.Size).toEqual({ Width: "26888", Height: "18538" });
   });
 });

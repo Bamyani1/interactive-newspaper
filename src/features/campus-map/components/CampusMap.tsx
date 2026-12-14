@@ -31,13 +31,10 @@ import { stopPoint } from "@/features/campus-map/lib/tours";
 import { track } from "@/features/campus-map/lib/track";
 import type { MapTiles } from "@/features/campus-map/lib/tiles";
 
-// OpenSeadragon needs the browser
+// OpenSeadragon needs the browser (the cover stands in while it loads)
 const MapViewer = dynamic(
   () => import("@/features/campus-map/components/MapViewer").then((m) => m.MapViewer),
-  {
-    ssr: false,
-    loading: () => <div className={styles.loading}>Unfolding the map…</div>,
-  }
+  { ssr: false }
 );
 const BuildingLayer = dynamic(
   () => import("@/features/campus-map/components/BuildingLayer").then((m) => m.BuildingLayer),
@@ -69,6 +66,11 @@ function CampusMapView({ tiles }: { tiles: MapTiles }) {
   const [playing, setPlaying] = useState(false);
   const tour = useTour();
   const { setViewer, activeTour, currentStopIndex, menuOpen, setMenuOpen, exitTour } = tour;
+
+  // the map comes up whole: the cover lifts once the first view is sharp (or
+  // on its own after two seconds, see .coverFace)
+  const [loaded, setLoaded] = useState(false);
+  const handleLoaded = useCallback(() => setLoaded(true), []);
 
   const handleReady = useCallback(
     (v: OpenSeadragon.Viewer) => {
@@ -217,7 +219,12 @@ function CampusMapView({ tiles }: { tiles: MapTiles }) {
         </filter>
       </svg>
       <div className={styles.viewer}>
-        <MapViewer tileSources={tiles.restored} sheet={tiles.sheet} onReady={handleReady} />
+        <MapViewer
+          tileSources={tiles.restored}
+          sheet={tiles.sheet}
+          onReady={handleReady}
+          onLoaded={handleLoaded}
+        />
       </div>
 
       {viewer && (
@@ -314,6 +321,13 @@ function CampusMapView({ tiles }: { tiles: MapTiles }) {
         onClose={() => setStory(null)}
         backLabel={activeTour ? "Back to the tour" : undefined}
       />
+
+      <div className={styles.cover} data-done={loaded || undefined} role="status">
+        <div className={styles.coverFace}>
+          <p className={styles.coverText}>Unfolding the map</p>
+          <span className={styles.coverLine} aria-hidden="true" />
+        </div>
+      </div>
     </main>
   );
 }
