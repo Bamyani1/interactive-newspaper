@@ -4,7 +4,7 @@ import React, { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import type { AskResponse } from "@/src/types";
-import { markExplicitEditionNavigation } from "@/shared/navigation/editionNavigation";
+import { editionHref, markExplicitEditionNavigation } from "@/shared/navigation/editionNavigation";
 import { useModalDialog } from "@/shared/ui/useModalDialog";
 import { SourcePhotosStrip } from "./SourcePhotosStrip";
 
@@ -183,7 +183,7 @@ export const SourceReader: React.FC<SourceReaderProps> = ({ source, onClose }) =
           <div className="ask-reader-footer">
             <Link
               className="ask-reader-edition-link"
-              href={`/edition/${source.editionDate}`}
+              href={editionHref(source.editionDate, source.id)}
               onClick={(e) => {
                 if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
                   markExplicitEditionNavigation(source.editionDate);

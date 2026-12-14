@@ -20,6 +20,7 @@ import { useArchive } from "@/features/archive";
 import { PageShell } from "@/shared";
 import {
   consumeExplicitEditionNavigation,
+  editionArticleDomId,
   markExplicitEditionNavigation,
 } from "@/shared/navigation/editionNavigation";
 import { editionSwapVariants } from "@/shared/motion/motionTokens";
@@ -29,6 +30,8 @@ import { SECTION_ORDER } from "@/features/news-feed/components/NewsFeed";
 
 interface EditionDateClientProps {
   currentDate: string;
+  /** An article to open at: its section is shown and it is scrolled into view. */
+  focusArticleId?: string;
   articles: Article[];
   ads: VintageAd[];
   publicationInfo: string;
@@ -40,13 +43,17 @@ const editionFeedScrollPositions = new Map<string, number>();
 
 export function EditionDateClient({
   currentDate,
+  focusArticleId,
   articles,
   ads,
   publicationInfo,
 }: EditionDateClientProps) {
   const router = useRouter();
   const { editions } = useArchive();
-  const [activeSection, setActiveSection] = useState<SectionId>("Top");
+  // an article to open at starts on its own section, where it is always printed
+  const [activeSection, setActiveSection] = useState<SectionId>(
+    () => articles.find((a) => a.id === focusArticleId)?.category ?? "Top"
+  );
   const [isEditionPending, startEditionNavigation] = useTransition();
 
   const handleDateChange = useCallback(
@@ -135,6 +142,15 @@ export function EditionDateClient({
       feed.removeEventListener("scroll", persistScrollPosition);
     };
   }, [currentDate]);
+
+  // runs after the scroll restore above and after Next's own scroll on navigation
+  useEffect(() => {
+    if (!focusArticleId) return undefined;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(editionArticleDomId(focusArticleId))?.scrollIntoView({ block: "start" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [currentDate, focusArticleId]);
 
   useLayoutEffect(() => {
     if (previousSectionRef.current === activeSection) return;

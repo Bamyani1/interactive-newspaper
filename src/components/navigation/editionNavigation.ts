@@ -26,3 +26,19 @@ export function consumeExplicitEditionNavigation(date: string): boolean {
   }
   return target === date;
 }
+
+/** The edition page opens the article named by this query param. */
+export const EDITION_ARTICLE_PARAM = "article";
+
+/** Link to an edition, opened at one of its articles when an id is given. */
+export function editionHref(date: string, articleId?: string): string {
+  const base = `/edition/${date}`;
+  return articleId
+    ? `${base}?${EDITION_ARTICLE_PARAM}=${encodeURIComponent(articleId)}`
+    : base;
+}
+
+/** The DOM id of an article on the edition page. */
+export function editionArticleDomId(articleId: string): string {
+  return `article-${articleId}`;
+}

@@ -27,3 +27,11 @@
 .edition-background-shell .edition-sidebar-surface {
   background: var(--color-bg-primary);
 }
+
+/* An article opened from a link (?article=) scrolls the window below the
+   desktop split, where the fixed header would cover its top */
+@media (max-width: 1023px) {
+  .edition-feed-surface article[id] {
+    scroll-margin-top: var(--header-offset-total);
+  }
+}
