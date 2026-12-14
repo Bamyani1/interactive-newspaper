@@ -26,6 +26,13 @@ interface TranscriptProps {
   onFeedback?: (turnId: string, vote: "up" | "down") => void;
 }
 
+/** Where the scroller stands with the newest turn's top at its top. */
+function lastTurnTop(el: HTMLElement): number | null {
+  const lastTurn = el.querySelector<HTMLElement>(".ask-turn:last-of-type");
+  if (!lastTurn) return null;
+  return el.scrollTop + (lastTurn.getBoundingClientRect().top - el.getBoundingClientRect().top);
+}
+
 export const Transcript: React.FC<TranscriptProps> = ({
   turns,
   isHydrating,
@@ -42,16 +49,10 @@ export const Transcript: React.FC<TranscriptProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const prevTurnCountRef = useRef(turns.length);
 
-  // Whether the reader is "following" the stream. Attachment changes
-  // only on user scrolls: scrolling up detaches, returning to within
-  // FOLLOW_THRESHOLD_PX of the bottom re-attaches. Content growth never
-  // changes it — a large one-shot insertion (the source list mounting
-  // mid-stream, an inline image loading) must not silently detach a
-  // reader who never touched the scroll wheel.
+  // Whether we may still bring the newest question up to the top. Only
+  // the reader ends it: a scroll up (reading back), a wheel turned up or
+  // a touch. We only ever move the page down, so a move up is theirs.
   const followRef = useRef(false);
-  // Set when we move scrollTop ourselves so the scroll listener can
-  // tell programmatic scrolls from user intent.
-  const programmaticScrollRef = useRef(false);
   // Mirrors "the reader has scrolled away from the bottom" into state so
   // the return-to-latest button can render. `followRef` cannot: it is a
   // ref precisely so streaming ticks don't re-render on scroll.
@@ -61,64 +62,57 @@ export const Transcript: React.FC<TranscriptProps> = ({
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return undefined;
+    let lastTop = el.scrollTop;
     const onScroll = () => {
       const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
       // Updated for programmatic scrolls too — the button has to
       // disappear when we jump the reader to the bottom ourselves.
       setIsAwayFromLatest(distanceFromBottom > FOLLOW_THRESHOLD_PX);
-      if (programmaticScrollRef.current) {
-        programmaticScrollRef.current = false;
-        return;
-      }
-      followRef.current = distanceFromBottom <= FOLLOW_THRESHOLD_PX;
+      if (el.scrollTop < lastTop) followRef.current = false;
+      lastTop = el.scrollTop;
+    };
+    // our next lift can cut a wheel or touch scroll short before it
+    // moves the page, so the input itself counts
+    const onReaderInput = (event: Event) => {
+      if (!(event instanceof WheelEvent) || event.deltaY < 0) followRef.current = false;
     };
     el.addEventListener("scroll", onScroll, { passive: true });
-    return () => el.removeEventListener("scroll", onScroll);
+    el.addEventListener("wheel", onReaderInput, { passive: true });
+    el.addEventListener("touchstart", onReaderInput, { passive: true });
+    return () => {
+      el.removeEventListener("scroll", onScroll);
+      el.removeEventListener("wheel", onReaderInput);
+      el.removeEventListener("touchstart", onReaderInput);
+    };
   }, []);
 
   const scrollToLatest = useCallback(() => {
     const el = containerRef.current;
     if (!el) return;
-    programmaticScrollRef.current = true;
     el.scrollTop = el.scrollHeight;
     followRef.current = true;
     setIsAwayFromLatest(false);
   }, []);
 
   // When a new turn is added, anchor the viewport to the top of that
-  // turn so the reader starts at the beginning of the answer. While that
-  // turn streams past the fold, follow the growing text — unless the
-  // reader has scrolled away, in which case leave them be.
+  // turn so the reader starts at the beginning of the answer. Until
+  // there is enough below it to get there, keep lifting it as the answer
+  // grows; never past it. The text then grows below a still page, so it
+  // can be read as it arrives (it used to follow the stream down).
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
     const isNewTurn = turns.length > prevTurnCountRef.current;
     prevTurnCountRef.current = turns.length;
     if (isNewTurn) {
-      const lastTurn = el.querySelector(".ask-turn:last-of-type") as HTMLElement | null;
-      if (!lastTurn) return;
-      const turnTop = lastTurn.getBoundingClientRect().top;
-      const containerTop = el.getBoundingClientRect().top;
-      const next = el.scrollTop + (turnTop - containerTop);
-      // >1px guard: a sub-pixel "change" may not fire a scroll
-      // event, which would leave the programmatic flag stuck and
-      // swallow the reader's next real scroll.
-      if (Math.abs(next - el.scrollTop) > 1) {
-        programmaticScrollRef.current = true;
-        el.scrollTop = next;
-      }
-      // A fresh question starts the reader at its top, reading
-      // along — following until they scroll away.
       followRef.current = true;
-      return;
+    } else {
+      const lastTurn = turns[turns.length - 1];
+      if (!lastTurn || lastTurn.status !== "streaming" || !followRef.current) return;
     }
-    const lastTurn = turns[turns.length - 1];
-    if (!lastTurn || lastTurn.status !== "streaming") return;
-    if (!followRef.current) return;
-    if (el.scrollHeight - el.scrollTop - el.clientHeight > 1) {
-      programmaticScrollRef.current = true;
-      el.scrollTop = el.scrollHeight;
-    }
+    const next = lastTurnTop(el);
+    // only ever down, toward the question
+    if (next !== null && next - el.scrollTop > 1) el.scrollTop = next;
   }, [turns]);
 
   const isEmpty = turns.length === 0;

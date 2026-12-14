@@ -160,3 +160,119 @@ describe("Transcript — empty-state indicators", () => {
     ).toBeInTheDocument();
   });
 });
+
+describe("Transcript — while an answer streams", () => {
+  const noop = () => {};
+  const turn = (id: string, status: "done" | "streaming", answer: string) => ({
+    id,
+    question: "Q",
+    answer,
+    status,
+    sourceArticles: [],
+    citations: [],
+    meta: null,
+    confidence: "high" as const,
+    requestId: "",
+    mode: "text" as const,
+    createdAt: 0,
+  });
+
+  // jsdom has no layout: the scroller is 500px tall, the first turn 600px,
+  // and `height` is how far the content reaches. Moving the scroller fires
+  // a scroll event, as a browser does.
+  function stage(scroller: HTMLElement) {
+    const layout = { height: 600, top: 0 };
+    Object.defineProperty(scroller, "clientHeight", { value: 500, configurable: true });
+    Object.defineProperty(scroller, "scrollHeight", {
+      get: () => layout.height,
+      configurable: true,
+    });
+    Object.defineProperty(scroller, "scrollTop", {
+      get: () => layout.top,
+      set: (value: number) => {
+        const next = Math.max(0, Math.min(value, layout.height - 500));
+        if (next === layout.top) return;
+        layout.top = next;
+        scroller.dispatchEvent(new Event("scroll"));
+      },
+      configurable: true,
+    });
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: HTMLElement
+    ) {
+      // the second turn starts where the first ends
+      const at = this.matches(".ask-turn:last-of-type") && this.parentElement?.querySelectorAll(".ask-turn").length === 2 ? 600 : 0;
+      return { top: this === scroller ? 0 : at - layout.top } as DOMRect;
+    });
+    return layout;
+  }
+
+  function renderTranscript(turns: ReturnType<typeof turn>[]) {
+    return (
+      <Transcript
+        turns={turns}
+        isHydrating={false}
+        expiredBanner={false}
+        emptyReason={null}
+        onFollowUp={noop}
+        onRetry={noop}
+      />
+    );
+  }
+
+  it("brings the new question up to the top, then holds still as the answer grows", () => {
+    const first = turn("t-1", "done", "First answer.");
+    const { container, rerender } = render(renderTranscript([first]));
+    const scroller = container.querySelector<HTMLElement>(".ask-transcript")!;
+    const layout = stage(scroller);
+
+    layout.height = 700;
+    rerender(renderTranscript([first, turn("t-2", "streaming", "A")]));
+    // not enough below the question yet to lift it all the way up
+    expect(scroller.scrollTop).toBe(200);
+
+    layout.height = 1400;
+    rerender(renderTranscript([first, turn("t-2", "streaming", "A longer")]));
+    expect(scroller.scrollTop).toBe(600);
+
+    layout.height = 2400;
+    rerender(renderTranscript([first, turn("t-2", "streaming", "A much longer answer")]));
+    // the question stays at the top: the text grows below it, unmoving
+    expect(scroller.scrollTop).toBe(600);
+    vi.restoreAllMocks();
+  });
+
+  it("stops moving the moment the reader scrolls up", () => {
+    const first = turn("t-1", "done", "First answer.");
+    const { container, rerender } = render(renderTranscript([first]));
+    const scroller = container.querySelector<HTMLElement>(".ask-transcript")!;
+    const layout = stage(scroller);
+
+    layout.height = 700;
+    rerender(renderTranscript([first, turn("t-2", "streaming", "A")]));
+    expect(scroller.scrollTop).toBe(200);
+
+    // a small scroll up, to reread the last answer
+    layout.top = 150;
+    fireEvent.scroll(scroller);
+    layout.height = 1400;
+    rerender(renderTranscript([first, turn("t-2", "streaming", "A longer")]));
+    expect(scroller.scrollTop).toBe(150);
+    vi.restoreAllMocks();
+  });
+
+  it("stops lifting when the reader turns the wheel up, before the page moves", () => {
+    const first = turn("t-1", "done", "First answer.");
+    const { container, rerender } = render(renderTranscript([first]));
+    const scroller = container.querySelector<HTMLElement>(".ask-transcript")!;
+    const layout = stage(scroller);
+
+    layout.height = 700;
+    rerender(renderTranscript([first, turn("t-2", "streaming", "A")]));
+    fireEvent.wheel(scroller, { deltaY: -100 });
+    layout.height = 1400;
+    rerender(renderTranscript([first, turn("t-2", "streaming", "A longer")]));
+    expect(scroller.scrollTop).toBe(200);
+    vi.restoreAllMocks();
+  });
+});
