@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { searchArticles } from "@/src/lib/db";
+import { searchArticles, suggestSearchQuery } from "@/src/lib/db";
 
 const MAX_QUERY_LENGTH = 200;
 const SEARCH_TIMEOUT_MS = 8_000;
@@ -69,9 +69,18 @@ export async function GET(request: NextRequest) {
       }),
       timeoutPromise,
     ]);
+    // nothing found: offer the closest spelling the archive uses, if any
+    const suggestion =
+      total === 0 && offset === 0
+        ? await Promise.race([
+            suggestSearchQuery({ query: q, category, startDate, endDate }),
+            timeoutPromise,
+          ])
+        : null;
 
     return NextResponse.json({
       query: q,
+      suggestion,
       results,
       pagination: {
         total,

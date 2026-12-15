@@ -20,6 +20,8 @@ interface UseSearchResult {
   pagination: PaginationInfo | null;
   isLoading: boolean;
   error: Error | null;
+  /** a nearby spelling the archive uses, when the query found nothing */
+  suggestion: string | null;
   loadMore: () => void;
 }
 
@@ -52,6 +54,7 @@ export function useSearch(options: UseSearchOptions = {}): UseSearchResult {
   const [pagination, setPagination] = useState<PaginationInfo | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
+  const [suggestion, setSuggestion] = useState<string | null>(null);
 
   const abortRef = useRef<AbortController | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -65,6 +68,7 @@ export function useSearch(options: UseSearchOptions = {}): UseSearchResult {
     setPagination(null);
     setIsLoading(false);
     setError(null);
+    setSuggestion(null);
   }, []);
 
   const fetchResults = useCallback(
@@ -101,6 +105,7 @@ export function useSearch(options: UseSearchOptions = {}): UseSearchResult {
 
         setResults((prev) => (currentOffset === 0 ? data.results : [...prev, ...data.results]));
         setPagination(data.pagination);
+        if (currentOffset === 0) setSuggestion(data.suggestion ?? null);
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
         const tooMany = err instanceof Error && err.message === TOO_MANY_SEARCHES;
@@ -160,6 +165,7 @@ export function useSearch(options: UseSearchOptions = {}): UseSearchResult {
     pagination,
     isLoading,
     error,
+    suggestion,
     loadMore,
   };
 }

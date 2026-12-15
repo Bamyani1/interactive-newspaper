@@ -20,6 +20,7 @@ export function SearchPageClient() {
     pagination,
     isLoading,
     error,
+    suggestion,
     loadMore,
   } = useSearch();
 
@@ -58,6 +59,8 @@ export function SearchPageClient() {
             error={error}
             query={query}
             onLoadMore={loadMore}
+            suggestion={suggestion}
+            onSuggestion={setQuery}
           />
         </div>
       </main>

@@ -12,6 +12,9 @@ interface SearchResultsProps {
   error: Error | null;
   query: string;
   onLoadMore: () => void;
+  /** a nearby spelling the archive uses, offered when nothing matched */
+  suggestion?: string | null;
+  onSuggestion?: (query: string) => void;
 }
 
 export const SearchResults: React.FC<SearchResultsProps> = ({
@@ -21,6 +24,8 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
   error,
   query,
   onLoadMore,
+  suggestion = null,
+  onSuggestion,
 }) => {
   let announcement = "";
   let content: React.ReactNode;
@@ -43,10 +48,24 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
     announcement = `Searching for ${query}.`;
     content = <SkeletonFeed count={3} />;
   } else if (!isLoading && results.length === 0) {
-    announcement = `No results found for ${query}.`;
+    const offer = suggestion && onSuggestion ? suggestion : null;
+    announcement = `No results found for ${query}.${offer ? ` Did you mean ${offer}?` : ""}`;
     content = (
-      <div className="py-8 text-center opacity-70 text-[var(--color-text-primary)]">
-        No results found for &ldquo;{query}&rdquo;.
+      <div className="py-8 text-center text-[var(--color-text-primary)]">
+        <p className="opacity-70">No results found for &ldquo;{query}&rdquo;.</p>
+        {offer && (
+          <p className="mt-2">
+            Did you mean{" "}
+            <button
+              type="button"
+              onClick={() => onSuggestion?.(offer)}
+              className="min-h-[44px] font-semibold text-[var(--color-accent-text)] underline underline-offset-4 hover:opacity-80 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]"
+            >
+              {offer}
+            </button>
+            ?
+          </p>
+        )}
       </div>
     );
   } else {
