@@ -1,4 +1,5 @@
 import type { Article, OcrEdition } from "@/src/types";
+import { pickLead } from "@/src/lib/edition-rules";
 import { resolveImageUrl } from "@/src/lib/image-url";
 import { VALID_CATEGORIES, classifyCategory } from "./category-rules";
 import {
@@ -165,5 +166,6 @@ export function transformArticles(edition: OcrEdition): Article[] {
     if (i === 0) candidates[i].isHero = true;
   }
 
-  return filtered;
+  // a caption picked as the lead gives way to a real story, as the reader shows it
+  return pickLead(filtered);
 }
