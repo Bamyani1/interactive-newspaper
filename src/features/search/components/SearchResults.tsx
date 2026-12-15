@@ -32,11 +32,11 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
         Enter a search term to explore the archive.
       </div>
     );
-  } else if (error) {
-    announcement = "Search failed. Please try again.";
+  } else if (error && results.length === 0) {
+    announcement = error.message;
     content = (
       <div className="py-8 text-center opacity-70 text-[var(--color-text-primary)]">
-        Search failed. Please try again.
+        {error.message}
       </div>
     );
   } else if (isLoading && results.length === 0) {
@@ -53,7 +53,7 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
     const total = pagination?.total ?? results.length;
     announcement = isLoading
       ? `Loading more results for ${query}.`
-      : `${total} result${total === 1 ? "" : "s"} found for ${query}.`;
+      : (error?.message ?? `${total} result${total === 1 ? "" : "s"} found for ${query}.`);
     content = (
       <div>
         {pagination && (
@@ -70,6 +70,9 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
 
         {pagination?.hasMore && (
           <div className="py-6 text-center">
+            {error && (
+              <p className="mb-3 text-sm text-[var(--color-text-secondary)]">{error.message}</p>
+            )}
             <button
               onClick={onLoadMore}
               disabled={isLoading}

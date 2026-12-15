@@ -8,6 +8,7 @@ import { createSql } from "@/src/lib/sql";
 import { runWithDbTimeout } from "@/src/lib/db-timeout";
 import { getRagRetrievalConfig } from "@/src/lib/rag-index-config";
 import { loadServingPointer } from "@/src/lib/rag-serving-pointer";
+import { cleanByline } from "@/src/lib/byline";
 import type { AskResponse, Citation } from "@/src/types";
 
 const LOOKUP_TIMEOUT_MS = 1_000;
@@ -77,7 +78,7 @@ export async function findPreparedAnswer(
           question: row.question,
           answer: row.answer,
           citations: row.citations,
-          sourceArticles: row.source_articles,
+          sourceArticles: row.source_articles.map((s) => ({ ...s, byline: cleanByline(s.byline) })),
           followUps: row.follow_ups,
           confidence: row.confidence,
           mode: row.mode,

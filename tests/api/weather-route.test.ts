@@ -67,6 +67,25 @@ describe("/api/weather – local archive path (in-range date)", () => {
     expect(getLocalWeatherByDate).toHaveBeenCalledWith("1975-06-15");
     expect(lookupHistoricalWeatherCached).not.toHaveBeenCalled();
     expect(body.record?.date).toBe("1975-06-15");
+    expect(response.headers.get("Cache-Control")).toContain("s-maxage=86400");
+  });
+});
+
+describe("/api/weather – rate limit", () => {
+  it("doesn't count local archive answers against the upstream limit", async () => {
+    vi.doMock("@/src/lib/weather-local-archive", () => ({
+      isDateWithinLocalArchive: vi.fn(() => true),
+      getLocalWeatherByDate: vi.fn(async () => ({ date: "1975-06-15" })),
+    }));
+    vi.doMock("@/src/lib/weather", () => ({ lookupHistoricalWeatherCached: vi.fn() }));
+
+    const route = await import("../../src/app/api/weather/route");
+    const statuses = [];
+    for (let i = 0; i < 12; i++) {
+      const response = await route.GET(makeRequest("http://localhost/api/weather?date=1975-06-15"));
+      statuses.push(response.status);
+    }
+    expect(statuses.every((s) => s === 200)).toBe(true);
   });
 });
 

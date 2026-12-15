@@ -49,6 +49,7 @@ import { getRagRetrievalConfig } from "@/src/lib/rag-index-config";
 import { loadServingPointer } from "@/src/lib/rag-serving-pointer";
 import type { ArchiveCoverage } from "@/src/lib/rag-coverage";
 import { findPreparedAnswer, preparedAnswerChunks } from "@/src/lib/prepared-answers";
+import { cleanByline } from "@/src/lib/byline";
 import type {
   AskErrorStage,
   AskMeta,
@@ -281,7 +282,7 @@ export function toSourceArticle(article: EvidenceArticle): AskSourceArticle {
     editionDate: article.editionDate,
     category: article.category,
     summary: article.summary,
-    byline: article.byline,
+    byline: cleanByline(article.byline),
     bodySnippet: body.slice(0, SNIPPET_CHARS) + (body.length > SNIPPET_CHARS ? "…" : ""),
     distance: article.distance !== null ? Number(article.distance.toFixed(4)) : null,
     imageUrls: article.imageUrls,

@@ -10,6 +10,7 @@ import {
 import { getRagRetrievalConfig } from "@/src/lib/rag-index-config";
 import { DbTimeoutError, runWithDbTimeout } from "@/src/lib/db-timeout";
 import { loadServingPointer } from "@/src/lib/rag-serving-pointer";
+import { cleanByline, cleanWriterPosition } from "@/src/lib/byline";
 
 // The timeout race lives in db-timeout.ts so callers that must not import
 // this module (it builds a Neon client below, at module load) can still
@@ -297,8 +298,8 @@ export async function queryEditionByDate(date: string): Promise<{
     summary: r.summary,
     fullText: r.full_text,
     imageUrls: r.image_urls ?? [],
-    byline: r.byline ?? null,
-    writerPosition: r.writer_position ?? null,
+    byline: cleanByline(r.byline),
+    writerPosition: cleanWriterPosition(r.writer_position),
     page: r.page,
     isHero: r.is_hero,
     isFeatured: r.is_featured,
@@ -397,7 +398,7 @@ export async function searchArticles(
         category: r.category,
         headline: r.headline,
         summary: r.summary,
-        byline: r.byline ?? null,
+        byline: cleanByline(r.byline),
         snippet: r.snippet,
         rank: Number.isFinite(rankValue) ? rankValue : 0,
       };
@@ -1060,7 +1061,7 @@ export async function fetchArticlesByIds(
           editionDate: r.edition_date,
           category: r.category,
           summary: r.summary,
-          byline: r.byline ?? null,
+          byline: cleanByline(r.byline),
           bodySnippet: body.slice(0, 300) + (body.length > 300 ? "\u2026" : ""),
           imageUrls: r.image_urls ?? [],
           imageCaptions: r.image_captions ?? [],

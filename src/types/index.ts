@@ -20,6 +20,8 @@ export interface Article {
   isFeatured: boolean;
   imageCaption?: string | null;
   imageCaptions: (string | null)[];
+  /** ids of duplicate copies the reader hides behind this one */
+  aliasIds?: string[];
 }
 
 export interface EditionInfo {

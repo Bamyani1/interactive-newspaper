@@ -8,7 +8,8 @@ import { createRateLimiter, getClientIp } from "@/src/lib/rate-limit";
 // search's two limits disagreed (60 here, 20 in the route). The stricter
 // number won.
 const askLimiter = createRateLimiter({ bucket: "mw-ask", limit: 10, windowMs: 60_000 }); // /api/ask — expensive model calls
-const searchLimiter = createRateLimiter({ bucket: "mw-search", limit: 20, windowMs: 60_000 }); // /api/search — DB query
+// search runs as you type (500ms pause), so a few queries make many requests
+const searchLimiter = createRateLimiter({ bucket: "mw-search", limit: 40, windowMs: 60_000 }); // /api/search — DB query
 const generalLimiter = createRateLimiter({ bucket: "mw-general", limit: 120, windowMs: 60_000 }); // /api/editions, /api/weather
 
 // Returns the limiter for the paths we rate-limit, or null for everything
