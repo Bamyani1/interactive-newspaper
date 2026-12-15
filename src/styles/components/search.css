@@ -88,6 +88,13 @@
   }
 }
 
+@media (max-width: 359px) {
+  /* two date fields side by side cut off "mm/dd/yyyy" */
+  .search-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .search-filter-control {
     transition: none;

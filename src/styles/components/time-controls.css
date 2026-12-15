@@ -13,11 +13,10 @@
   gap: 0.5rem;
 }
 
-/* Right group: label + middot + date picker */
+/* Right group: label + middot + date picker (gap set in the markup: tighter on phones) */
 .time-controls-date-group {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
 }
 
 /* Decorative ornaments (❧ and ·) */

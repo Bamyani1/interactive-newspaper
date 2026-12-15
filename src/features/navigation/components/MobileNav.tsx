@@ -124,7 +124,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({ sections, activeSection, o
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 lg:hidden z-[var(--z-header)] bg-[var(--color-bg-primary)]/95 backdrop-blur-md border-t border-[var(--stroke-accent-soft)]">
-      <div className="flex items-center justify-around px-2 py-2 max-w-lg sm:max-w-2xl mx-auto">
+      <div className="flex items-center justify-around px-1 sm:px-2 py-2 max-w-lg sm:max-w-2xl mx-auto">
         {sections.slice(0, 5).map((section, idx) => {
           const Icon = SECTION_ICONS[section.id] || Newspaper;
           const isActive = activeSection === section.id;
@@ -135,7 +135,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({ sections, activeSection, o
               key={section.id}
               onClick={() => onSelect(section.id)}
               className={`
-                relative flex-col items-center justify-center gap-1 py-2 px-2 sm:px-3 rounded-sm transition-colors min-w-[48px] sm:min-w-[60px]
+                relative flex-col items-center justify-center gap-1 py-2 px-0.5 sm:px-3 rounded-sm transition-colors min-w-[44px] sm:min-w-[60px]
                 ${hideOnMobile ? "hidden sm:flex" : "flex"}
                 ${
                   isActive
@@ -165,7 +165,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({ sections, activeSection, o
         <Link
           href="/search"
           className={`
-            relative flex flex-col items-center justify-center gap-1 py-2 px-2 sm:px-3 rounded-sm transition-colors min-w-[48px] sm:min-w-[60px]
+            relative flex flex-col items-center justify-center gap-1 py-2 px-0.5 sm:px-3 rounded-sm transition-colors min-w-[44px] sm:min-w-[60px]
             ${
               isSearchActive
                 ? "text-[var(--color-accent-text)]"
@@ -188,7 +188,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({ sections, activeSection, o
         <Link
           href="/ask"
           className={`
-            relative flex flex-col items-center justify-center gap-1 py-2 px-2 sm:px-3 rounded-sm transition-colors min-w-[48px] sm:min-w-[60px]
+            relative flex flex-col items-center justify-center gap-1 py-2 px-0.5 sm:px-3 rounded-sm transition-colors min-w-[44px] sm:min-w-[60px]
             ${
               isAskActive
                 ? "text-[var(--color-accent-text)]"
@@ -239,7 +239,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({ sections, activeSection, o
                   openMore(event.key === "ArrowDown" ? "first" : "last");
                 }
               }}
-              className={`flex flex-col items-center justify-center gap-1 py-2 px-2 sm:px-3 rounded-sm min-w-[48px] sm:min-w-[60px] min-h-[56px] hover:text-[var(--color-text-primary)] transition-colors ${
+              className={`flex flex-col items-center justify-center gap-1 py-2 px-0.5 sm:px-3 rounded-sm min-w-[44px] sm:min-w-[60px] min-h-[56px] hover:text-[var(--color-text-primary)] transition-colors ${
                 isMoreOpen
                   ? "text-[var(--color-accent-text)]"
                   : "text-[var(--color-text-secondary)]"
