@@ -314,9 +314,8 @@ function articleBlocks(article: EvidenceArticle, kind: EvidenceSet["kind"]): str
 /** The article as the writer reads it, as plain text, for the prepared answers' claim check. */
 export function evidencePlainText(article: EvidenceArticle, kind: EvidenceSet["kind"]): string {
   const page = article.page ? `, page ${article.page}` : "";
-  return `ARTICLE ${article.id}: ${articleTitle(article)}${page}\n${articleBlocks(article, kind)
-    .slice(1)
-    .join("\n")}`;
+  // keep the details line: the claim check needs the byline, page and section
+  return `ARTICLE ${article.id}: ${articleTitle(article)}${page}\n${articleBlocks(article, kind).join("\n")}`;
 }
 
 /**
