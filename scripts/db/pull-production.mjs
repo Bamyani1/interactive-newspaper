@@ -4,10 +4,15 @@
 // localhost) from .env.local. pg_dump streams into one local psql transaction
 // that commits only after the dump finished cleanly, so a failed pull leaves
 // the previous local copy in place. Other local schemas (ops) are untouched.
+// Neon-only column options (pg_attver) are left out of the stream: stock
+// Postgres rejects them.
 //
 // Usage: npm run db:pull
 
 import { execFileSync, spawn } from "node:child_process";
+import { once } from "node:events";
+import { Transform } from "node:stream";
+import { StringDecoder } from "node:string_decoder";
 import { pathToFileURL } from "node:url";
 import nextEnv from "@next/env";
 import { describeDatabaseTarget, isLocalDatabaseUrl } from "../../src/lib/sql.ts";
@@ -25,6 +30,45 @@ export function assertLocalTarget(url) {
   }
 }
 
+const NEON_ONLY_LINE = /^ALTER TABLE ONLY \S+ ALTER COLUMN \S+ SET \(pg_attver=\d+\);$/;
+
+/** A line of Neon's dump that local Postgres refuses ("unrecognized parameter"). */
+export function isNeonOnlyLine(line) {
+  return NEON_ONLY_LINE.test(line);
+}
+
+/** Passes the dump through whole lines at a time, leaving out Neon-only ones. */
+export function neonOnlyFilter() {
+  const decoder = new StringDecoder("utf8");
+  let rest = "";
+  let dropped = 0;
+  const keep = (line) => {
+    if (isNeonOnlyLine(line)) {
+      dropped += 1;
+      return false;
+    }
+    return true;
+  };
+  const stream = new Transform({
+    transform(chunk, _encoding, done) {
+      const lines = (rest + decoder.write(chunk)).split("\n");
+      rest = lines.pop();
+      done(
+        null,
+        lines
+          .filter(keep)
+          .map((line) => `${line}\n`)
+          .join("")
+      );
+    },
+    flush(done) {
+      const last = rest + decoder.end();
+      done(null, last && keep(last) ? last : "");
+    },
+  });
+  return { stream, dropped: () => dropped };
+}
+
 export function pullPlan({ prodUrl, localUrl }) {
   return {
     dumpArgs: [
@@ -33,6 +77,8 @@ export function pullPlan({ prodUrl, localUrl }) {
       "--no-acl",
       "--schema=public",
       "--extension=vector",
+      // migrations 0017 and 0019 index with gin_trgm_ops
+      "--extension=pg_trgm",
       directHostUrl(prodUrl),
     ],
     psqlArgs: [
@@ -77,10 +123,12 @@ async function main() {
   const dump = spawn("pg_dump", plan.dumpArgs, { stdio: ["ignore", "pipe", "inherit"] });
   const psqlDone = new Promise((resolve) => psql.on("close", resolve));
   const dumpDone = new Promise((resolve) => dump.on("close", resolve));
+  const filter = neonOnlyFilter();
+  const filterDone = once(filter.stream, "end");
 
   psql.stdin.write(plan.resetSql);
   // end: false — stdin closes (and psql commits) only after pg_dump exits 0.
-  dump.stdout.pipe(psql.stdin, { end: false });
+  dump.stdout.pipe(filter.stream).pipe(psql.stdin, { end: false });
 
   const dumpCode = await dumpDone;
   if (dumpCode !== 0) {
@@ -88,12 +136,13 @@ async function main() {
     await psqlDone;
     throw new Error(`pg_dump exited ${dumpCode}; local database left as it was.`);
   }
+  await filterDone;
   psql.stdin.end();
   const psqlCode = await psqlDone;
   if (psqlCode !== 0) throw new Error(`psql exited ${psqlCode}; local database left as it was.`);
 
   const seconds = Math.round((Date.now() - started) / 1000);
-  console.error(`[db:pull] done in ${seconds}s`);
+  console.error(`[db:pull] done in ${seconds}s (left out ${filter.dropped()} Neon-only lines)`);
   console.error(`[db:pull] production: ${counts(directHostUrl(prodUrl))}`);
   console.error(`[db:pull] local:      ${counts(localUrl)}`);
 }
