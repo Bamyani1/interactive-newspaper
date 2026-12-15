@@ -68,6 +68,11 @@
   flex-direction: column;
 }
 
+/* let the landing's inner scroller shrink to the screen so short screens scroll */
+.cinema .contentLayer {
+  min-height: 0;
+}
+
 /* =========================================
    GRID LAYOUT UTILITIES
    Common layout patterns

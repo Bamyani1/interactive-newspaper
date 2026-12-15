@@ -267,7 +267,7 @@
   gap: var(--space-6);
 }
 
-.cinema-col-brand--hidden {
+.cinema-col-brand.cinema-col-brand--hidden {
   display: none;
 }
 
@@ -279,6 +279,7 @@
 .cinema-paper-grid--picker-open .cinema-col-action {
   grid-column: 1 / -1;
   grid-row: 1;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
 }
 
@@ -961,6 +962,13 @@
     right: var(--space-6);
     bottom: var(--space-4);
     margin: 0;
+  }
+}
+
+/* phones held sideways: the second ticker would take a quarter of the screen */
+@media (max-height: 500px) {
+  .cinema-ticker-bottom {
+    display: none;
   }
 }
 

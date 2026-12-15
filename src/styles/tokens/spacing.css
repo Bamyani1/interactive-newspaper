@@ -62,6 +62,7 @@
   --z-popover: 60;
   --z-tooltip: 70;
   --z-header: 100;
+  --z-dialog: 110; /* full-screen dialogs that cover the header */
   --z-max: 9999;
 
   /* =========================================

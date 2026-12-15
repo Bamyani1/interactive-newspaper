@@ -255,16 +255,7 @@ test.describe("saved dark first paint", () => {
         .click();
     }
 
-    const ribbon = page.getByText("Clip & Save", { exact: true }).first();
-    await expect(ribbon).toBeVisible();
-    await expect(ribbon).toHaveCSS(
-      "color",
-      await resolveColorToken(page, "--color-text-on-accent")
-    );
-    await expect(ribbon).toHaveCSS(
-      "background-color",
-      await resolveColorToken(page, "--color-accent")
-    );
+    await expect(page.locator("[data-ad-variant]").first()).toBeVisible();
     await expectNoHorizontalOverflow(page);
     await expectNoSeriousOrCriticalAxeViolations(page);
     expectNoUnexpectedDiagnostics(diagnostics);

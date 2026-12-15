@@ -29,6 +29,14 @@ const SECTION_ICONS: Partial<Record<SectionId, React.ElementType>> = {
   Ads: ShoppingBag,
 };
 
+/** One-word labels that fit the bottom bar without truncating. */
+const SHORT_LABELS: Partial<Record<SectionId, string>> = {
+  Top: "Top",
+  All: "Top",
+  "Campus News": "Campus",
+  "Arts & Entertainment": "Arts",
+};
+
 interface MobileNavProps {
   sections: {
     id: SectionId;
@@ -116,7 +124,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({ sections, activeSection, o
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 lg:hidden z-[var(--z-header)] bg-[var(--color-bg-primary)]/95 backdrop-blur-md border-t border-[var(--stroke-accent-soft)]">
-      <div className="flex items-center justify-around px-2 py-2 max-w-lg mx-auto">
+      <div className="flex items-center justify-around px-2 py-2 max-w-lg sm:max-w-2xl mx-auto">
         {sections.slice(0, 5).map((section, idx) => {
           const Icon = SECTION_ICONS[section.id] || Newspaper;
           const isActive = activeSection === section.id;
@@ -139,8 +147,8 @@ export const MobileNav: React.FC<MobileNavProps> = ({ sections, activeSection, o
               aria-label={section.label}
             >
               <Icon size={20} strokeWidth={isActive ? 2.5 : 2} />
-              <span className="text-xs font-medium uppercase tracking-label-sm truncate max-w-[56px]">
-                {section.id === "Arts & Entertainment" ? "Arts" : section.label}
+              <span className="text-xs font-medium uppercase tracking-label-sm whitespace-nowrap">
+                {SHORT_LABELS[section.id] ?? section.label}
               </span>
               {isActive && (
                 <motion.div
