@@ -53,6 +53,57 @@ describe("Search accessibility", () => {
     }
   });
 
+  it("shows From and To on the date filters and keeps them inside the archive", () => {
+    render(
+      <SearchFilters
+        category=""
+        onCategoryChange={vi.fn()}
+        startDate="1960-01-01"
+        onStartDateChange={vi.fn()}
+        endDate=""
+        onEndDateChange={vi.fn()}
+      />
+    );
+
+    for (const visible of ["Category", "From", "To"]) {
+      expect(screen.getByText(visible, { selector: "label" })).not.toHaveClass("sr-only");
+    }
+    expect(screen.getByLabelText("From date")).toHaveAttribute("min", "1950-01-01");
+    expect(screen.getByLabelText("From date")).toHaveAttribute("max", "2006-12-31");
+    expect(screen.getByLabelText("To date")).toHaveAttribute("min", "1960-01-01");
+  });
+
+  it("stops a query at the 200 characters the search API accepts", () => {
+    render(<SearchBar value="" onChange={vi.fn()} isLoading={false} autoFocus={false} />);
+
+    expect(screen.getByRole("textbox", { name: "Search the archive" })).toHaveAttribute(
+      "maxLength",
+      "200"
+    );
+  });
+
+  it("offers a nearby spelling when nothing matched", () => {
+    const onSuggestion = vi.fn();
+    render(
+      <SearchResults
+        results={[]}
+        pagination={{ total: 0, limit: 20, offset: 0, hasMore: false }}
+        isLoading={false}
+        error={null}
+        query="homcoming"
+        onLoadMore={vi.fn()}
+        suggestion="homecoming"
+        onSuggestion={onSuggestion}
+      />
+    );
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "No results found for homcoming. Did you mean homecoming?"
+    );
+    screen.getByRole("button", { name: "homecoming" }).click();
+    expect(onSuggestion).toHaveBeenCalledWith("homecoming");
+  });
+
   it("announces loading and result counts while exposing busy state", () => {
     const { rerender } = render(
       <SearchResults

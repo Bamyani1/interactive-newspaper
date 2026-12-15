@@ -21,6 +21,7 @@ export function SearchPageClient({ corpus }: { corpus: CorpusCounts }) {
     pagination,
     isLoading,
     error,
+    suggestion,
     loadMore,
   } = useSearch();
 
@@ -59,6 +60,8 @@ export function SearchPageClient({ corpus }: { corpus: CorpusCounts }) {
             error={error}
             query={query}
             onLoadMore={loadMore}
+            suggestion={suggestion}
+            onSuggestion={setQuery}
           />
         </div>
       </main>

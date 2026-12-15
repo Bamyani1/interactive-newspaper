@@ -38,6 +38,26 @@ const requested = (call: number) =>
   new URL(String(fetchMock.mock.calls[call][0]), "http://x").searchParams;
 
 describe("useSearch", () => {
+  it("keeps the suggestion for a search that found nothing, and drops it when cleared", async () => {
+    fetchMock.mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          results: [],
+          suggestion: "homecoming",
+          pagination: { total: 0, limit: 20, offset: 0, hasMore: false },
+        }),
+        { status: 200 }
+      )
+    );
+    const { result: hook } = renderHook(() => useSearch({ debounceMs: 0 }));
+
+    act(() => hook.current.setQuery("homcoming"));
+    await waitFor(() => expect(hook.current.suggestion).toBe("homecoming"));
+
+    act(() => hook.current.setQuery(""));
+    expect(hook.current.suggestion).toBeNull();
+  });
+
   it("starts from the search in the address bar", async () => {
     window.history.replaceState(null, "", "/search?q=football&category=Sports&from=1960-01-01");
     fetchMock.mockResolvedValue(page(["a"], false));
