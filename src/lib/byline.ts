@@ -8,9 +8,12 @@ const NAME_SPLIT = /\s*,\s*(?:and\s+)?|\s+and\s+/;
 const MAX_NAMES = 6;
 const NAMES_SHOWN = 3;
 
+// "The Transcript" under a byline says only where the story ran (owner's call, 2026-12-14)
+const PAPER_ONLY = /^(?:the\s+)?transcript(?:\s+staff)?$/i;
+
 export function cleanWriterPosition(value: string | null | undefined): string | null {
   const text = value?.trim() ?? "";
-  return EMPTY.test(text) ? null : text;
+  return EMPTY.test(text) || PAPER_ONLY.test(text) ? null : text;
 }
 
 export function cleanByline(value: string | null | undefined): string | null {
