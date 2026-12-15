@@ -458,7 +458,7 @@ export const AdsSection: React.FC<AdsSectionProps> = ({ displayAds }) => {
         {visibleAds.map((ad, idx) => (
           <div
             key={`display-${ad.title}-${idx}`}
-            className="break-inside-avoid mb-4 md:mb-5"
+            className="break-inside-avoid mb-4 md:mb-5 wrap-break-word"
             data-ad-variant={variants[idx]}
           >
             <DisplayAd ad={ad} variant={variants[idx]} />
@@ -513,7 +513,7 @@ export const ClassifiedsSection: React.FC<ClassifiedsSectionProps> = ({ classifi
         {visibleAds.map((ad, idx) => (
           <div
             key={`classified-${ad.title}-${idx}`}
-            className="break-inside-avoid mb-4 md:mb-5"
+            className="break-inside-avoid mb-4 md:mb-5 wrap-break-word"
             data-ad-variant={variants[idx]}
           >
             <DisplayAd ad={ad} variant={variants[idx]} />
