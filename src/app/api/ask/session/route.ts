@@ -32,6 +32,7 @@ import {
 import { fetchArticlesByIds, type SessionArticleMeta } from "@/src/lib/db";
 import { createRateLimiter, getClientIp } from "@/src/lib/rate-limit";
 import { isValidSessionId } from "@/src/lib/session-id";
+import { cleanByline } from "@/src/lib/byline";
 
 export const dynamic = "force-dynamic";
 
@@ -123,7 +124,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
               editionDate: snapshot.editionDate,
               category: snapshot.category,
               summary: snapshot.summary,
-              byline: snapshot.byline,
+              byline: cleanByline(snapshot.byline),
               bodySnippet: snapshot.bodySnippet,
               distance: null,
               imageUrls: snapshot.imageUrls,

@@ -9,6 +9,9 @@ export const revalidate = 0;
 
 const weatherRateLimiter = createRateLimiter({ bucket: "weather", limit: 10, windowMs: 60_000 });
 
+// A past day's weather doesn't change: let the CDN answer repeat requests.
+const CACHED = { "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800" };
+
 // Bounds for user-facing input fields. The route is primarily consumed by
 // the app's own UI (which always supplies valid inputs), but rejecting
 // garbage locally avoids wasting downstream API quota on obviously-bad
@@ -26,20 +29,6 @@ function parseNumericParam(value: string | null): number | undefined {
 }
 
 export async function GET(request: NextRequest) {
-  const ip = getClientIp(request);
-  const rate = await weatherRateLimiter(ip);
-  if (!rate.allowed) {
-    return NextResponse.json(
-      { error: "Too many weather requests. Please wait a moment and try again." },
-      {
-        status: 429,
-        headers: {
-          "Retry-After": String(Math.ceil((rate.resetAt - Date.now()) / 1000)),
-        },
-      }
-    );
-  }
-
   const params = request.nextUrl.searchParams;
   const date = params.get("date");
 
@@ -50,13 +39,30 @@ export async function GET(request: NextRequest) {
   if (isDateWithinLocalArchive(date)) {
     const localRecord = await getLocalWeatherByDate(date);
     if (localRecord) {
-      return NextResponse.json({
-        query: { date },
-        record: localRecord,
-        reason: null,
-        attempts: ["LOCAL_ARCHIVE:delaware"],
-      });
+      return NextResponse.json(
+        {
+          query: { date },
+          record: localRecord,
+          reason: null,
+          attempts: ["LOCAL_ARCHIVE:delaware"],
+        },
+        { headers: CACHED }
+      );
     }
+  }
+
+  // Only lookups that leave for the upstream provider count against the limit.
+  const rate = await weatherRateLimiter(getClientIp(request));
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Too many weather requests. Please wait a moment and try again." },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": String(Math.ceil((rate.resetAt - Date.now()) / 1000)),
+        },
+      }
+    );
   }
 
   // Local input validation — reject out-of-range coordinates and over-long
@@ -111,10 +117,13 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  return NextResponse.json({
-    query: lookup.query,
-    record: lookup.record,
-    reason: null,
-    attempts: lookup.attempts,
-  });
+  return NextResponse.json(
+    {
+      query: lookup.query,
+      record: lookup.record,
+      reason: null,
+      attempts: lookup.attempts,
+    },
+    { headers: CACHED }
+  );
 }

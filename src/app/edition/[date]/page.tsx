@@ -68,7 +68,9 @@ export default async function EditionDatePage({ params, searchParams }: EditionP
 
   // ?article=<id> (from the map and the Ask reader) opens that article
   const focusArticle =
-    typeof requested === "string" ? data.articles.find((a) => a.id === requested) : undefined;
+    typeof requested === "string"
+      ? data.articles.find((a) => a.id === requested || a.aliasIds?.includes(requested))
+      : undefined;
 
   return (
     <EditionDateClient
