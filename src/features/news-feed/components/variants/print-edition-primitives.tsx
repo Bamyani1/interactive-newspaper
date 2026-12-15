@@ -365,6 +365,7 @@ export function PhotoFeature({
   byline,
   onImageClick,
   priority,
+  headingLevel: Heading = "h2",
 }: {
   headline: string;
   imageSrc: string;
@@ -373,12 +374,14 @@ export function PhotoFeature({
   byline?: string | null;
   onImageClick: () => void;
   priority?: boolean;
+  /** h1 when this is the edition's lead story */
+  headingLevel?: "h1" | "h2";
 }) {
   return (
     <div className="flex gap-6 items-start">
       {/* Left: Title + Caption */}
       <div className="flex-1">
-        <h2
+        <Heading
           className="text-[var(--color-text-primary)] mb-3"
           style={{
             fontFamily: "var(--font-header)",
@@ -388,7 +391,7 @@ export function PhotoFeature({
           }}
         >
           {headline}
-        </h2>
+        </Heading>
 
         {byline && <Byline byline={byline} />}
 
