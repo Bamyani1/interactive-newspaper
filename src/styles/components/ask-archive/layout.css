@@ -444,6 +444,13 @@
   flex-shrink: 0;
 }
 
+/* under 360px the four labels only fit without their icons */
+@media (max-width: 359px) {
+  .ask-mobile-action svg {
+    display: none;
+  }
+}
+
 .ask-mobile-action:hover:not(:disabled) {
   border-color: var(--color-accent);
   color: var(--color-accent);

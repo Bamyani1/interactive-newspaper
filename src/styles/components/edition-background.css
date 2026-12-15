@@ -3,6 +3,18 @@
   position: relative;
 }
 
+/* "TRANSCRIPT" is one word and can't wrap: on phones under ~385px it shrinks
+   to its column instead of running past it. */
+.edition-masthead {
+  container-type: inline-size;
+}
+
+@media (max-width: 639px) {
+  .edition-masthead-title {
+    font-size: min(var(--text-2xl), 15cqi);
+  }
+}
+
 /* Aged paper texture overlay — use a real <div>, not ::before,
    so it stays fixed and doesn't become a flex item in PageShell. */
 .paper-texture-overlay {
