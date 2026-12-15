@@ -120,12 +120,13 @@ describe("middleware rate limiting", () => {
 describe("middleware rate-limit tiers", () => {
   // Middleware is the single gate: /api/ask and /api/search each used to be
   // limited twice, here and again in the route, costing two Neon writes per
-  // request. Search's stricter route-level 20/min is the one that survived.
-  it("declares one tier per endpoint class, search at 20/min", () => {
+  // request. Search was 20/min, raised to 40 so typing a query and paging
+  // results can't trip it.
+  it("declares one tier per endpoint class, search at 40/min", () => {
     const tiers = createRateLimiter.mock.calls.map(([options]) => options);
     expect(tiers).toEqual([
       { bucket: "mw-ask", limit: 10, windowMs: 60_000 },
-      { bucket: "mw-search", limit: 20, windowMs: 60_000 },
+      { bucket: "mw-search", limit: 40, windowMs: 60_000 },
       { bucket: "mw-general", limit: 120, windowMs: 60_000 },
     ]);
   });
