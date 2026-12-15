@@ -221,7 +221,10 @@ test("next-edition pending state preserves the current edition until the delayed
   const dates = payload.editions.map(({ date }) => date).sort();
   const sourceIndex = dates.indexOf(sourceDate);
   expect(sourceIndex).toBeGreaterThanOrEqual(0);
-  const targetDate = dates[(sourceIndex + 1) % dates.length];
+  const targetDate = dates[sourceIndex + 1];
+  expect(targetDate).toBeDefined();
+  // editions don't wrap: the newest has no next (CI's fixtures stop at the target)
+  const targetHasNext = sourceIndex + 2 < dates.length;
 
   let releaseTarget!: () => void;
   const targetMayResolve = new Promise<void>((resolve) => {
@@ -256,7 +259,11 @@ test("next-edition pending state preserves the current edition until the delayed
   releaseTarget();
   await expect(page).toHaveURL(new RegExp(`/edition/${targetDate}$`));
   await expect(editionDateText(page, /Wednesday, January 19, 1994/)).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "See Next Edition" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "See Previous Edition" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "See Next Edition" })).toHaveJSProperty(
+    "disabled",
+    !targetHasNext
+  );
   expectNoUnexpectedDiagnostics(diagnostics);
 });
 
