@@ -73,6 +73,25 @@ export interface MapViewerProps {
   className?: string;
 }
 
+const PHONE_MARGINS = { top: 116, bottom: 64, left: 8, right: 8 };
+// a phone on its side: the chrome is one compact row at the top
+const SHORT_MARGINS = { top: 60, bottom: 52, left: 8, right: 8 };
+const WIDE_MARGINS = { top: 84, bottom: 76, left: 24, right: 24 };
+
+/**
+ * Where home is for this screen. A phone either way up shows the sheet
+ * filling the screen (on a phone, its full height; on its side, its full
+ * width): fitted whole, it came out a few hundred pixels across.
+ */
+function homeLayout() {
+  const narrow = window.innerWidth <= 720;
+  const short = window.innerHeight <= 500;
+  return {
+    fill: narrow || short,
+    margins: narrow ? PHONE_MARGINS : short ? SHORT_MARGINS : WIDE_MARGINS,
+  };
+}
+
 export const MapViewer = forwardRef<MapViewerHandle, MapViewerProps>(
   (
     { tileSources, sheet, onZoomChange, onReady, onLoaded, enableKeyboard = true, className },
@@ -87,12 +106,10 @@ export const MapViewer = forwardRef<MapViewerHandle, MapViewerProps>(
       if (!containerRef.current) return;
 
       // keep the whole sheet clear of the floating controls at home
-      const narrow = window.innerWidth <= 720;
+      let layout = homeLayout();
       const viewer = OpenSeadragon({
         element: containerRef.current,
-        viewportMargins: narrow
-          ? { top: 116, bottom: 64, left: 8, right: 8 }
-          : { top: 84, bottom: 76, left: 24, right: 24 },
+        viewportMargins: layout.margins,
         // the sheet under the print, its edges over it (OSD takes placed sources
         // in an array, which its type definitions don't describe)
         tileSources: sheet
@@ -119,7 +136,7 @@ export const MapViewer = forwardRef<MapViewerHandle, MapViewerProps>(
         showZoomControl: false,
         // the whole sheet at home (on a phone, its full height); zoom on until a
         // print pixel is one screen pixel
-        homeFillsViewer: narrow,
+        homeFillsViewer: layout.fill,
         minZoomImageRatio: 0.7,
         maxZoomPixelRatio: MAP.maxZoomPixelRatio,
         visibilityRatio: 0.6,
@@ -171,6 +188,30 @@ export const MapViewer = forwardRef<MapViewerHandle, MapViewerProps>(
       viewer.addHandler("update-viewport", placeDesk);
       viewer.addHandler("resize", placeDesk);
 
+      // turning a phone or tablet: take the new shape's margins and fill, and
+      // if the reader was still at home, go home again in the new shape (it
+      // kept the old zoom, and the lower campus fell off the screen)
+      let atHome = true;
+      viewer.addHandler("animation-finish", () => {
+        atHome = Math.abs(viewer.viewport.getZoom() / viewer.viewport.getHomeZoom() - 1) < 0.02;
+      });
+      // a frame later: OSD re-pans and re-zooms to the old view after its own
+      // resize events, which undid a refit made in them
+      viewer.addHandler("after-resize", () => {
+        const next = homeLayout();
+        if (next.fill !== layout.fill || next.margins !== layout.margins) {
+          layout = next;
+          viewer.viewport.setMargins(next.margins);
+          // set from the options at start, but missing from the type definitions
+          (viewer.viewport as unknown as { homeFillsViewer: boolean }).homeFillsViewer = next.fill;
+        }
+        if (atHome) {
+          window.requestAnimationFrame(() => {
+            if (viewerRef.current === viewer) viewer.viewport.goHome(true);
+          });
+        }
+      });
+
       // zooming in heads for the print; zooming out works as before
       viewer.addHandler("canvas-scroll", (event) => {
         if (event.scroll <= 0) return;
@@ -215,9 +256,23 @@ export const MapViewer = forwardRef<MapViewerHandle, MapViewerProps>(
       // longer each time (OSD's own retry reaches only a few of a burst)
       let open = true;
       const tries = new WeakMap<OpenSeadragon.Tile, number>();
+      // tiles given up on get another round once the reader moves the map,
+      // or a blurry patch stayed for the rest of the visit
+      const givenUp = new Map<OpenSeadragon.Tile, OpenSeadragon.TiledImage>();
+      viewer.addHandler("animation-finish", () => {
+        givenUp.forEach((tiledImage, tile) => {
+          tries.delete(tile);
+          tile.exists = true;
+          (tiledImage as unknown as { _needsUpdate: boolean })._needsUpdate = true;
+        });
+        givenUp.clear();
+      });
       viewer.addHandler("tile-load-failed", ({ tile, tiledImage }) => {
         const tried = (tries.get(tile) ?? 0) + 1;
-        if (tried > 4) return;
+        if (tried > 4) {
+          givenUp.set(tile, tiledImage);
+          return;
+        }
         tries.set(tile, tried);
         window.setTimeout(() => {
           if (!open) return;

@@ -27,3 +27,9 @@
     font-size: var(--step-1);
   }
 }
+
+@media (max-height: 500px) and (min-width: 721px) {
+  .name {
+    font-size: var(--step-1);
+  }
+}

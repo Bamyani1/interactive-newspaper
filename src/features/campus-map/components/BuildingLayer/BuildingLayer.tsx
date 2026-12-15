@@ -15,6 +15,7 @@ import { useEffect, useState, useCallback, useMemo, type ReactNode } from "react
 import { createPortal } from "react-dom";
 import OpenSeadragon from "openseadragon";
 import { IMAGE, type Building } from "@/features/campus-map/lib/buildings";
+import { spreadApart } from "@/features/campus-map/lib/spread";
 import styles from "./BuildingLayer.module.css";
 
 export interface BuildingLayerProps {
@@ -111,6 +112,39 @@ export function BuildingLayer({
       }
     };
   }, [viewer]);
+
+  // neighbouring buildings' counts part on screen instead of stacking
+  useEffect(() => {
+    if (!counts) return undefined;
+    const spread = () => {
+      const badges = Array.from(
+        viewer.element.querySelectorAll<HTMLElement>(`.${styles.count}`)
+      );
+      if (badges.length === 0) return;
+      const points = badges.map((badge) =>
+        viewer.viewport.pixelFromPoint(
+          new OpenSeadragon.Point(
+            Number(badge.dataset.x) / IMAGE.width,
+            Number(badge.dataset.y) / IMAGE.width
+          ),
+          true
+        )
+      );
+      const gap = Math.max(...badges.map((badge) => badge.offsetWidth)) + 4;
+      spreadApart(points, gap).forEach((move, i) => {
+        badges[i].style.translate = `${move.x.toFixed(1)}px ${move.y.toFixed(1)}px`;
+      });
+    };
+    viewer.addHandler("update-viewport", spread);
+    // the badges reach the page a render after this runs
+    let frame = window.requestAnimationFrame(() => {
+      frame = window.requestAnimationFrame(spread);
+    });
+    return () => {
+      window.cancelAnimationFrame(frame);
+      viewer.removeHandler("update-viewport", spread);
+    };
+  }, [viewer, counts]);
 
   // keep the pennant over the hovered building while the map moves
   const place = useCallback(
@@ -282,7 +316,13 @@ export function BuildingLayer({
               y={b.box.y + b.box.h / 2}
               className={styles.countPin}
             >
-              <span className={styles.count}>{counts[b.id]}</span>
+              <span
+                className={styles.count}
+                data-x={b.box.x + b.box.w / 2}
+                data-y={b.box.y + b.box.h / 2}
+              >
+                {counts[b.id]}
+              </span>
             </Pin>
           ) : null
         )}
