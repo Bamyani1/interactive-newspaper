@@ -141,6 +141,29 @@ export function BuildingLayer({
 
   // a quick click on an outline selects it; drags still pan the map
   useEffect(() => {
+    let releaseClick: (() => void) | null = null;
+    // OSD selects on pointerup, so the building's card can open under the
+    // finger before the browser's own click for that tap, which then lands
+    // on the card (a photo or story). Swallow that one click.
+    const swallowNextClick = () => {
+      releaseClick?.();
+      const stop = (ev: Event) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        release();
+      };
+      const release = () => {
+        window.removeEventListener("click", stop, true);
+        window.removeEventListener("pointerdown", release, true);
+        window.clearTimeout(timer);
+        releaseClick = null;
+      };
+      window.addEventListener("click", stop, true);
+      // a new press is a new gesture: its click is the reader's
+      window.addEventListener("pointerdown", release, true);
+      const timer = window.setTimeout(release, 500);
+      releaseClick = release;
+    };
     const click = (event: OpenSeadragon.CanvasClickEvent) => {
       if (!event.quick) return;
       // OSD captures the pointer, so the event's own target is the canvas
@@ -149,11 +172,13 @@ export function BuildingLayer({
       const id = target?.getAttribute("data-building");
       if (!id) return;
       event.preventDefaultAction = true;
+      swallowNextClick();
       onSelect(id);
     };
     viewer.addHandler("canvas-click", click);
     return () => {
       viewer.removeHandler("canvas-click", click);
+      releaseClick?.();
     };
   }, [viewer, onSelect]);
 

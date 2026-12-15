@@ -48,10 +48,13 @@ export const Transcript: React.FC<TranscriptProps> = ({
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const prevTurnCountRef = useRef(turns.length);
+  // The newest turn as of the last render, to see it restart or finish.
+  const prevLastTurnRef = useRef<{ id?: string; status?: string }>({});
 
   // Whether we may still bring the newest question up to the top. Only
   // the reader ends it: a scroll up (reading back), a wheel turned up or
-  // a touch. We only ever move the page down, so a move up is theirs.
+  // a touch drag. We only ever move the page down, so a move up is theirs,
+  // unless it is the browser clamping a page that got shorter.
   const followRef = useRef(false);
   // Mirrors "the reader has scrolled away from the bottom" into state so
   // the return-to-latest button can render. `followRef` cannot: it is a
@@ -68,21 +71,27 @@ export const Transcript: React.FC<TranscriptProps> = ({
       // Updated for programmatic scrolls too — the button has to
       // disappear when we jump the reader to the bottom ourselves.
       setIsAwayFromLatest(distanceFromBottom > FOLLOW_THRESHOLD_PX);
-      if (el.scrollTop < lastTop) followRef.current = false;
+      // A move up that ends at the bottom is the browser clamping a page
+      // that got shorter (follow-up chips removed, a turn reset), not the
+      // reader scrolling back.
+      const atBottom = distanceFromBottom <= 1;
+      if (el.scrollTop < lastTop && !atBottom) followRef.current = false;
       lastTop = el.scrollTop;
     };
     // our next lift can cut a wheel or touch scroll short before it
-    // moves the page, so the input itself counts
+    // moves the page, so the input itself counts; a tap is not a scroll
     const onReaderInput = (event: Event) => {
-      if (!(event instanceof WheelEvent) || event.deltaY < 0) followRef.current = false;
+      if (!(event instanceof WheelEvent) || (event.deltaY < 0 && !event.ctrlKey)) {
+        followRef.current = false;
+      }
     };
     el.addEventListener("scroll", onScroll, { passive: true });
     el.addEventListener("wheel", onReaderInput, { passive: true });
-    el.addEventListener("touchstart", onReaderInput, { passive: true });
+    el.addEventListener("touchmove", onReaderInput, { passive: true });
     return () => {
       el.removeEventListener("scroll", onScroll);
       el.removeEventListener("wheel", onReaderInput);
-      el.removeEventListener("touchstart", onReaderInput);
+      el.removeEventListener("touchmove", onReaderInput);
     };
   }, []);
 
@@ -104,11 +113,18 @@ export const Transcript: React.FC<TranscriptProps> = ({
     if (!el) return;
     const isNewTurn = turns.length > prevTurnCountRef.current;
     prevTurnCountRef.current = turns.length;
-    if (isNewTurn) {
+    const lastTurn = turns[turns.length - 1];
+    const prev = prevLastTurnRef.current;
+    prevLastTurnRef.current = { id: lastTurn?.id, status: lastTurn?.status };
+    const sameTurn = Boolean(lastTurn) && prev.id === lastTurn?.id;
+    // Regenerate, edit-and-resend and retry reset the newest turn in place
+    const restarted = sameTurn && lastTurn?.status === "streaming" && prev.status !== "streaming";
+    // the sources and follow-ups arrive with the end of the answer
+    const finished = sameTurn && prev.status === "streaming" && lastTurn?.status !== "streaming";
+    if (isNewTurn || restarted) {
       followRef.current = true;
-    } else {
-      const lastTurn = turns[turns.length - 1];
-      if (!lastTurn || lastTurn.status !== "streaming" || !followRef.current) return;
+    } else if (!lastTurn || !followRef.current || (lastTurn.status !== "streaming" && !finished)) {
+      return;
     }
     const next = lastTurnTop(el);
     // only ever down, toward the question
