@@ -21,7 +21,8 @@
 
 .ep-container--open {
   width: 100%;
-  max-width: 260px;
+  /* wide enough for all six decade tabs on one line */
+  max-width: 384px;
   margin: 0 auto;
   animation: ep-fade-in var(--duration-normal) var(--ease-default) both;
 }

@@ -211,7 +211,7 @@
 .ask-reader-overlay {
   position: fixed;
   inset: 0;
-  z-index: var(--z-popover);
+  z-index: var(--z-dialog);
   display: flex;
   align-items: stretch;
   justify-content: flex-end;

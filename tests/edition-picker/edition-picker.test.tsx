@@ -1,11 +1,26 @@
 import React from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { EditionPicker } from "../../src/components/landing/EditionPicker";
 
 const EDITIONS = ["1986-09-12", "1987-04-08", "1988-10-12"];
 
 describe("EditionPicker", () => {
+  // jsdom has no scrollIntoView
+  const scrollIntoView = vi.fn();
+  beforeEach(() => {
+    scrollIntoView.mockClear();
+    Element.prototype.scrollIntoView = scrollIntoView;
+  });
+
+  it("opens the list at the selected edition", async () => {
+    render(<EditionPicker editions={EDITIONS} selectedEdition="1988-10-12" onSelect={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: /Oct 12, 1988/ }));
+    await waitFor(() => expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest" }));
+    const target = scrollIntoView.mock.contexts[0] as HTMLElement;
+    expect(target.textContent).toMatch(/Oct 12, 1988/);
+  });
+
   it("renders closed with Pick Edition button by default", () => {
     render(<EditionPicker editions={EDITIONS} selectedEdition={null} onSelect={vi.fn()} />);
     expect(screen.getByText("Pick Edition")).toBeInTheDocument();

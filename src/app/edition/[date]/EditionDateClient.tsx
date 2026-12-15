@@ -191,7 +191,7 @@ export function EditionDateClient({
 
           {/* Main Feed */}
           <div ref={feedRef} className="lg:overflow-y-auto lg:h-full scrollbar-hide pb-20 lg:pb-0">
-            <div style={{ display: "grid" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)" }}>
               <AnimatePresence initial={false} mode="sync" custom={direction}>
                 <motion.div
                   key={currentDate}

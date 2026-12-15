@@ -14,27 +14,34 @@ function body(len: number): string {
   return "x".repeat(len);
 }
 
+/** Ads rendered with the retail-coupon (MEDIUM tier) template. */
+function coupons(container: HTMLElement): number {
+  return container.querySelectorAll('[data-ad-variant="retail-coupon"]').length;
+}
+
 // ── Tier boundary tests ──────────────────────────────────────────────
 
-describe("AdsSection – tier boundary detection via 'Clip & Save'", () => {
-  it("body.length=79 → SHORT tier → no 'Clip & Save'", () => {
-    render(<AdsSection displayAds={[makeAd({ body: body(79) })]} />);
-    expect(screen.queryByText("Clip & Save")).toBeNull();
+describe("AdsSection – tier boundary detection via the retail-coupon variant", () => {
+  it("body.length=79 → SHORT tier → no coupon", () => {
+    const { container } = render(<AdsSection displayAds={[makeAd({ body: body(79) })]} />);
+    expect(coupons(container)).toBe(0);
   });
 
-  it("body.length=80 → MEDIUM tier → 'Clip & Save' present", () => {
-    render(<AdsSection displayAds={[makeAd({ body: body(80) })]} />);
-    expect(screen.getByText("Clip & Save")).toBeInTheDocument();
+  it("body.length=80 → MEDIUM tier → coupon", () => {
+    const { container } = render(<AdsSection displayAds={[makeAd({ body: body(80) })]} />);
+    expect(coupons(container)).toBe(1);
   });
 
-  it("body.length=350 → MEDIUM tier → 'Clip & Save' present", () => {
-    render(<AdsSection displayAds={[makeAd({ body: body(350) })]} />);
-    expect(screen.getByText("Clip & Save")).toBeInTheDocument();
+  it("body.length=350 → MEDIUM tier → coupon", () => {
+    const { container } = render(<AdsSection displayAds={[makeAd({ body: body(350) })]} />);
+    expect(coupons(container)).toBe(1);
   });
 
-  it("body.length=351 → LONG tier → no 'Clip & Save', but title renders", () => {
-    render(<AdsSection displayAds={[makeAd({ title: "Long Ad", body: body(351) })]} />);
-    expect(screen.queryByText("Clip & Save")).toBeNull();
+  it("body.length=351 → LONG tier → no coupon, but title renders", () => {
+    const { container } = render(
+      <AdsSection displayAds={[makeAd({ title: "Long Ad", body: body(351) })]} />
+    );
+    expect(coupons(container)).toBe(0);
     expect(screen.getByText("Long Ad")).toBeInTheDocument();
   });
 });
@@ -47,29 +54,33 @@ describe("AdsSection – category-to-variant mapping", () => {
     expect(screen.getByText("Services")).toBeInTheDocument();
   });
 
-  it("category 'Other' (unmapped) + 80-char body → falls to MEDIUM → 'Clip & Save'", () => {
-    render(<AdsSection displayAds={[makeAd({ category: "Other", body: body(80) })]} />);
-    expect(screen.getByText("Clip & Save")).toBeInTheDocument();
+  it("category 'Other' (unmapped) + 80-char body → falls to MEDIUM → coupon", () => {
+    const { container } = render(
+      <AdsSection displayAds={[makeAd({ category: "Other", body: body(80) })]} />
+    );
+    expect(coupons(container)).toBe(1);
   });
 });
 
 // ── Anti-monotony: block after 2 consecutive identical variants ───────
 
 describe("AdsSection – anti-monotony variant blocking", () => {
-  it("3 Entertainment ads: 3rd blocked from marquee, falls to MEDIUM → one 'Clip & Save'", () => {
+  it("3 Entertainment ads: 3rd blocked from marquee, falls to MEDIUM → one coupon", () => {
     const entertainmentAd = makeAd({ category: "Entertainment", body: body(300) });
-    render(<AdsSection displayAds={[entertainmentAd, entertainmentAd, entertainmentAd]} />);
+    const { container } = render(
+      <AdsSection displayAds={[entertainmentAd, entertainmentAd, entertainmentAd]} />
+    );
     // ad1 = marquee, ad2 = marquee, ad3 = blocked → retail-coupon (MEDIUM tier counter=0)
-    expect(screen.getAllByText("Clip & Save")).toHaveLength(1);
+    expect(coupons(container)).toBe(1);
   });
 
-  it("4th Entertainment ad recovers (no 2-consecutive marquee in recent 2) → no extra 'Clip & Save'", () => {
+  it("4th Entertainment ad recovers (no 2-consecutive marquee in recent 2) → no extra coupon", () => {
     const entertainmentAd = makeAd({ category: "Entertainment", body: body(300) });
     const ads = [entertainmentAd, entertainmentAd, entertainmentAd, entertainmentAd];
-    render(<AdsSection displayAds={ads} />);
+    const { container } = render(<AdsSection displayAds={ads} />);
     // ad3 = retail-coupon, ad4: recent = [retail-coupon, marquee] → not all marquee → marquee ok
-    // So only ad3 gets retail-coupon → 1 "Clip & Save"
-    expect(screen.getAllByText("Clip & Save")).toHaveLength(1);
+    // So only ad3 gets retail-coupon → 1 coupon
+    expect(coupons(container)).toBe(1);
   });
 });
 

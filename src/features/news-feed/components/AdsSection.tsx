@@ -151,13 +151,10 @@ const MiniDisplay: React.FC<TemplateProps> = ({ ad }) => (
 
 // ── MEDIUM TIER ─────────────────────────────────────────────────────
 
-/** 4. RetailCoupon — Dashed border, "Clip & Save" ribbon */
+/** 4. RetailCoupon — Dashed border */
 const RetailCoupon: React.FC<TemplateProps> = ({ ad }) => (
-  <div className="border border-dashed border-[var(--color-text-secondary)] bg-[var(--color-bg-secondary)]/60 p-5 relative overflow-hidden flex flex-col gap-2">
-    <span className="absolute -top-1 -left-6 bg-[var(--color-accent)] text-[var(--color-text-on-accent)] text-xs font-bold uppercase tracking-wider px-8 py-0.5 rotate-[-35deg] origin-center">
-      Clip & Save
-    </span>
-    <h4 className="font-header text-lg font-bold uppercase text-center text-[var(--color-text-primary)] mt-2">
+  <div className="border border-dashed border-[var(--color-text-secondary)] bg-[var(--color-bg-secondary)]/60 p-5 flex flex-col gap-2">
+    <h4 className="font-header text-lg font-bold uppercase text-center text-[var(--color-text-primary)]">
       {ad.title}
     </h4>
     {ad.price && (
@@ -169,11 +166,6 @@ const RetailCoupon: React.FC<TemplateProps> = ({ ad }) => (
       {adText(ad)}
     </p>
     <AdContactFooter ad={ad} />
-    <div className="border-t border-dashed border-[var(--color-text-secondary)] pt-2">
-      <p className="font-typewriter text-xs uppercase tracking-widest text-center text-[var(--color-text-secondary)]">
-        Present this coupon at time of purchase
-      </p>
-    </div>
   </div>
 );
 
@@ -464,7 +456,11 @@ export const AdsSection: React.FC<AdsSectionProps> = ({ displayAds }) => {
 
       <div className="columns-1 sm:columns-2 gap-4 md:gap-5 mb-8">
         {visibleAds.map((ad, idx) => (
-          <div key={`display-${ad.title}-${idx}`} className="break-inside-avoid mb-4 md:mb-5">
+          <div
+            key={`display-${ad.title}-${idx}`}
+            className="break-inside-avoid mb-4 md:mb-5"
+            data-ad-variant={variants[idx]}
+          >
             <DisplayAd ad={ad} variant={variants[idx]} />
           </div>
         ))}
@@ -515,7 +511,11 @@ export const ClassifiedsSection: React.FC<ClassifiedsSectionProps> = ({ classifi
 
       <div className="columns-1 sm:columns-2 gap-4 md:gap-5 mb-8">
         {visibleAds.map((ad, idx) => (
-          <div key={`classified-${ad.title}-${idx}`} className="break-inside-avoid mb-4 md:mb-5">
+          <div
+            key={`classified-${ad.title}-${idx}`}
+            className="break-inside-avoid mb-4 md:mb-5"
+            data-ad-variant={variants[idx]}
+          >
             <DisplayAd ad={ad} variant={variants[idx]} />
           </div>
         ))}

@@ -88,7 +88,13 @@ export function EditionPicker({
     );
     setIsOpen(true);
     onOpenChange?.(true);
-    window.requestAnimationFrame(() => tabRefs.current.get(targetDecade)?.focus());
+    window.requestAnimationFrame(() => {
+      tabRefs.current.get(targetDecade)?.focus();
+      // open the list at the selected edition, not the top of its decade
+      if (selectedEdition) {
+        optionRefs.current.get(selectedEdition)?.scrollIntoView({ block: "nearest" });
+      }
+    });
   }, [selectedDecadePrefix, groups, onOpenChange, selectedEdition]);
 
   const closePicker = useCallback(
@@ -254,10 +260,7 @@ export function EditionPicker({
                     onFocus={() => setActiveDate(date)}
                     onKeyDown={(event) => handleOptionKeyDown(event, date, group)}
                   >
-                    <span className="ep-date-item-date">
-                      {formatEditionDate(date)}
-                      {date === "1960-01-13" && " (golden)"}
-                    </span>
+                    <span className="ep-date-item-date">{formatEditionDate(date)}</span>
                     <span className="ep-date-item-weekday">{formatWeekday(date)}</span>
                   </button>
                 );
