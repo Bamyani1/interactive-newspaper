@@ -1,5 +1,5 @@
 import React from "react";
-import { describe, it, expect, vi } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { Transcript } from "@/features/ask-archive/components/Transcript";
 
@@ -162,8 +162,10 @@ describe("Transcript — empty-state indicators", () => {
 });
 
 describe("Transcript — while an answer streams", () => {
+  afterEach(() => {
+  });
   const noop = () => {};
-  const turn = (id: string, status: "done" | "streaming", answer: string) => ({
+  const turn = (id: string, status: "done" | "streaming" | "stopped", answer: string) => ({
     id,
     question: "Q",
     answer,
@@ -207,6 +209,15 @@ describe("Transcript — while an answer streams", () => {
     return layout;
   }
 
+  /** The content's new height; a browser pulls the scroll position in when it shrinks. */
+  function resize(scroller: HTMLElement, layout: { height: number; top: number }, height: number) {
+    layout.height = height;
+    if (layout.top > height - 500) {
+      layout.top = Math.max(0, height - 500);
+      scroller.dispatchEvent(new Event("scroll"));
+    }
+  }
+
   function renderTranscript(turns: ReturnType<typeof turn>[]) {
     return (
       <Transcript
@@ -239,7 +250,6 @@ describe("Transcript — while an answer streams", () => {
     rerender(renderTranscript([first, turn("t-2", "streaming", "A much longer answer")]));
     // the question stays at the top: the text grows below it, unmoving
     expect(scroller.scrollTop).toBe(600);
-    vi.restoreAllMocks();
   });
 
   it("stops moving the moment the reader scrolls up", () => {
@@ -258,7 +268,6 @@ describe("Transcript — while an answer streams", () => {
     layout.height = 1400;
     rerender(renderTranscript([first, turn("t-2", "streaming", "A longer")]));
     expect(scroller.scrollTop).toBe(150);
-    vi.restoreAllMocks();
   });
 
   it("stops lifting when the reader turns the wheel up, before the page moves", () => {
@@ -273,6 +282,79 @@ describe("Transcript — while an answer streams", () => {
     layout.height = 1400;
     rerender(renderTranscript([first, turn("t-2", "streaming", "A longer")]));
     expect(scroller.scrollTop).toBe(200);
-    vi.restoreAllMocks();
+  });
+
+  it("keeps lifting when the page gets shorter under the reader", () => {
+    const first = turn("t-1", "done", "First answer.");
+    const { container, rerender } = render(renderTranscript([first]));
+    const scroller = container.querySelector<HTMLElement>(".ask-transcript")!;
+    const layout = stage(scroller);
+
+    layout.height = 700;
+    rerender(renderTranscript([first, turn("t-2", "streaming", "A")]));
+    expect(scroller.scrollTop).toBe(200);
+
+    // the last answer's follow-up chips go away: the browser clamps
+    resize(scroller, layout, 650);
+    expect(scroller.scrollTop).toBe(150);
+
+    layout.height = 1400;
+    rerender(renderTranscript([first, turn("t-2", "streaming", "A longer")]));
+    expect(scroller.scrollTop).toBe(600);
+  });
+
+  it("lifts once more when the answer finishes and its sources arrive", () => {
+    const first = turn("t-1", "done", "First answer.");
+    const { container, rerender } = render(renderTranscript([first]));
+    const scroller = container.querySelector<HTMLElement>(".ask-transcript")!;
+    const layout = stage(scroller);
+
+    layout.height = 700;
+    rerender(renderTranscript([first, turn("t-2", "streaming", "A")]));
+    expect(scroller.scrollTop).toBe(200);
+
+    layout.height = 1300;
+    rerender(renderTranscript([first, turn("t-2", "done", "A")]));
+    expect(scroller.scrollTop).toBe(600);
+  });
+
+  it("lifts again when the newest answer is regenerated", () => {
+    const first = turn("t-1", "done", "First answer.");
+    const { container, rerender } = render(renderTranscript([first]));
+    const scroller = container.querySelector<HTMLElement>(".ask-transcript")!;
+    const layout = stage(scroller);
+
+    layout.height = 1400;
+    rerender(renderTranscript([first, turn("t-2", "streaming", "A long answer")]));
+    rerender(renderTranscript([first, turn("t-2", "done", "A long answer")]));
+    expect(scroller.scrollTop).toBe(600);
+
+    // the reader scrolls up to the first answer, then presses Regenerate
+    layout.top = 100;
+    fireEvent.scroll(scroller);
+    resize(scroller, layout, 700);
+    rerender(renderTranscript([first, turn("t-2", "streaming", "")]));
+    layout.height = 1400;
+    rerender(renderTranscript([first, turn("t-2", "streaming", "A new answer")]));
+    expect(scroller.scrollTop).toBe(600);
+  });
+
+  it("treats a tap as a tap: only a touch drag stops the lift", () => {
+    const first = turn("t-1", "done", "First answer.");
+    const { container, rerender } = render(renderTranscript([first]));
+    const scroller = container.querySelector<HTMLElement>(".ask-transcript")!;
+    const layout = stage(scroller);
+
+    layout.height = 700;
+    rerender(renderTranscript([first, turn("t-2", "streaming", "A")]));
+    fireEvent.touchStart(scroller);
+    layout.height = 1000;
+    rerender(renderTranscript([first, turn("t-2", "streaming", "A longer")]));
+    expect(scroller.scrollTop).toBe(500);
+
+    fireEvent.touchMove(scroller);
+    layout.height = 1400;
+    rerender(renderTranscript([first, turn("t-2", "streaming", "A much longer answer")]));
+    expect(scroller.scrollTop).toBe(500);
   });
 });

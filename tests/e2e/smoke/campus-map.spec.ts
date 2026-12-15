@@ -90,6 +90,29 @@ test.describe("campus map", () => {
     await expect(page.getByRole("dialog").getByRole("heading", { name: "Beeghly Library" })).toBeVisible();
   });
 
+  test("a tap on a building opens its card, not a story inside it", async ({ page, hasTouch }) => {
+    test.skip(!hasTouch, "the tap's trailing click only follows a touch");
+    await openMap(page);
+    // the first building whose centre is the building itself, not the map's controls
+    const spot = await page.evaluate(() => {
+      for (const g of document.querySelectorAll<SVGGElement>("g[data-building]")) {
+        const r = g.getBoundingClientRect();
+        const x = r.left + r.width / 2;
+        const y = r.top + r.height / 2;
+        const hit = document.elementFromPoint(x, y)?.closest("[data-building]");
+        if (hit === g) return { x, y };
+      }
+      return null;
+    });
+    expect(spot).not.toBeNull();
+    await page.touchscreen.tap(spot!.x, spot!.y);
+    const card = page.getByRole("dialog");
+    await expect(card.locator("#placard-title")).toBeVisible();
+    // the card opens under the finger; the tap's click must not open its story
+    await page.waitForTimeout(600);
+    await expect(page.getByRole("button", { name: "Back to the building" })).toBeHidden();
+  });
+
   test("is linked from the site header on wide screens", async ({ page, isMobile }) => {
     test.skip(isMobile, "phones reach the map from the footer");
     await page.goto("/about");
