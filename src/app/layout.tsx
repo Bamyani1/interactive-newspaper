@@ -36,9 +36,25 @@ const libreFranklin = localFont({
   adjustFontFallback: "Arial",
 });
 
+const siteDescription =
+  "Read Ohio Wesleyan's student newspaper, The Transcript, issue by issue from 1950 to 2006, and ask questions across its five decades.";
+
 export const metadata: Metadata = {
+  // absolute URLs for the link preview image; previews use the production host
+  metadataBase: new URL(
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : "http://localhost:3000"
+  ),
   title: "The Transcript Archive",
-  description: "The Transcript Archive — explore OWU's historic student newspaper, 1950–2006",
+  description: siteDescription,
+  openGraph: {
+    type: "website",
+    siteName: "The Transcript Archive",
+    title: "The Transcript Archive",
+    description: siteDescription,
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export default async function RootLayout({

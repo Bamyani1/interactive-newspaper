@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import AskWorkspace from "./AskWorkspace";
+
+export const metadata: Metadata = { title: "Ask the Archive — The Transcript Archive" };
 
 // Revalidate the server-provided daily prompt seed without letting the client
 // clock diverge from the HTML that React hydrates. The corpus counts below
