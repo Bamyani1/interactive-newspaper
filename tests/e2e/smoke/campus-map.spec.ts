@@ -7,7 +7,7 @@ const TILE = Buffer.from(
   "base64"
 );
 
-async function openMap(page: Page) {
+async function openMap(page: Page, path = "/map") {
   await page.route(/\/map(-tiles|\/tiles)\/.+\.jpe?g$/, (route) =>
     route.fulfill({
       body: TILE,
@@ -15,7 +15,7 @@ async function openMap(page: Page) {
       headers: { "access-control-allow-origin": "*" },
     })
   );
-  const response = await page.goto("/map");
+  const response = await page.goto(path);
   expect(response?.status()).toBe(200);
   await expect(page.locator('[data-ready="true"]')).toBeAttached();
   // the cover lifts once the map is in (two seconds at most)
@@ -111,6 +111,23 @@ test.describe("campus map", () => {
     // the card opens under the finger; the tap's click must not open its story
     await page.waitForTimeout(600);
     await expect(page.getByRole("button", { name: "Back to the building" })).toBeHidden();
+  });
+
+  test("keeps the open card in the address, and Back closes it", async ({ page }) => {
+    await openMap(page);
+    await findBuilding(page, "Gray Chapel");
+    const card = page.getByRole("dialog");
+    await expect(card.getByRole("heading", { name: "Gray Chapel" })).toBeVisible();
+    await expect(page).toHaveURL(/\/map\?place=gray-chapel$/);
+
+    await page.goBack();
+    await expect(card).toBeHidden();
+    await expect(page).toHaveURL(/\/map$/);
+  });
+
+  test("opens the card a link names", async ({ page }) => {
+    await openMap(page, "/map?place=gray-chapel");
+    await expect(page.getByRole("dialog").getByRole("heading", { name: "Gray Chapel" })).toBeVisible();
   });
 
   test("is linked from the site header on wide screens", async ({ page, isMobile }) => {

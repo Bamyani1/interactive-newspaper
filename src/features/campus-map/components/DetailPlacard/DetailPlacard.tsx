@@ -7,7 +7,7 @@
  * stays usable while it is open.
  */
 
-import { useEffect, useCallback } from "react";
+import { useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
 import {
   formatStoryDate,
@@ -80,6 +80,26 @@ export function DetailPlacard({
 }: DetailPlacardProps) {
   // the strip leaves out the photo already shown at the top
   const strip = photo ? photos.filter((p) => p.src !== photo.src) : photos;
+  const placardRef = useRef<HTMLElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  // focus moves into the card when it opens, and back to what opened it (a
+  // building, the search) when it closes; it used to stay on the building,
+  // then fall to the page once the card had slid away
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const opener = document.activeElement;
+    const placard = placardRef.current;
+    closeRef.current?.focus({ preventScroll: true });
+    return () => {
+      // unless the reader has already put the focus somewhere else
+      const active = document.activeElement;
+      const lost = !active || active === document.body || placard?.contains(active);
+      const canFocus = opener instanceof HTMLElement || opener instanceof SVGElement;
+      if (lost && canFocus && opener.isConnected) opener.focus({ preventScroll: true });
+    };
+  }, [isOpen]);
+
   // Handle Escape key to close
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
@@ -112,13 +132,19 @@ export function DetailPlacard({
       aria-hidden={!isOpen}
     >
       <aside
+        ref={placardRef}
         className={`${styles.placard} ${isOpen ? styles.open : ""}`}
         role="dialog"
         aria-modal="false"
         aria-labelledby="placard-title"
       >
         {/* Close button */}
-        <button className={styles.closeButton} onClick={onClose} aria-label="Close detail view">
+        <button
+          ref={closeRef}
+          className={styles.closeButton}
+          onClick={onClose}
+          aria-label="Close detail view"
+        >
           <svg viewBox="0 0 20 20" aria-hidden="true">
             <path d="M5 5l10 10M15 5 5 15" />
           </svg>

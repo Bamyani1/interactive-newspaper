@@ -16,6 +16,7 @@ const { mockViewport, mockViewer, OpenSeadragonMock, PointMock } = vi.hoisted(()
     panTo: vi.fn(),
     getCenter: vi.fn().mockReturnValue({ x: 0.5, y: 0.3 }),
     getZoom: vi.fn().mockReturnValue(1),
+    getHomeZoom: vi.fn().mockReturnValue(1),
     getMaxZoom: vi.fn().mockReturnValue(10),
     getBounds: vi.fn().mockReturnValue({ x: 0, y: 0, width: 1, height: 0.6 }),
     fitBounds: vi.fn(),
@@ -225,6 +226,18 @@ describe("MapViewer loading", () => {
       failed({ tile, tiledImage });
       vi.advanceTimersByTime(60_000);
       expect(tile.exists).toBe(false);
+
+      // until the reader moves the map: then it gets another round
+      tiledImage._needsUpdate = false;
+      for (const [event, handler] of mockViewer.addHandler.mock.calls) {
+        if (event === "animation-finish") handler();
+      }
+      expect(tile.exists).toBe(true);
+      expect(tiledImage._needsUpdate).toBe(true);
+      tile.exists = false;
+      failed({ tile, tiledImage });
+      vi.advanceTimersByTime(1000);
+      expect(tile.exists).toBe(true);
     } finally {
       vi.useRealTimers();
     }

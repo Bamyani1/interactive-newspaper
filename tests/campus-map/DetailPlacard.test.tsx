@@ -142,6 +142,40 @@ describe("DetailPlacard", () => {
         expect(mockOnClose).toHaveBeenCalled();
       }
     });
+    // A keyboard reader picks a building: the card takes the focus, and on
+    // closing gives it back to the building instead of dropping it.
+    it("takes the focus on opening and returns it on closing", () => {
+      const building = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      building.setAttribute("tabindex", "0");
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.appendChild(building);
+      document.body.appendChild(svg);
+      building.focus();
+
+      const { rerender } = render(
+        <DetailPlacard location={mockLocation} isOpen={true} onClose={mockOnClose} />
+      );
+      expect(screen.getByRole("button", { name: /close detail view/i })).toHaveFocus();
+
+      rerender(<DetailPlacard location={mockLocation} isOpen={false} onClose={mockOnClose} />);
+      expect(building).toHaveFocus();
+      svg.remove();
+    });
+
+    it("leaves the focus alone if the reader has moved it", () => {
+      const opener = document.body.appendChild(document.createElement("button"));
+      const elsewhere = document.body.appendChild(document.createElement("button"));
+      opener.focus();
+
+      const { rerender } = render(
+        <DetailPlacard location={mockLocation} isOpen={true} onClose={mockOnClose} />
+      );
+      elsewhere.focus();
+      rerender(<DetailPlacard location={mockLocation} isOpen={false} onClose={mockOnClose} />);
+      expect(elsewhere).toHaveFocus();
+      opener.remove();
+      elsewhere.remove();
+    });
   });
 
   describe("Null Location", () => {
