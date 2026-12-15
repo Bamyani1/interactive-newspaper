@@ -81,13 +81,16 @@ const WIDE_MARGINS = { top: 84, bottom: 76, left: 24, right: 24 };
 /**
  * Where home is for this screen. A phone either way up shows the sheet
  * filling the screen (on a phone, its full height; on its side, its full
- * width): fitted whole, it came out a few hundred pixels across.
+ * width): fitted whole, it came out a few hundred pixels across. A tablet
+ * held upright fills its height too: fitted whole, the sheet sat in a band
+ * with empty desk above and below.
  */
 function homeLayout() {
   const narrow = window.innerWidth <= 720;
   const short = window.innerHeight <= 500;
+  const upright = window.innerHeight > window.innerWidth;
   return {
-    fill: narrow || short,
+    fill: narrow || short || upright,
     margins: narrow ? PHONE_MARGINS : short ? SHORT_MARGINS : WIDE_MARGINS,
   };
 }
