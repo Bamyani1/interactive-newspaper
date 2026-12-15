@@ -1,7 +1,10 @@
 import React from "react";
+import type { Metadata } from "next";
 import { PageShell } from "@/shared";
 import { TimeControls } from "@/features/time-controls";
 import { SiteFooter } from "@/features/footer";
+
+export const metadata: Metadata = { title: "About — The Transcript Archive" };
 
 export default function AboutPage() {
   return (
@@ -15,8 +18,8 @@ export default function AboutPage() {
           <h1 className="font-header text-3xl mb-4 text-balance">The Transcript Archive</h1>
           <p className="text-base text-[var(--color-text-secondary)] leading-relaxed mb-4">
             The Transcript Archive preserves decades of student reporting, campus life, and
-            community history. Browse by date, explore sections, and read the original layouts as
-            they appeared in print.
+            community history. Browse by date, explore sections, and read each issue&rsquo;s
+            stories, photographs, and advertisements.
           </p>
           <p className="text-base text-[var(--color-text-secondary)] leading-relaxed">
             This project celebrates the voices that shaped the paper and makes the archive
@@ -34,7 +37,7 @@ export default function AboutPage() {
           <p className="text-base text-[var(--color-text-secondary)] leading-relaxed mb-4">
             Ohio Wesleyan University&rsquo;s student newspaper, <em>The Transcript</em>, has been
             published since 1867. Decades of its print editions existed only as bulk scanned TIF
-            files in the OCLC ContentDM archive &mdash; unsearchable, unstructured, and effectively
+            files in the OCLC CONTENTdm archive &mdash; unsearchable, unstructured, and effectively
             invisible to anyone who didn&rsquo;t already know the exact date they were looking for.
             The goal of this project was to turn half a century of that print history
             (1950&ndash;2006) into a tool anyone can query in plain language.
@@ -43,16 +46,16 @@ export default function AboutPage() {
             A Python OCR pipeline converts each raw scan into structured articles, advertisements,
             and cropped images. A TypeScript retrieval system then indexes that content as
             1024-dimension Voyage AI embeddings of article text and photos in Postgres with
-            pgvector, and answers questions using hybrid search &mdash; combining vector similarity
-            with full-text relevance &mdash; an agent loop for more complex queries, and answers
-            that are grounded in cited source articles rather than invented.
+            pgvector. To answer a question it plans a search for each period the question covers,
+            combines vector similarity with full-text relevance, reranks what it finds, and writes
+            an answer grounded in cited source articles rather than invented.
           </p>
           <p className="text-base text-[var(--color-text-secondary)] leading-relaxed mb-4">
-            Today the archive holds 351 fully ingested editions (1950&ndash;2006), 11,705 articles
-            with complete multimodal embedding coverage, and 6,846 advertisements, alongside
-            period-accurate weather (1950&ndash;2000) and US music-chart (1958&ndash;2010) sidebars
-            that place each edition in its moment. Retrieval is designed around versioned, immutable
-            index builds so results stay reproducible as the corpus grows.
+            Today the archive holds 367 editions (1950&ndash;2006), 12,183 articles, and 7,151
+            advertisements, alongside period-accurate weather (1950&ndash;2006) and US music-chart
+            (1958&ndash;2010) sidebars that place each edition in its moment. Retrieval is designed
+            around versioned, immutable index builds so results stay reproducible as the corpus
+            grows.
           </p>
           <p className="text-base text-[var(--color-text-secondary)] leading-relaxed">
             The stack: Next.js 16 and React 19 on the front end; TypeScript throughout; a Python
@@ -84,14 +87,6 @@ export default function AboutPage() {
             any part of how it works.
           </p>
           <div className="flex flex-wrap gap-x-6 gap-y-2">
-            <a
-              href="https://interactive-newspaper-sable.vercel.app"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center min-h-[44px] text-base text-[var(--color-text-primary)] underline decoration-[var(--color-accent)]/40 underline-offset-4 hover:text-[var(--color-accent)] hover:decoration-[var(--color-accent)] transition-colors"
-            >
-              Live site
-            </a>
             <a
               href="mailto:anwari.works@gmail.com"
               className="inline-flex items-center min-h-[44px] text-base text-[var(--color-text-primary)] underline decoration-[var(--color-accent)]/40 underline-offset-4 hover:text-[var(--color-accent)] hover:decoration-[var(--color-accent)] transition-colors"

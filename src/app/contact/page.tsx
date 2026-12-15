@@ -1,7 +1,10 @@
 import React from "react";
+import type { Metadata } from "next";
 import { PageShell } from "@/shared";
 import { TimeControls } from "@/features/time-controls";
 import { SiteFooter } from "@/features/footer";
+
+export const metadata: Metadata = { title: "Contact — The Transcript Archive" };
 
 export default function ContactPage() {
   return (
