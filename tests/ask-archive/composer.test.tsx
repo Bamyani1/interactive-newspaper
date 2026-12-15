@@ -61,6 +61,25 @@ describe("Composer", () => {
     expect(document.activeElement).not.toBe(textarea);
   });
 
+  it("Escape anywhere on the page stops the answer", () => {
+    const onStop = vi.fn();
+    render(<Composer onSubmit={vi.fn()} onStop={onStop} isStreaming />);
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(onStop).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves Escape to an open dialog", () => {
+    const onStop = vi.fn();
+    render(
+      <>
+        <div role="dialog" aria-modal="true" />
+        <Composer onSubmit={vi.fn()} onStop={onStop} isStreaming />
+      </>
+    );
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(onStop).not.toHaveBeenCalled();
+  });
+
   it("Enter is inert while streaming, so a second pipeline never starts", () => {
     const onSubmit = vi.fn();
     render(<Composer onSubmit={onSubmit} onStop={vi.fn()} isStreaming />);
@@ -97,6 +116,18 @@ describe("Composer", () => {
     expect(screen.queryByText(/characters left/i)).not.toBeInTheDocument();
     fireEvent.change(textarea, { target: { value: "a".repeat(960) } });
     expect(screen.getByText("40 characters left")).toBeInTheDocument();
+  });
+
+  // maxLength cuts a long paste silently, often mid-sentence.
+  it("says so when a paste is cut at the limit", () => {
+    render(<Composer onSubmit={vi.fn()} onStop={vi.fn()} />);
+    const textarea = screen.getByLabelText("Ask a question");
+    fireEvent.paste(textarea, { clipboardData: { getData: () => "b".repeat(1200) } });
+    fireEvent.change(textarea, { target: { value: "b".repeat(1000) } });
+    expect(screen.getByText(/Your paste was cut to 1,000 characters/)).toBeInTheDocument();
+
+    fireEvent.change(textarea, { target: { value: "b".repeat(950) } });
+    expect(screen.getByText("50 characters left")).toBeInTheDocument();
   });
 
   it("does not steal focus on a touch device, where it would raise the keyboard", () => {

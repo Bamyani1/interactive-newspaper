@@ -208,6 +208,127 @@ describe("useAskArchive", () => {
     expect(JSON.parse(window.localStorage.getItem("owu-ask-threads") ?? "[]")).toHaveLength(1);
   });
 
+  it("keeps a turn the reader stopped in its place after a reload", async () => {
+    const sessionId = "stopped-session";
+    const turn = (id: string, question: string, status: string, mode = "text") => ({
+      id,
+      question,
+      answer: `${question} (local)`,
+      status,
+      sourceArticles: [],
+      citations: [],
+      meta: null,
+      confidence: "medium",
+      requestId: "",
+      mode,
+      createdAt: 1,
+    });
+    window.localStorage.setItem("owu-ask-session-id", sessionId);
+    window.localStorage.setItem(
+      "owu-ask-threads",
+      JSON.stringify([
+        {
+          sessionId,
+          firstQuestion: "A",
+          turns: [
+            turn("a", "A", "done"),
+            turn("b", "B", "stopped"),
+            turn("c", "C", "done", "visual"),
+          ],
+          createdAt: Date.now() - 60_000,
+          lastUpdatedAt: Date.now() - 60_000,
+        },
+      ])
+    );
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((input: RequestInfo | URL) => {
+        const url = typeof input === "string" ? input : input.toString();
+        if (url.includes("/api/ask/session")) {
+          // The server stored only the two finished turns.
+          return Promise.resolve(
+            makeJsonResponse({
+              turns: [
+                { question: "A", answer: "A (server)", citedArticleIds: [], timestamp: 10 },
+                { question: "C", answer: "C (server)", citedArticleIds: [], timestamp: 30 },
+              ],
+            })
+          );
+        }
+        return Promise.resolve(makeJsonResponse(mockResponse));
+      })
+    );
+
+    const { result } = renderHook(() => useAskArchive());
+    await waitFor(() => expect(result.current.isHydrating).toBe(false));
+
+    expect(result.current.turns.map((t) => [t.question, t.status, t.answer])).toEqual([
+      ["A", "done", "A (server)"],
+      ["B", "stopped", "B (local)"],
+      ["C", "done", "C (server)"],
+    ]);
+    // the local copy still lends the server turn what the server doesn't store
+    expect(result.current.turns[2].mode).toBe("visual");
+  });
+
+  it("keeps a stopped turn stopped when the server saved it anyway", async () => {
+    const sessionId = "stopped-saved-session";
+    const turn = (id: string, question: string, status: string) => ({
+      id,
+      question,
+      answer: `${question} (local)`,
+      status,
+      sourceArticles: [],
+      citations: [],
+      meta: null,
+      confidence: "medium",
+      requestId: "",
+      mode: "text",
+      createdAt: 1,
+    });
+    window.localStorage.setItem("owu-ask-session-id", sessionId);
+    window.localStorage.setItem(
+      "owu-ask-threads",
+      JSON.stringify([
+        {
+          sessionId,
+          firstQuestion: "A",
+          turns: [turn("a", "A", "done"), turn("b", "B", "stopped"), turn("c", "C", "done")],
+          createdAt: Date.now() - 60_000,
+          lastUpdatedAt: Date.now() - 60_000,
+        },
+      ])
+    );
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((input: RequestInfo | URL) => {
+        const url = typeof input === "string" ? input : input.toString();
+        if (url.includes("/api/ask/session")) {
+          return Promise.resolve(
+            makeJsonResponse({
+              turns: ["A", "B", "C"].map((q, i) => ({
+                question: q,
+                answer: `${q} (server)`,
+                citedArticleIds: [],
+                timestamp: i,
+              })),
+            })
+          );
+        }
+        return Promise.resolve(makeJsonResponse(mockResponse));
+      })
+    );
+
+    const { result } = renderHook(() => useAskArchive());
+    await waitFor(() => expect(result.current.isHydrating).toBe(false));
+
+    expect(result.current.turns.map((t) => [t.question, t.status, t.answer])).toEqual([
+      ["A", "done", "A (server)"],
+      ["B", "stopped", "B (local)"],
+      ["C", "done", "C (server)"],
+    ]);
+  });
+
   it("on expiry: leaves every other archived thread exactly where it was", async () => {
     const expiredSession = "expired-session-2";
     const keepSession = "keep-session-2";

@@ -21,6 +21,7 @@ import { PhotosPanel } from "./PhotosPanel";
 import { Lightbox } from "@/src/components/ui/lightbox";
 import { TurnActions } from "./TurnActions";
 import { flattenCitations, orderSourcesByCitation } from "../lib/citations";
+import { markdownToPlainText } from "../lib/plain-text";
 
 interface TurnProps {
   turn: TurnData;
@@ -149,11 +150,11 @@ export const Turn: React.FC<TurnProps> = ({
     onEditAndResend?.(turn.id, trimmed);
   }, [draft, onEditAndResend, turn.id, turn.question]);
 
-  // What the clipboard gets: the answer as written, with citations
+  // What the clipboard gets: the answer as plain text, with citations
   // flattened to [N] so a pasted answer keeps its evidence instead of
   // anchors that lead nowhere outside the page.
   const copyText = useMemo(
-    () => (hasText ? flattenCitations(turn.answer, articleIdIndex).trim() : ""),
+    () => (hasText ? markdownToPlainText(flattenCitations(turn.answer, articleIdIndex)) : ""),
     [hasText, turn.answer, articleIdIndex]
   );
 
@@ -250,7 +251,8 @@ export const Turn: React.FC<TurnProps> = ({
         )}
       </div>
 
-      <div className="ask-turn-assistant" aria-live="polite" aria-atomic="false">
+      {/* Not a live region: the transcript announces progress once, not every streamed word. */}
+      <div className="ask-turn-assistant">
         {/* Above the answer, and available from the metadata frame — so a
             thin answer arrives already framed by how thin the archive is
             for that question, instead of being explained afterwards. */}

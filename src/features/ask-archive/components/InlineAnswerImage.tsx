@@ -2,6 +2,7 @@
 
 import React from "react";
 import { useAnswerImages } from "./AnswerImageContext";
+import { revealSource } from "../lib/reveal-source";
 
 interface InlineAnswerImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   src: string;
@@ -65,24 +66,7 @@ export const InlineAnswerImage: React.FC<InlineAnswerImageProps> = ({ src, alt, 
   const onAttrClick: React.MouseEventHandler<HTMLAnchorElement> = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    const n = meta.sourceIndex;
-    const flash = () => {
-      const target = document.getElementById(`ask-source-${n}`);
-      if (!target) return false;
-      target.scrollIntoView({ behavior: "smooth", block: "center" });
-      target.setAttribute("data-highlighted", "true");
-      window.setTimeout(() => target.removeAttribute("data-highlighted"), 1200);
-      return true;
-    };
-    if (flash()) return;
-    document
-      .querySelectorAll<HTMLButtonElement>('.ask-source-toggle[aria-expanded="false"]')
-      .forEach((btn) => btn.click());
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        flash();
-      });
-    });
+    revealSource(e.currentTarget, meta.sourceIndex);
   };
 
   // Until the photo is on screen the caption and the source chip describe

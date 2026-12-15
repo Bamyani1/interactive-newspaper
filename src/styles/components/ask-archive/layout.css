@@ -681,6 +681,15 @@
   padding: 0;
 }
 
+/* The capture happens as the export mounts, mid-way through the reveal
+   fade, which printed the sources at half strength. */
+.ask-transcript--export .ask-source-list,
+.ask-transcript--export .ask-followups,
+.ask-transcript--export .ask-caveat,
+.ask-transcript--export .ask-photos-panel {
+  animation: none;
+}
+
 .ask-transcript--export .ask-source-toggle {
   cursor: default;
 }
@@ -759,6 +768,24 @@
   }
   .ask-reader-title {
     font-size: 1.75rem;
+  }
+}
+
+/* Short screens (a phone held sideways, a laptop at 200% zoom): the
+   toolbar, the composer and their padding left the welcome a strip about
+   110px tall. Tighter chrome gives the conversation the height. */
+@media (max-height: 500px) {
+  .ask-column {
+    padding-top: var(--space-2);
+    gap: var(--space-1);
+  }
+  .ask-mobile-actions {
+    padding: var(--space-1);
+    margin-bottom: 0;
+  }
+  .ask-mobile-action {
+    min-height: 40px;
+    padding: 0.4rem 0.25rem;
   }
 }
 

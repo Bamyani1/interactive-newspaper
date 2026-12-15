@@ -35,7 +35,8 @@ export const AskLanding: React.FC<AskLandingProps> = ({
     <div className="ask-landing">
       <div className="ask-landing-intro">
         <p className="ask-landing-kicker">
-          Primary-source research <span aria-hidden="true">·</span> 1950–2006
+          Primary-source research <span aria-hidden="true">·</span>{" "}
+          <span className="whitespace-nowrap">1950–2006</span>
         </p>
         <h1 className="ask-landing-title">
           What did students <em>say?</em>

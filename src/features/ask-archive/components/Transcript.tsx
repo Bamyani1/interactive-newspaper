@@ -26,6 +26,18 @@ interface TranscriptProps {
   onFeedback?: (turnId: string, vote: "up" | "down") => void;
 }
 
+/** Keys that scroll a page up, when no text field has the focus. */
+function isScrollUpKey(event: KeyboardEvent): boolean {
+  const target = event.target as HTMLElement | null;
+  if (target?.closest("input, textarea, select, [contenteditable='true']")) return false;
+  return (
+    event.key === "ArrowUp" ||
+    event.key === "PageUp" ||
+    event.key === "Home" ||
+    (event.key === " " && event.shiftKey)
+  );
+}
+
 /** Where the scroller stands with the newest turn's top at its top. */
 function lastTurnTop(el: HTMLElement): number | null {
   const lastTurn = el.querySelector<HTMLElement>(".ask-turn:last-of-type");
@@ -62,6 +74,15 @@ export const Transcript: React.FC<TranscriptProps> = ({
   const [isAwayFromLatest, setIsAwayFromLatest] = useState(false);
   const FOLLOW_THRESHOLD_PX = 200;
 
+  // Also run after each update and on resize: an answer growing below a
+  // still page moves the bottom away without a scroll event.
+  const checkAwayFromLatest = useCallback(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    setIsAwayFromLatest(distanceFromBottom > FOLLOW_THRESHOLD_PX);
+  }, []);
+
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return undefined;
@@ -70,7 +91,7 @@ export const Transcript: React.FC<TranscriptProps> = ({
       const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
       // Updated for programmatic scrolls too — the button has to
       // disappear when we jump the reader to the bottom ourselves.
-      setIsAwayFromLatest(distanceFromBottom > FOLLOW_THRESHOLD_PX);
+      checkAwayFromLatest();
       // A move up that ends at the bottom is the browser clamping a page
       // that got shorter (follow-up chips removed, a turn reset), not the
       // reader scrolling back.
@@ -85,15 +106,30 @@ export const Transcript: React.FC<TranscriptProps> = ({
         followRef.current = false;
       }
     };
+    // the same for the keyboard and for a grab of the scrollbar
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (isScrollUpKey(event)) followRef.current = false;
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.target === el && event.offsetX >= el.clientWidth) followRef.current = false;
+    };
+    const resizeObserver =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(checkAwayFromLatest);
+    resizeObserver?.observe(el);
     el.addEventListener("scroll", onScroll, { passive: true });
     el.addEventListener("wheel", onReaderInput, { passive: true });
     el.addEventListener("touchmove", onReaderInput, { passive: true });
+    el.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
     return () => {
+      resizeObserver?.disconnect();
       el.removeEventListener("scroll", onScroll);
       el.removeEventListener("wheel", onReaderInput);
       el.removeEventListener("touchmove", onReaderInput);
+      el.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
     };
-  }, []);
+  }, [checkAwayFromLatest]);
 
   const scrollToLatest = useCallback(() => {
     const el = containerRef.current;
@@ -130,6 +166,8 @@ export const Transcript: React.FC<TranscriptProps> = ({
     // only ever down, toward the question
     if (next !== null && next - el.scrollTop > 1) el.scrollTop = next;
   }, [turns]);
+
+  useEffect(checkAwayFromLatest, [turns, checkAwayFromLatest]);
 
   const isEmpty = turns.length === 0;
 

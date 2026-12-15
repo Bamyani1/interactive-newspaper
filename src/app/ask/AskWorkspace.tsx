@@ -62,6 +62,12 @@ export default function AskWorkspace({ suggestionDate = "2000-01-01", corpus }: 
   // A failed export used to log to the console and stop. The reader saw
   // the button flicker and no file appear, with nothing to explain it.
   const [exportError, setExportError] = useState(false);
+  // The message is about the thread that failed: it goes when another opens.
+  const [exportErrorThread, setExportErrorThread] = useState(activeThreadId);
+  if (exportErrorThread !== activeThreadId) {
+    setExportErrorThread(activeThreadId);
+    setExportError(false);
+  }
   const [isClearWarningOpen, setIsClearWarningOpen] = useState(false);
   const lastTurn = turns[turns.length - 1];
   const isStreaming = lastTurn?.status === "streaming";
@@ -225,9 +231,9 @@ export default function AskWorkspace({ suggestionDate = "2000-01-01", corpus }: 
               hydration disables it, because there is genuinely nothing
               to send to yet.
             */}
-            {exportError ? (
+            {exportError && turns.length > 0 ? (
               <p className="ask-export-error" role="alert">
-                The PDF could not be created. Try again, or export a shorter conversation.
+                The PDF could not be created. Try again.
               </p>
             ) : null}
             <Composer

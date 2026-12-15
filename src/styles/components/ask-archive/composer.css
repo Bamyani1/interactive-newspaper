@@ -161,3 +161,14 @@
     display: none;
   }
 }
+
+/* Short screens: see layout.css */
+@media (max-height: 500px) {
+  .ask-composer {
+    padding: var(--space-2) 0 max(var(--space-2), env(safe-area-inset-bottom));
+  }
+  .ask-composer-textarea {
+    min-height: 44px;
+    padding: var(--space-2) 1.1rem;
+  }
+}
