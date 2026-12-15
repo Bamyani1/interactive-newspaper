@@ -917,8 +917,10 @@ export async function captureFilmstrip(
     assertFrame,
   }: FilmstripOptions
 ): Promise<FilmstripFrame[]> {
+  // The click (or fill) lands first: a full-page screenshot taken during it
+  // briefly resizes the page, so the tap could miss its moved target.
+  await trigger();
   const startedAt = performance.now();
-  const action = trigger();
   const frames: FilmstripFrame[] = [];
 
   for (const [index, requestedMs] of requestedTimes.entries()) {
@@ -933,7 +935,6 @@ export async function captureFilmstrip(
     frames.push({ elapsedMs, path: screenshotPath, requestedMs });
   }
 
-  await action;
   return frames;
 }
 
