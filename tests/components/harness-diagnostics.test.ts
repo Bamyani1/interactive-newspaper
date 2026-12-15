@@ -6,6 +6,7 @@ import {
   consumeExpectedOptimizedImageFailure,
   createBrowserDiagnostics,
   expectNoUnexpectedDiagnostics,
+  expectNoUnexpectedNoJsDiagnostics,
   isExpectedFramerMotionReducedMotionDevWarning,
   isIgnorableMockedAskStreamAbort,
   isIgnorableOptimizedImageAbort,
@@ -93,6 +94,39 @@ describe("browser diagnostics warning exceptions", () => {
     },
   ])("never suppresses Analytics-shaped $kind: $value", ({ kind, value }) => {
     expect(() => expectNoUnexpectedDiagnostics(diagnosticsWithFailure(kind, value))).toThrow();
+  });
+});
+
+describe("JavaScript-disabled Chromium chunk failures", () => {
+  const origin = "https://archive.example";
+  const withFailures = (requestFailures: string[]) => {
+    const diagnostics = createBrowserDiagnostics();
+    diagnostics.requestFailures.push(...requestFailures);
+    return diagnostics;
+  };
+
+  it("allows same-origin chunks, including Vercel's immutable path", () => {
+    expect(() =>
+      expectNoUnexpectedNoJsDiagnostics(
+        withFailures([
+          `GET ${origin}/_next/static/chunks/main.js — csp`,
+          `GET ${origin}/_next/static/immutable/chunks/0vjpuizil_gt_.js — csp`,
+        ]),
+        { browserName: "chromium", origin }
+      )
+    ).not.toThrow();
+  });
+
+  it("still fails other origins, other paths and other browsers", () => {
+    for (const [failure, browserName] of [
+      ["GET https://other.example/_next/static/immutable/chunks/a.js — csp", "chromium"],
+      [`GET ${origin}/_next/static/immutable/media/font.woff2 — csp`, "chromium"],
+      [`GET ${origin}/_next/static/immutable/chunks/a.js — csp`, "webkit"],
+    ]) {
+      expect(() =>
+        expectNoUnexpectedNoJsDiagnostics(withFailures([failure]), { browserName, origin })
+      ).toThrow();
+    }
   });
 });
 
