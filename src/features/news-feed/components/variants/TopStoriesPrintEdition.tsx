@@ -47,6 +47,7 @@ export const TopStoriesPrintEdition: React.FC<TopStoriesVariantProps> = ({
                 byline={heroArticle.byline}
                 onImageClick={() => setLightboxSrc(heroArticle.imageUrls[0])}
                 priority
+                headingLevel="h1"
               />
               {heroArticle.imageUrls.length > 1 && (
                 <ImageGallery

@@ -59,9 +59,10 @@ const ContextSidebarContent: React.FC<ContextSidebarProps> = ({ currentDate }) =
                   Delaware, Ohio
                 </p>
 
-                <div className="flex items-baseline gap-2 mb-1">
-                  <span className="font-header text-4xl leading-none">{highF}°</span>
-                  <span className="font-header text-2xl leading-none text-[var(--color-text-secondary)]">
+                {/* sized so both fit the card on one line; a three-digit high moves the low under it whole */}
+                <div className="flex flex-wrap items-baseline gap-x-2 mb-1">
+                  <span className="font-header text-3xl leading-none">{highF}°</span>
+                  <span className="font-header text-xl leading-none whitespace-nowrap text-[var(--color-text-secondary)]">
                     / {lowF}°
                   </span>
                 </div>

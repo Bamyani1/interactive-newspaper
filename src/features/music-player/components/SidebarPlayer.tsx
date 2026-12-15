@@ -150,7 +150,8 @@ function TracksPlayer({
               aria-labelledby="sidebar-track-toggle"
               className={`grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:duration-0 ${isTrackListOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
             >
-              <div className="min-h-0 overflow-hidden">
+              {/* closed, the list is out of the tab order and hidden from screen readers */}
+              <div className="min-h-0 overflow-hidden" inert={!isTrackListOpen}>
                 <div
                   className="divide-y"
                   style={

@@ -41,6 +41,33 @@ describe("EditionFooter", () => {
     expect(screen.getByRole("button", { name: "See Next Edition" })).toBeDisabled();
   });
 
+  it("says only the clicked button is opening an edition", () => {
+    const { rerender } = render(
+      <EditionFooter
+        onPreviousEdition={vi.fn()}
+        canGoToPreviousEdition
+        onNextEdition={vi.fn()}
+        canGoToNextEdition
+      />
+    );
+    fireEvent.click(screen.getByRole("button", { name: "See Previous Edition" }));
+    rerender(
+      <EditionFooter
+        onPreviousEdition={vi.fn()}
+        canGoToPreviousEdition
+        onNextEdition={vi.fn()}
+        canGoToNextEdition
+        isPending
+      />
+    );
+
+    expect(screen.getByRole("button", { name: "Opening Edition…" })).toHaveAttribute(
+      "aria-busy",
+      "true"
+    );
+    expect(screen.getByRole("button", { name: "See Next Edition" })).toBeDisabled();
+  });
+
   it("still renders semantic footer landmark", () => {
     const { container } = render(<EditionFooter onNextEdition={vi.fn()} canGoToNextEdition />);
     expect(container.querySelector("footer")).toBeInTheDocument();

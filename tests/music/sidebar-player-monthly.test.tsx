@@ -59,6 +59,27 @@ describe("SidebarPlayer monthly mode", () => {
     });
   });
 
+  it("keeps the closed track list out of the tab order", async () => {
+    const tracks: RawTrack[] = Array.from({ length: 10 }, (_, i) => ({
+      title: `Song ${i + 1}`,
+      artist: `Artist ${i + 1}`,
+      youtube_id: i === 0 ? "dQw4w9WgXcQ" : "",
+    }));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => jsonResponse(packedArchiveWithMonth(1988, 10, tracks)))
+    );
+
+    render(<SidebarPlayer currentDate="1988-10-12" />);
+    await screen.findByText("October 1988 Top 10");
+
+    const listed = () => screen.getByText("Song 2").closest("button");
+    expect(listed()?.closest("[inert]")).not.toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { expanded: false }));
+    expect(listed()?.closest("[inert]")).toBeNull();
+  });
+
   it("falls back to list mode when no youtube id exists", async () => {
     const tracks: RawTrack[] = Array.from({ length: 10 }, (_, i) => ({
       title: i === 0 ? "No Video Song" : `Song ${i + 1}`,

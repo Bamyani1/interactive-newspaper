@@ -71,18 +71,25 @@ export const NewsFeed: React.FC<NewsFeedProps> = ({
     [editions]
   );
 
-  const canGoToNextEdition = Boolean(resolvedEditionDate) && sortedEditions.length > 1;
+  // the editions on either side; the newest has no next and the oldest no
+  // previous, rather than wrapping round the archive without saying so
+  const currentEditionIndex = resolvedEditionDate
+    ? sortedEditions.indexOf(resolvedEditionDate)
+    : -1;
+  const previousEdition = currentEditionIndex > 0 ? sortedEditions[currentEditionIndex - 1] : null;
+  const nextEdition = !resolvedEditionDate
+    ? null
+    : currentEditionIndex === -1
+      ? (sortedEditions[0] ?? null)
+      : (sortedEditions[currentEditionIndex + 1] ?? null);
+  const canGoToNextEdition = nextEdition !== null;
+  const canGoToPreviousEdition = previousEdition !== null;
 
   const goToNextEdition = () => {
-    if (!resolvedEditionDate || sortedEditions.length === 0) return;
-    const currentIndex = sortedEditions.indexOf(resolvedEditionDate);
-    if (currentIndex === -1) {
-      onDateChange(sortedEditions[0]);
-      return;
-    }
-    const nextIndex = (currentIndex + 1) % sortedEditions.length;
-    if (nextIndex === currentIndex) return;
-    onDateChange(sortedEditions[nextIndex]);
+    if (nextEdition) onDateChange(nextEdition);
+  };
+  const goToPreviousEdition = () => {
+    if (previousEdition) onDateChange(previousEdition);
   };
 
   // ── Section & navigation state ────────────────────────────────
@@ -156,13 +163,15 @@ export const NewsFeed: React.FC<NewsFeedProps> = ({
                   ? "Opening Edition…"
                   : canGoToNextEdition
                     ? "Jump to Next Available Edition"
-                    : "Only One Edition Loaded"}
+                    : "This Is the Newest Edition"}
               </button>
             </div>
           )}
         </div>
 
         <EditionFooter
+          onPreviousEdition={goToPreviousEdition}
+          canGoToPreviousEdition={canGoToPreviousEdition}
           onNextEdition={goToNextEdition}
           canGoToNextEdition={canGoToNextEdition}
           isPending={isEditionPending}

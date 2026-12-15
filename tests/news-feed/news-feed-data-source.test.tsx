@@ -172,4 +172,40 @@ describe("NewsFeed data source and full-story rendering", () => {
     expect(onDateChange).toHaveBeenCalledOnce();
     expect(onDateChange).toHaveBeenCalledWith("1987-10-21");
   });
+
+  it("steps to the edition before and after, without wrapping round the archive", () => {
+    const onDateChange = vi.fn();
+    const feed = (editionDate: string) => (
+      <NewsFeed
+        articles={[makeArticle({ date: editionDate })]}
+        displayAds={[]}
+        classifiedAds={[]}
+        editionDate={editionDate}
+        editions={["1987-10-21", "1987-10-07", "1987-10-14"]}
+        onDateChange={onDateChange}
+        activeSection="Top"
+        onSectionChange={vi.fn()}
+      />
+    );
+    const { rerender } = render(feed("1987-10-14"));
+    fireEvent.click(screen.getByRole("button", { name: "See Previous Edition" }));
+    expect(onDateChange).toHaveBeenLastCalledWith("1987-10-07");
+
+    rerender(feed("1987-10-21"));
+    expect(screen.getByRole("button", { name: "See Next Edition" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "See Previous Edition" })).toBeEnabled();
+
+    rerender(feed("1987-10-07"));
+    expect(screen.getByRole("button", { name: "See Previous Edition" })).toBeDisabled();
+  });
+
+  it("gives a photo-only lead story the page's h1", () => {
+    renderNewsFeed({
+      articles: [makeArticle({ fullText: "", imageUrls: ["/lead.webp"] })],
+    });
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Cracked pipe cools campus" })
+    ).toBeDefined();
+  });
 });

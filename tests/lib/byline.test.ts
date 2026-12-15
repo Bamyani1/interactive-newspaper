@@ -9,6 +9,14 @@ describe("cleanByline", () => {
     }
   });
 
+  it("drops a writer position that only names the paper", () => {
+    for (const value of ["The Transcript", "Transcript Staff", "the transcript "]) {
+      expect(cleanWriterPosition(value)).toBeNull();
+    }
+    expect(cleanWriterPosition("Transcript Columnist")).toBe("Transcript Columnist");
+    expect(cleanWriterPosition("Sports")).toBe("Sports");
+  });
+
   it("drops body text that landed in the byline", () => {
     expect(
       cleanByline(
