@@ -106,7 +106,7 @@ export const MapViewer = forwardRef<MapViewerHandle, MapViewerProps>(
     const [isReady, setIsReady] = useState(false);
 
     useEffect(() => {
-      if (!containerRef.current) return;
+      if (!containerRef.current) return undefined;
 
       // keep the whole sheet clear of the floating controls at home
       let layout = homeLayout();
@@ -335,9 +335,9 @@ export const MapViewer = forwardRef<MapViewerHandle, MapViewerProps>(
     );
 
     useEffect(() => {
-      if (!enableKeyboard) return;
+      if (!enableKeyboard) return undefined;
       const container = containerRef.current;
-      if (!container) return;
+      if (!container) return undefined;
       container.addEventListener("keydown", handleKeyDown);
       return () => container.removeEventListener("keydown", handleKeyDown);
     }, [handleKeyDown, enableKeyboard]);

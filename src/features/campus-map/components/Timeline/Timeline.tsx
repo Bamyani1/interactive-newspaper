@@ -42,10 +42,10 @@ export function Timeline({
 
   // play: one year at a time, stopping at the last
   useEffect(() => {
-    if (!playing || index < 0) return;
+    if (!playing || index < 0) return undefined;
     if (index >= years.length - 1) {
       onPlaying(false);
-      return;
+      return undefined;
     }
     const t = setTimeout(() => onYear(years[index + 1]), STEP_MS);
     return () => clearTimeout(t);
