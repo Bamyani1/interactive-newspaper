@@ -5,7 +5,7 @@
  * own drawn outlines and linked to the Transcript stories about them.
  */
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import type OpenSeadragon from "openseadragon";
 import styles from "./CampusMap.module.css";
@@ -55,6 +55,12 @@ function placardInsets(listOpen: boolean) {
   };
 }
 
+/** The place a link or the history names, if the map knows it */
+function placeInUrl(): string | null {
+  const place = new URLSearchParams(window.location.search).get("place");
+  return place && ENTRY_BY_ID.has(place) ? place : null;
+}
+
 function CampusMapView({ tiles }: { tiles: MapTiles }) {
   const [viewer, setViewerState] = useState<OpenSeadragon.Viewer | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -71,6 +77,8 @@ function CampusMapView({ tiles }: { tiles: MapTiles }) {
   // on its own after two seconds, see .coverFace)
   const [loaded, setLoaded] = useState(false);
   const handleLoaded = useCallback(() => setLoaded(true), []);
+  // the address is left alone until the map has read the place it names
+  const linkReadRef = useRef(false);
 
   const handleReady = useCallback(
     (v: OpenSeadragon.Viewer) => {
@@ -78,6 +86,15 @@ function CampusMapView({ tiles }: { tiles: MapTiles }) {
       setViewer(v);
       v.addHandler("canvas-press", cancelFlight);
       v.addHandler("canvas-scroll", cancelFlight);
+      // a link to one place opens its card once the map is up
+      linkReadRef.current = true;
+      const linked = placeInUrl();
+      const b = linked ? BUILDING_BY_ID.get(linked) : undefined;
+      if (linked) {
+        setSelectedId(linked);
+        track("map_place_open", { place: linked });
+        if (b) flyToBuilding(v, b, placardInsets(false));
+      }
     },
     [setViewer]
   );
@@ -100,6 +117,40 @@ function CampusMapView({ tiles }: { tiles: MapTiles }) {
     },
     [viewer, panel, setMenuOpen]
   );
+
+  // The open card is in the address (?place=slocum-hall): it can be sent, a
+  // reload keeps it, and Back closes it. The first card adds a step to the
+  // history and going card to card replaces it, so Back never walks through
+  // every building; closing a card that added a step takes the step back.
+  useEffect(() => {
+    if (!linkReadRef.current) return;
+    const inUrl = placeInUrl();
+    if (inUrl === selectedId) return;
+    const state = window.history.state as { mapPlace?: boolean } | null;
+    if (!selectedId && state?.mapPlace) {
+      window.history.back();
+      return;
+    }
+    const url = new URL(window.location.href);
+    if (selectedId) url.searchParams.set("place", selectedId);
+    else url.searchParams.delete("place");
+    if (selectedId && !inUrl) {
+      window.history.pushState({ ...state, mapPlace: true }, "", url);
+    } else {
+      window.history.replaceState(state, "", url);
+    }
+  }, [selectedId]);
+
+  // Back and Forward open and close the card to match
+  useEffect(() => {
+    const onPopState = () => {
+      const place = placeInUrl();
+      if (place) select(place);
+      else setSelectedId(null);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [select]);
 
   // on a tour, the map belongs to the tour: taps on buildings don't open cards
   const selectOnMap = useCallback(
