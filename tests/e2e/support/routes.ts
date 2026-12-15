@@ -21,7 +21,7 @@ export const FIRST_PAINT = {
   },
   search: {
     selector: "main h1",
-    expectedText: "Search 56 years of The Transcript",
+    expectedText: /Search [0-9,]+ editions of The Transcript/,
   },
   edition: {
     selector: ".edition-feed-surface h2",

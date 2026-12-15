@@ -32,7 +32,7 @@ function DeepLinkBridge({
 interface AskWorkspaceProps {
   /** Request-time UTC date shared by SSR and hydration for daily prompts. */
   suggestionDate?: string;
-  /** Real corpus size, counted server-side. See page.tsx for the fallback. */
+  /** Real corpus size, counted server-side. See src/lib/corpus-counts.ts for the fallback. */
   corpus?: { editionCount: number; articleCount: number };
 }
 

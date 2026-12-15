@@ -8,6 +8,7 @@ import { ThemePrepaintScript } from "@/features/theme/components/ThemePrepaintSc
 import { MotionProvider } from "@/shared/motion/MotionProvider";
 import { ErrorBoundary } from "@/shared";
 import { getEditionsList } from "@/src/lib/editions-server";
+import { SITE_URL } from "@/src/lib/site-url";
 
 const isVercelDeployment = process.env.VERCEL === "1";
 
@@ -41,11 +42,7 @@ const siteDescription =
 
 export const metadata: Metadata = {
   // absolute URLs for the link preview image; previews use the production host
-  metadataBase: new URL(
-    process.env.VERCEL_PROJECT_PRODUCTION_URL
-      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-      : "http://localhost:3000"
-  ),
+  metadataBase: new URL(SITE_URL),
   title: "The Transcript Archive",
   description: siteDescription,
   openGraph: {

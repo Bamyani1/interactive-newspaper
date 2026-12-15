@@ -5,8 +5,9 @@ import { PageShell } from "@/shared";
 import { TimeControls } from "@/features/time-controls";
 import { SiteFooter } from "@/features/footer";
 import { SearchBar, SearchFilters, SearchResults, useSearch } from "@/features/search";
+import type { CorpusCounts } from "@/src/lib/corpus-counts";
 
-export function SearchPageClient() {
+export function SearchPageClient({ corpus }: { corpus: CorpusCounts }) {
   const {
     query,
     setQuery,
@@ -33,11 +34,11 @@ export function SearchPageClient() {
             Explore by keyword
           </p>
           <h1 className="font-header text-2xl sm:text-3xl leading-tight text-balance mb-3">
-            Search 56 years of The Transcript
+            Search {corpus.editionCount.toLocaleString("en-US")} editions of The Transcript
           </h1>
           <p className="max-w-2xl text-base text-[var(--color-text-secondary)] leading-relaxed mb-6">
-            Find people, places, headlines, and campus events across editions published from 1950
-            through 2006.
+            Find people, places, headlines, and campus events across editions published from{" "}
+            {corpus.firstYear} through {corpus.lastYear}.
           </p>
 
           <div className="flex flex-col gap-4 mb-8">

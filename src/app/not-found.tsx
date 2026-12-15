@@ -18,7 +18,7 @@ export default function NotFound() {
         <div className="flex justify-center">
           <Link
             href="/"
-            className="inline-flex min-h-[44px] items-center px-6 py-2.5 border border-[var(--color-accent)] text-[var(--color-accent)] text-sm uppercase tracking-widest hover:bg-[var(--color-accent)] hover:text-[var(--color-text-inverse)] transition-colors focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]"
+            className="inline-flex min-h-[44px] items-center px-6 py-2.5 border border-[var(--color-accent-text)] text-[var(--color-accent-text)] text-sm uppercase tracking-widest hover:bg-[var(--color-accent)] hover:text-[var(--color-text-inverse)] transition-colors focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]"
           >
             Return Home
           </Link>
