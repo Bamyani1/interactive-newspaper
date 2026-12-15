@@ -6,6 +6,7 @@ import remarkGfm from "remark-gfm";
 import { Prose, ProseCodeBlock } from "@/shared/ui/primitives";
 import { InlineAnswerImage } from "./InlineAnswerImage";
 import { ANSWER_NOTES, linkCitations, type AnswerNote } from "../lib/citations";
+import { revealSource } from "../lib/reveal-source";
 
 interface MarkdownProps {
   children: string;
@@ -27,6 +28,7 @@ interface MarkdownProps {
 type AnchorProps = React.AnchorHTMLAttributes<HTMLAnchorElement> & {
   href?: string;
   children?: React.ReactNode;
+  node?: unknown;
 };
 
 // Intercept <img> so LLM-emitted inline images render through
@@ -53,7 +55,9 @@ const renderPre: React.FC<React.HTMLAttributes<HTMLPreElement> & { node?: unknow
 // Intercept <a> so in-document citation links get smooth-scroll behavior
 // and the ask-citation-link class. External links open in a new tab with
 // the usual safety attributes.
-const renderAnchor: React.FC<AnchorProps> = ({ href, children, ...rest }) => {
+// react-markdown's `node` is kept off the DOM, where it rendered as node="[object Object]"
+const renderAnchor: React.FC<AnchorProps> = ({ href, children, node: _node, ...rest }) => {
+  void _node;
   if (href && href.startsWith("#ask-note-")) {
     const note = ANSWER_NOTES[href.slice("#ask-note-".length) as AnswerNote];
     if (!note) return <>{children}</>;
@@ -64,8 +68,7 @@ const renderAnchor: React.FC<AnchorProps> = ({ href, children, ...rest }) => {
     );
   }
   if (href && href.startsWith("#ask-source-")) {
-    // The href already carries the turn-scoped element id, so take it
-    // whole rather than reassembling it from a parsed index.
+    // The href carries the turn-scoped element id; its last part is the source number.
     const targetId = href.slice(1);
     return (
       <a
@@ -74,31 +77,7 @@ const renderAnchor: React.FC<AnchorProps> = ({ href, children, ...rest }) => {
         href={href}
         onClick={(e) => {
           e.preventDefault();
-          const flashTarget = (): boolean => {
-            const target = document.getElementById(targetId);
-            if (!target) return false;
-            target.scrollIntoView({
-              behavior: "smooth",
-              block: "center",
-            });
-            target.setAttribute("data-highlighted", "true");
-            window.setTimeout(() => {
-              target.removeAttribute("data-highlighted");
-            }, 1200);
-            return true;
-          };
-          if (flashTarget()) return;
-          // Target not in DOM — sources are collapsed. Expand
-          // every closed source list, then retry once React
-          // has flushed the new children.
-          document
-            .querySelectorAll<HTMLButtonElement>('.ask-source-toggle[aria-expanded="false"]')
-            .forEach((btn) => btn.click());
-          window.requestAnimationFrame(() => {
-            window.requestAnimationFrame(() => {
-              flashTarget();
-            });
-          });
+          revealSource(e.currentTarget, Number(targetId.split("-").pop()));
         }}
       >
         {children}

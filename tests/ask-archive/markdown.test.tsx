@@ -118,7 +118,8 @@ describe("Markdown renderer", () => {
         {"restricted to West Campus [1963-02-14-3] . Next sentence."}
       </Markdown>
     );
-    expect(container.textContent).toContain("West Campus [3]. Next sentence.");
+    // a no-break space keeps the citation with the word it cites
+    expect(container.textContent).toContain("West Campus\u00a0[3]. Next sentence.");
   });
 
   it("leaves no orphan punctuation when a citation cannot be resolved", () => {
@@ -137,7 +138,7 @@ describe("Markdown renderer", () => {
         {"reported [1963-02-14-3] and repeated later"}
       </Markdown>
     );
-    expect(container.textContent).toContain("reported [3] and repeated later");
+    expect(container.textContent).toContain("reported\u00a0[3] and repeated later");
   });
 
   it("external links open in a new tab", () => {

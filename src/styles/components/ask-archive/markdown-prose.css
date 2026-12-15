@@ -321,8 +321,10 @@
    anchors that scroll to the matching SourceCard.
    ========================================= */
 
+/* inline, not inline-block: a line may break after an inline-block, which
+   sent the period after a citation to the start of the next line */
 .ask-citation-link {
-  display: inline-block;
+  display: inline;
   vertical-align: super;
   font-family: var(--font-mono);
   font-size: 0.72em;
@@ -346,7 +348,7 @@
 /* The "archive" note: a line resting on the archive's own records. Muted,
    so it reads as an aside rather than a source. */
 .ask-answer-note {
-  display: inline-block;
+  display: inline;
   vertical-align: super;
   font-family: var(--font-mono);
   font-size: 0.68em;

@@ -35,6 +35,8 @@ export const Composer: React.FC<ComposerProps> = ({
   focusSignal,
 }) => {
   const [value, setValue] = useState("");
+  // A paste past the limit is cut by maxLength without a word; say so.
+  const [pasteCut, setPasteCut] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const resize = useCallback(() => {
@@ -60,6 +62,20 @@ export const Composer: React.FC<ComposerProps> = ({
     resize();
   }, [value, resize]);
 
+  // Esc stops an answer from anywhere on the page, not only from the
+  // question box; an open dialog (the article reader) keeps Esc for itself.
+  useEffect(() => {
+    if (!isStreaming || !onStop) return undefined;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+      e.preventDefault();
+      onStop();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [isStreaming, onStop]);
+
   useEffect(() => {
     if (focusSignal === undefined) return;
     // A touch device answers this true. Focusing there raises the
@@ -73,6 +89,7 @@ export const Composer: React.FC<ComposerProps> = ({
     if (!trimmed || disabled || isStreaming) return;
     onSubmit(trimmed);
     setValue("");
+    setPasteCut(false);
   }, [value, disabled, isStreaming, onSubmit]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -104,7 +121,15 @@ export const Composer: React.FC<ComposerProps> = ({
           ref={textareaRef}
           className="ask-composer-textarea"
           value={value}
-          onChange={(e) => setValue(e.target.value)}
+          onChange={(e) => {
+            setValue(e.target.value);
+            if (e.target.value.length < MAX_QUESTION_LENGTH) setPasteCut(false);
+          }}
+          onPaste={(e) => {
+            const el = e.currentTarget;
+            const kept = el.value.length - (el.selectionEnd - el.selectionStart);
+            setPasteCut(kept + e.clipboardData.getData("text").length > MAX_QUESTION_LENGTH);
+          }}
           onKeyDown={handleKeyDown}
           placeholder="Ask your own question…"
           rows={1}
@@ -136,7 +161,9 @@ export const Composer: React.FC<ComposerProps> = ({
       </form>
       {value.length >= QUESTION_COUNTER_THRESHOLD ? (
         <p className="ask-composer-counter" aria-live="polite">
-          {MAX_QUESTION_LENGTH - value.length} characters left
+          {pasteCut
+            ? `Your paste was cut to ${MAX_QUESTION_LENGTH.toLocaleString("en-US")} characters, the longest a question can be.`
+            : `${MAX_QUESTION_LENGTH - value.length} characters left`}
         </p>
       ) : (
         // The keys are only discoverable if something says them. Hidden

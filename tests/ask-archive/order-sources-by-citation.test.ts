@@ -29,7 +29,7 @@ describe("answer notes", () => {
     const index = new Map([["1960-02-02-2", 1]]);
 
     expect(linkCitations(text, "t1", index)).toBe(
-      "The archive holds 30 issues. [archive](#ask-note-archive) It was $1,600. [[1]](#ask-source-t1-1)"
+      "The archive holds 30 issues.\u00a0[archive](#ask-note-archive) It was $1,600.\u00a0[[1]](#ask-source-t1-1)"
     );
     expect(flattenCitations(text, index)).toBe(
       "The archive holds 30 issues. [archive] It was $1,600. [1]"

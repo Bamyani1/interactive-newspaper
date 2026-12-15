@@ -88,11 +88,17 @@ export function linkCitations(
     text,
     (n) => `[[${n}]](#ask-source-${turnId}-${n})`,
     articleIdIndex
-  ).replace(
-    ANSWER_NOTE_RE,
-    (_match, note: AnswerNote) => ` [${ANSWER_NOTES[note].label}](#ask-note-${note})`
-  );
+  )
+    .replace(
+      ANSWER_NOTE_RE,
+      (_match, note: AnswerNote) => ` [${ANSWER_NOTES[note].label}](#ask-note-${note})`
+    )
+    .replace(CITATION_SPACE_RE, "\u00a0");
 }
+
+// A no-break space keeps a citation on the line of the word it cites, so
+// a "[2]" never starts a line on its own.
+const CITATION_SPACE_RE = / (?=\[\[\d+\]\]\(#ask-source-|\[[^\]]+\]\(#ask-note-)/g;
 
 /** Citations as bare `[N]` — what belongs on the clipboard. */
 export function flattenCitations(text: string, articleIdIndex?: Map<string, number>): string {

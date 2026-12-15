@@ -190,37 +190,44 @@ function sanitizeCanvasStyles(root: HTMLElement): void {
   });
 }
 
-function saveCanvasAsPdf(
-  canvas: HTMLCanvasElement,
-  PdfCtor: typeof import("jspdf").jsPDF,
-  filename: string
-): void {
-  const pdf = new PdfCtor({
-    orientation: "portrait",
-    unit: "pt",
-    format: PAGE_FORMAT,
-  });
-  const pageWidth = pdf.internal.pageSize.getWidth();
-  const pageHeight = pdf.internal.pageSize.getHeight();
-  const printableWidth = pageWidth - PAGE_MARGIN_PT * 2;
-  const printableHeight = pageHeight - PAGE_MARGIN_PT * 2;
-  const imageHeight = (canvas.height * printableWidth) / canvas.width;
-  const image = canvas.toDataURL("image/jpeg", 0.95);
+// Each capture covers a few pages, not the whole thread: one tall canvas
+// went blank past ~74k pixels in Chrome (far less in Safari) and every
+// page came out empty. Safari caps a canvas at 16.7M pixels.
+const CAPTURE_PIXEL_BUDGET = 12_000_000;
+// How far above a page's end to look for a blank row to break on.
+const BREAK_SEARCH_CSS_PX = 120;
 
-  let y = PAGE_MARGIN_PT;
-  let remainingHeight = imageHeight;
-
-  pdf.addImage(image, "JPEG", PAGE_MARGIN_PT, y, printableWidth, imageHeight);
-  remainingHeight -= printableHeight;
-
-  while (remainingHeight > 0) {
-    pdf.addPage();
-    y -= printableHeight;
-    pdf.addImage(image, "JPEG", PAGE_MARGIN_PT, y, printableWidth, imageHeight);
-    remainingHeight -= printableHeight;
+/** The lowest all-white row in the `search` rows above `end`, so a page break doesn't cut a line in half. */
+function pageBreak(canvas: HTMLCanvasElement, end: number, search: number): number {
+  const ctx = canvas.getContext("2d");
+  const top = Math.max(0, end - search);
+  if (!ctx || end - top < 1) return end;
+  const { data } = ctx.getImageData(0, top, canvas.width, end - top);
+  const rowBytes = canvas.width * 4;
+  for (let row = end - top - 1; row > 0; row--) {
+    let blank = true;
+    for (let i = row * rowBytes; i < (row + 1) * rowBytes; i += 4) {
+      if (data[i] < 245 || data[i + 1] < 245 || data[i + 2] < 245) {
+        blank = false;
+        break;
+      }
+    }
+    if (blank) return top + row;
   }
+  return end;
+}
 
-  pdf.save(filename);
+function pageImage(canvas: HTMLCanvasElement, top: number, height: number): string {
+  const page = document.createElement("canvas");
+  page.width = canvas.width;
+  page.height = height;
+  page
+    .getContext("2d")
+    ?.drawImage(canvas, 0, top, canvas.width, height, 0, 0, canvas.width, height);
+  const image = page.toDataURL("image/jpeg", 0.95);
+  // an oversized or failed canvas encodes as an empty data URL
+  if (image === "data:,") throw new Error("A PDF page could not be drawn.");
+  return image;
 }
 
 export async function exportConversationPdf(turns: TurnData[]): Promise<void> {
@@ -246,28 +253,71 @@ export async function exportConversationPdf(turns: TurnData[]): Promise<void> {
     await waitForImages(documentNode);
     sanitizeCanvasStyles(documentNode);
 
-    const canvas = await html2canvas(documentNode, {
-      allowTaint: false,
-      backgroundColor: "#fff",
-      height: documentNode.scrollHeight,
-      logging: false,
-      onclone: (clonedDocument) => {
-        sanitizeCanvasStyles(clonedDocument.body);
-        const clonedExport = clonedDocument.querySelector<HTMLElement>(".ask-export-document");
-        if (clonedExport) {
-          clonedExport.style.backgroundColor = EXPORT_PAPER;
-        }
-      },
-      scale: Math.min(window.devicePixelRatio || 1, 2),
-      scrollX: 0,
-      scrollY: 0,
-      useCORS: true,
-      width: documentNode.scrollWidth,
-      windowHeight: documentNode.scrollHeight,
-      windowWidth: documentNode.scrollWidth,
-    });
+    const pdf = new jsPDF({ orientation: "portrait", unit: "pt", format: PAGE_FORMAT });
+    const printableWidth = pdf.internal.pageSize.getWidth() - PAGE_MARGIN_PT * 2;
+    const printableHeight = pdf.internal.pageSize.getHeight() - PAGE_MARGIN_PT * 2;
+    const docWidth = documentNode.scrollWidth;
+    const docHeight = documentNode.scrollHeight;
+    const pageCss = Math.floor((printableHeight * docWidth) / printableWidth);
+    const scale = Math.min(window.devicePixelRatio || 1, 2);
 
-    saveCanvasAsPdf(canvas, jsPDF, safeFilename(turns[0]?.question));
+    const pagesPerCapture = Math.max(
+      1,
+      Math.floor(CAPTURE_PIXEL_BUDGET / (docWidth * scale * pageCss * scale))
+    );
+
+    let pages = 0;
+    for (let top = 0; top < docHeight;) {
+      const height = Math.min(pageCss * pagesPerCapture, docHeight - top);
+      const isLast = top + height >= docHeight;
+      const canvas = await html2canvas(documentNode, {
+        allowTaint: false,
+        backgroundColor: "#fff",
+        height,
+        logging: false,
+        onclone: (clonedDocument) => {
+          sanitizeCanvasStyles(clonedDocument.body);
+          const clonedExport = clonedDocument.querySelector<HTMLElement>(".ask-export-document");
+          if (clonedExport) {
+            clonedExport.style.backgroundColor = EXPORT_PAPER;
+          }
+        },
+        scale,
+        scrollX: 0,
+        scrollY: 0,
+        useCORS: true,
+        width: docWidth,
+        windowHeight: docHeight,
+        windowWidth: docWidth,
+        y: top,
+      });
+      const px = canvas.width / docWidth;
+      let y = 0;
+      while (y < canvas.height) {
+        let end = y + Math.floor(pageCss * px);
+        if (end >= canvas.height) {
+          // the rest starts the next capture, unless this is the end
+          if (!isLast) break;
+          end = canvas.height;
+        } else {
+          end = pageBreak(canvas, end, Math.floor(BREAK_SEARCH_CSS_PX * px));
+        }
+        if (pages++ > 0) pdf.addPage();
+        const image = pageImage(canvas, y, end - y);
+        pdf.addImage(
+          image,
+          "JPEG",
+          PAGE_MARGIN_PT,
+          PAGE_MARGIN_PT,
+          printableWidth,
+          ((end - y) / px) * (printableWidth / docWidth)
+        );
+        y = end;
+      }
+      top = isLast ? docHeight : top + y / px;
+    }
+
+    pdf.save(safeFilename(turns[0]?.question));
   } finally {
     root.unmount();
     host.remove();

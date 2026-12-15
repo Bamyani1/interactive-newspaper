@@ -529,16 +529,15 @@ export function useAskArchive(): UseAskArchiveReturn {
           });
           return;
         }
-        // The session API doesn't persist mode/confidence/meta, but
-        // localStorage does. When a local turn aligns with a
-        // server turn (same position + same question), recover
-        // those fields so the visual-mode photos panel, the
-        // confidence badge, and the answer meta survive a
-        // reload. Position-matching is safe because both the
-        // reducer and the server store turns in strict order.
+        // The session API keeps only finished turns, and not their
+        // mode/confidence/meta; localStorage keeps both. Walk the local
+        // copy in order: a local turn asking the next server turn's
+        // question lends it those fields, and a turn the reader stopped
+        // (which the server never stored) keeps its place.
         const localTurns = archivedActive?.turns ?? [];
-        const serverTurns: Turn[] = (json.turns ?? []).map((t, i) => {
-          const local = localTurns[i]?.question === t.question ? localTurns[i] : undefined;
+        const stored = json.turns ?? [];
+        const fromServer = (i: number, local?: Turn): Turn => {
+          const t = stored[i];
           return {
             id: `hydrated-${t.timestamp}-${i}`,
             question: t.question,
@@ -552,7 +551,21 @@ export function useAskArchive(): UseAskArchiveReturn {
             mode: local?.mode ?? "text",
             createdAt: t.timestamp,
           };
-        });
+        };
+        const serverTurns: Turn[] = [];
+        let next = 0;
+        for (const local of localTurns) {
+          if (local.status === "stopped") {
+            // the server may have finished and saved it after the stop:
+            // the reader saw it stopped, so it stays stopped
+            if (stored[next]?.question === local.question) next++;
+            if (stored.length > 0) serverTurns.push(local);
+          } else if (next < stored.length && stored[next].question === local.question) {
+            serverTurns.push(fromServer(next, local));
+            next++;
+          }
+        }
+        for (; next < stored.length; next++) serverTurns.push(fromServer(next));
         // Prefer server turns when present (most recent); fall
         // through to the local archive if server reports empty
         // but we have a stored thread for this sessionId.

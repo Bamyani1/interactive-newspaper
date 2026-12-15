@@ -357,4 +357,59 @@ describe("Transcript — while an answer streams", () => {
     rerender(renderTranscript([first, turn("t-2", "streaming", "A much longer answer")]));
     expect(scroller.scrollTop).toBe(500);
   });
+  it("stops lifting on a key that scrolls up, but not one typed in the question box", () => {
+    const first = turn("t-1", "done", "First answer.");
+    const { container, rerender } = render(renderTranscript([first]));
+    const scroller = container.querySelector<HTMLElement>(".ask-transcript")!;
+    const layout = stage(scroller);
+    const box = document.body.appendChild(document.createElement("textarea"));
+
+    layout.height = 700;
+    rerender(renderTranscript([first, turn("t-2", "streaming", "A")]));
+    fireEvent.keyDown(box, { key: "ArrowUp" });
+    layout.height = 1000;
+    rerender(renderTranscript([first, turn("t-2", "streaming", "A longer")]));
+    expect(scroller.scrollTop).toBe(500);
+
+    fireEvent.keyDown(document.body, { key: "PageUp" });
+    layout.height = 1400;
+    rerender(renderTranscript([first, turn("t-2", "streaming", "A much longer answer")]));
+    expect(scroller.scrollTop).toBe(500);
+    box.remove();
+  });
+
+  it("stops lifting when the reader grabs the scrollbar", () => {
+    const first = turn("t-1", "done", "First answer.");
+    const { container, rerender } = render(renderTranscript([first]));
+    const scroller = container.querySelector<HTMLElement>(".ask-transcript")!;
+    const layout = stage(scroller);
+    Object.defineProperty(scroller, "clientWidth", { value: 485, configurable: true });
+
+    layout.height = 700;
+    rerender(renderTranscript([first, turn("t-2", "streaming", "A")]));
+    const grab = new MouseEvent("pointerdown", { bubbles: true });
+    Object.defineProperty(grab, "offsetX", { value: 492 });
+    scroller.dispatchEvent(grab);
+    layout.height = 1400;
+    rerender(renderTranscript([first, turn("t-2", "streaming", "A longer")]));
+    expect(scroller.scrollTop).toBe(200);
+  });
+
+  it("offers the way down once the answer grows past the screen, with no scroll", () => {
+    const first = turn("t-1", "done", "First answer.");
+    const { container, rerender } = render(renderTranscript([first]));
+    const scroller = container.querySelector<HTMLElement>(".ask-transcript")!;
+    const layout = stage(scroller);
+
+    layout.height = 1100;
+    rerender(renderTranscript([first, turn("t-2", "streaming", "A")]));
+    expect(scroller.scrollTop).toBe(600);
+    expect(screen.queryByRole("button", { name: /scroll to the latest answer/i })).toBeNull();
+
+    // the text grows below the still question: no scroll event at all
+    layout.height = 2400;
+    rerender(renderTranscript([first, turn("t-2", "streaming", "A much longer answer")]));
+    expect(scroller.scrollTop).toBe(600);
+    expect(screen.getByRole("button", { name: /scroll to the latest answer/i })).toBeTruthy();
+  });
 });

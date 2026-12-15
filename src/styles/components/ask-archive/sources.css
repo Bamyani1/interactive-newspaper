@@ -272,6 +272,7 @@
 
 .ask-reader-dateline {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: var(--space-2);
   margin-bottom: 0.75rem;
@@ -280,6 +281,11 @@
   font-weight: var(--font-medium);
   letter-spacing: var(--tracking-label-md);
   text-transform: uppercase;
+}
+
+/* wrap between the parts, never inside a section name or a date */
+.ask-reader-dateline > span {
+  white-space: nowrap;
 }
 
 .ask-reader-section {

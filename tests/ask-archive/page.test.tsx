@@ -226,6 +226,21 @@ describe("AskPage — render decisions", () => {
     expect(print).not.toHaveBeenCalled();
   });
 
+  it("drops a failed export's message when another thread opens", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    exportConversationPdfMock.mockRejectedValueOnce(new Error("blank page"));
+    const turn = makeDoneTurn("t-1", "What happened?", "A full answer.");
+    mockHook.mockReturnValue({ ...defaultState(), turns: [turn], activeThreadId: "thread-a" });
+    const { rerender } = render(<AskPage />);
+
+    fireEvent.click(screen.getAllByRole("button", { name: /^export/i })[0]);
+    expect(await screen.findByText(/the pdf could not be created/i)).toBeInTheDocument();
+
+    mockHook.mockReturnValue({ ...defaultState(), turns: [turn], activeThreadId: "thread-b" });
+    rerender(<AskPage />);
+    expect(screen.queryByText(/the pdf could not be created/i)).not.toBeInTheDocument();
+  });
+
   it("renders a meaningful, stable workspace while the saved session hydrates", () => {
     mockHook.mockReturnValue({
       ...defaultState(),

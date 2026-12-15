@@ -333,3 +333,16 @@
     opacity: 1;
   }
 }
+
+/* Short screens: see layout.css */
+@media (max-height: 500px) {
+  .ask-landing {
+    padding-top: var(--space-2);
+  }
+  .ask-landing-kicker {
+    margin-bottom: var(--space-2);
+  }
+  .ask-landing-title {
+    font-size: 2.35rem;
+  }
+}
