@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { searchArticles, suggestSearchQuery } from "@/src/lib/db";
+import { getHiddenCopyIds } from "@/src/lib/duplicate-copies";
 
 const MAX_QUERY_LENGTH = 200;
 const SEARCH_TIMEOUT_MS = 8_000;
@@ -59,14 +60,18 @@ export async function GET(request: NextRequest) {
 
   try {
     const { results, total } = await Promise.race([
-      searchArticles({
-        query: q,
-        category,
-        startDate,
-        endDate,
-        limit,
-        offset,
-      }),
+      // a story printed twice shows once, as in the reader
+      getHiddenCopyIds().then((hiddenIds) =>
+        searchArticles({
+          query: q,
+          category,
+          startDate,
+          endDate,
+          limit,
+          offset,
+          hiddenIds,
+        })
+      ),
       timeoutPromise,
     ]);
     // nothing found: offer the closest spelling the archive uses, if any

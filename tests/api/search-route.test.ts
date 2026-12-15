@@ -6,6 +6,10 @@ vi.mock("@/src/lib/db", () => ({
   suggestSearchQuery: vi.fn(),
 }));
 
+vi.mock("@/src/lib/duplicate-copies", () => ({
+  getHiddenCopyIds: vi.fn(),
+}));
+
 // Buckets created at import time. Recorded in a plain array rather than on a
 // spy because the suite's vi.clearAllMocks() would erase spy call history
 // before any assertion could read it.
@@ -26,6 +30,7 @@ vi.mock("@/src/lib/rate-limit", () => ({
 
 import { GET } from "@/src/app/api/search/route";
 import { searchArticles, suggestSearchQuery } from "@/src/lib/db";
+import { getHiddenCopyIds } from "@/src/lib/duplicate-copies";
 
 function makeRequest(qs: string): NextRequest {
   return new NextRequest(`http://localhost:3000/api/search?${qs}`);
@@ -34,6 +39,7 @@ function makeRequest(qs: string): NextRequest {
 describe("GET /api/search", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    (getHiddenCopyIds as ReturnType<typeof vi.fn>).mockResolvedValue([]);
     (searchArticles as ReturnType<typeof vi.fn>).mockResolvedValue({
       results: [
         {
@@ -159,6 +165,14 @@ describe("GET /api/search", () => {
   it("caps limit at 100", async () => {
     await GET(makeRequest("q=test&limit=999"));
     expect(searchArticles).toHaveBeenCalledWith(expect.objectContaining({ limit: 100 }));
+  });
+
+  it("leaves out the second copies of stories printed twice", async () => {
+    (getHiddenCopyIds as ReturnType<typeof vi.fn>).mockResolvedValue(["1960-02-24-54"]);
+    await GET(makeRequest("q=brown+jug"));
+    expect(searchArticles).toHaveBeenCalledWith(
+      expect.objectContaining({ query: "brown jug", hiddenIds: ["1960-02-24-54"] })
+    );
   });
 
   it("forwards filters to searchArticles", async () => {

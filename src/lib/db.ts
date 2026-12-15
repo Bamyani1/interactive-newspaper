@@ -341,6 +341,8 @@ interface SearchOptions {
   endDate?: string | null;
   limit?: number;
   offset?: number;
+  /** second copies of a story, left out as the reader leaves them out */
+  hiddenIds?: string[];
 }
 
 interface SearchResultRow {
@@ -361,6 +363,7 @@ export async function searchArticles(
   const category = options.category ?? null;
   const startDate = options.startDate ?? null;
   const endDate = options.endDate ?? null;
+  const hiddenIds = options.hiddenIds ?? [];
 
   const countResult = await sql`
     SELECT COUNT(*)::int as total
@@ -369,6 +372,7 @@ export async function searchArticles(
       AND (${category}::text IS NULL OR a.category = ${category})
       AND (${startDate}::text IS NULL OR a.edition_date >= ${startDate})
       AND (${endDate}::text IS NULL OR a.edition_date <= ${endDate})
+      AND NOT (a.id = ANY(${hiddenIds}::text[]))
   `;
 
   const rows = await sql`
@@ -382,6 +386,7 @@ export async function searchArticles(
       AND (${category}::text IS NULL OR a.category = ${category})
       AND (${startDate}::text IS NULL OR a.edition_date >= ${startDate})
       AND (${endDate}::text IS NULL OR a.edition_date <= ${endDate})
+      AND NOT (a.id = ANY(${hiddenIds}::text[]))
     ORDER BY rank DESC
     LIMIT ${limit} OFFSET ${offset}
   `;
@@ -406,6 +411,51 @@ export async function searchArticles(
     }),
     total: countResult[0].total,
   };
+}
+
+export interface DuplicateCandidate {
+  id: string;
+  editionDate: string;
+  category: string;
+  headline: string;
+  fullText: string;
+  isHero: boolean;
+  isFeatured: boolean;
+}
+
+/**
+ * Stories that may be printed twice in one edition: those sharing an edition
+ * and the first 40 letters and digits of their text, in print order. A loose
+ * match; the reader's own rule (src/lib/edition-rules.ts) decides.
+ */
+export async function queryDuplicateCandidates(): Promise<DuplicateCandidate[]> {
+  return runWithDbTimeout(
+    "queryDuplicateCandidates",
+    async (signal) => {
+      const rows = (await sql.query(
+        `SELECT id, edition_date, category, headline, full_text, is_hero, is_featured
+           FROM (SELECT a.*, count(*) OVER (PARTITION BY a.edition_date, left(k.key, 40)) AS copies
+                   FROM articles a,
+                        LATERAL (SELECT regexp_replace(lower(left(coalesce(a.body_plain, ''), 300)),
+                                                       '[^a-z0-9]+', '', 'g') AS key) k
+                  WHERE length(k.key) >= 40) candidates
+          WHERE copies > 1
+          ORDER BY edition_date, position`,
+        [],
+        { fetchOptions: { signal } }
+      )) as Record<string, unknown>[];
+      return rows.map((r) => ({
+        id: String(r.id),
+        editionDate: String(r.edition_date),
+        category: String(r.category ?? ""),
+        headline: typeof r.headline === "string" ? r.headline : "",
+        fullText: typeof r.full_text === "string" ? r.full_text : "",
+        isHero: r.is_hero === true,
+        isFeatured: r.is_featured === true,
+      }));
+    },
+    10_000
+  );
 }
 
 const SUGGEST_TIMEOUT_MS = 3_000;

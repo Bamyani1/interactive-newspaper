@@ -175,6 +175,53 @@ describe("transformArticles", () => {
     expect(hero!.imageUrls.length).toBeGreaterThan(0);
   });
 
+  it("stores a real story as the lead when the picked lead is a photo caption", () => {
+    const story =
+      "The board of trustees approved plans for a new library on Friday, ending two years of debate over where the building should stand." +
+      _BODY_PAD +
+      _BODY_PAD;
+    const edition = makeEdition({
+      articles: [
+        makeArticle({
+          headline: "ECSTATIC FANS hoist freshman George Moore",
+          body:
+            "ECSTATIC FANS hoist freshman George Moore onto their shoulders after the game." +
+            _BODY_PAD,
+          image_files: ["images/fans.jpg"],
+        }),
+        makeArticle({ headline: "Trustees Approve New Library", body: story }),
+      ],
+    });
+
+    const articles = transformArticles(edition);
+    expect(articles.filter((a) => a.isHero).map((a) => a.headline)).toEqual([
+      "Trustees Approve New Library",
+    ]);
+    expect(articles[0].isFeatured).toBe(true);
+  });
+
+  it("keeps a lead that reads as a story", () => {
+    const story =
+      "The board of trustees approved plans for a new library on Friday, ending two years of debate over where the building should stand." +
+      _BODY_PAD +
+      _BODY_PAD;
+    const edition = makeEdition({
+      articles: [
+        makeArticle({
+          headline: "New Library Approved",
+          body: story,
+          image_files: ["images/a.jpg"],
+        }),
+        makeArticle({ headline: "Trustees Meet", body: story }),
+      ],
+    });
+
+    const articles = transformArticles(edition);
+    expect(articles.filter((a) => a.isHero).map((a) => a.headline)).toEqual([
+      "New Library Approved",
+    ]);
+  });
+
   it("marks up to 5 articles as featured", () => {
     const edition = makeEdition({
       articles: Array.from({ length: 10 }, () => makeArticle()),
