@@ -3,6 +3,7 @@ import { NextRequest } from "next/server";
 
 vi.mock("@/src/lib/db", () => ({
   searchArticles: vi.fn(),
+  suggestSearchQuery: vi.fn(),
 }));
 
 // Buckets created at import time. Recorded in a plain array rather than on a
@@ -24,7 +25,7 @@ vi.mock("@/src/lib/rate-limit", () => ({
 }));
 
 import { GET } from "@/src/app/api/search/route";
-import { searchArticles } from "@/src/lib/db";
+import { searchArticles, suggestSearchQuery } from "@/src/lib/db";
 
 function makeRequest(qs: string): NextRequest {
   return new NextRequest(`http://localhost:3000/api/search?${qs}`);
@@ -170,5 +171,24 @@ describe("GET /api/search", () => {
         endDate: "1969-12-31",
       })
     );
+  });
+
+  it("offers a nearby spelling when nothing matched", async () => {
+    (searchArticles as ReturnType<typeof vi.fn>).mockResolvedValue({ results: [], total: 0 });
+    (suggestSearchQuery as ReturnType<typeof vi.fn>).mockResolvedValue("homecoming");
+
+    const body = await (await GET(makeRequest("q=homcoming&category=News"))).json();
+
+    expect(body.suggestion).toBe("homecoming");
+    expect(suggestSearchQuery).toHaveBeenCalledWith(
+      expect.objectContaining({ query: "homcoming", category: "News" })
+    );
+  });
+
+  it("looks for no suggestion when the search found something", async () => {
+    const body = await (await GET(makeRequest("q=test"))).json();
+
+    expect(body.suggestion).toBeNull();
+    expect(suggestSearchQuery).not.toHaveBeenCalled();
   });
 });

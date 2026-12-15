@@ -4,6 +4,9 @@ import React, { useRef, useEffect } from "react";
 import { Search, X } from "lucide-react";
 import { Input } from "@/shared/ui/primitives";
 
+/** the search API refuses longer queries */
+const MAX_QUERY_LENGTH = 200;
+
 interface SearchBarProps {
   value: string;
   onChange: (value: string) => void;
@@ -32,6 +35,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
       <Input
         ref={inputRef}
         type="text"
+        maxLength={MAX_QUERY_LENGTH}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder="Search people, places, or events…"

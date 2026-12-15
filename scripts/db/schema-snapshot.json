@@ -1818,6 +1818,8 @@
     "rag_index_builds_pkey": "CREATE UNIQUE INDEX rag_index_builds_pkey ON public.rag_index_builds USING btree (id)",
     "rag_serving_pointer_pkey": "CREATE UNIQUE INDEX rag_serving_pointer_pkey ON public.rag_serving_pointer USING btree (id)",
     "schema_migrations_pkey": "CREATE UNIQUE INDEX schema_migrations_pkey ON public.schema_migrations USING btree (id)",
+    "search_words_trgm_idx": "CREATE INDEX search_words_trgm_idx ON public.search_words USING gin (word gin_trgm_ops)",
+    "search_words_word_idx": "CREATE UNIQUE INDEX search_words_word_idx ON public.search_words USING btree (word)",
     "source_records_pkey": "CREATE UNIQUE INDEX source_records_pkey ON public.source_records USING btree (id)",
     "source_records_source_system_pointer_key": "CREATE UNIQUE INDEX source_records_source_system_pointer_key ON public.source_records USING btree (source_system, pointer)",
     "uq_article_chunks_build": "CREATE UNIQUE INDEX uq_article_chunks_build ON public.article_chunks USING btree (index_build_id, article_id, chunk_index) WHERE (index_build_id IS NOT NULL)",

@@ -11,6 +11,7 @@ import { getRagRetrievalConfig } from "@/src/lib/rag-index-config";
 import { DbTimeoutError, runWithDbTimeout } from "@/src/lib/db-timeout";
 import { loadServingPointer } from "@/src/lib/rag-serving-pointer";
 import { cleanByline, cleanWriterPosition } from "@/src/lib/byline";
+import { rebuildQuery, suggestionWords, type WordMatch } from "@/src/lib/search-suggest";
 
 // The timeout race lives in db-timeout.ts so callers that must not import
 // this module (it builds a Neon client below, at module load) can still
@@ -405,6 +406,70 @@ export async function searchArticles(
     }),
     total: countResult[0].total,
   };
+}
+
+const SUGGEST_TIMEOUT_MS = 3_000;
+
+/**
+ * "Did you mean …?" for a search that found nothing: each query word the
+ * archive never uses (or uses far less than a close word) is swapped for the
+ * closest word from search_words (migration 0019), favouring common words of a
+ * similar length. Offered only if the new query finds something with the same
+ * filters. Null when there is nothing better, or if search_words is missing.
+ */
+export async function suggestSearchQuery(options: SearchOptions): Promise<string | null> {
+  const words = suggestionWords(options.query);
+  if (words.length === 0) return null;
+  const category = options.category ?? null;
+  const startDate = options.startDate ?? null;
+  const endDate = options.endDate ?? null;
+  try {
+    return await runWithDbTimeout(
+      "suggestSearchQuery",
+      async (signal) => {
+        const rows = await sql.query(
+          `SELECT q.word,
+                  (SELECT s.articles FROM search_words s WHERE s.word = q.word) AS own,
+                  c.word AS closest, c.articles AS closest_articles
+             FROM unnest($1::text[]) AS q(word)
+             LEFT JOIN LATERAL (
+               SELECT s.word, s.articles FROM search_words s
+                WHERE s.word % q.word AND s.word <> q.word
+                ORDER BY similarity(s.word, q.word) + 0.04 * ln(s.articles)
+                         - 0.05 * abs(length(s.word) - length(q.word)) DESC, s.word
+                LIMIT 1
+             ) c ON true`,
+          [words],
+          { fetchOptions: { signal } }
+        );
+        const matches: WordMatch[] = rows.map((r) => ({
+          word: r.word,
+          own: r.own == null ? null : Number(r.own),
+          closest: r.closest ?? null,
+          closestArticles: r.closest_articles == null ? null : Number(r.closest_articles),
+        }));
+        const suggestion = rebuildQuery(options.query, matches);
+        if (!suggestion) return null;
+        const found = await sql.query(
+          `SELECT EXISTS (
+             SELECT 1 FROM articles a, websearch_to_tsquery('english', $1) q
+              WHERE a.search_vector @@ q
+                AND ($2::text IS NULL OR a.category = $2)
+                AND ($3::text IS NULL OR a.edition_date >= $3)
+                AND ($4::text IS NULL OR a.edition_date <= $4)
+           ) AS found`,
+          [suggestion, category, startDate, endDate],
+          { fetchOptions: { signal } }
+        );
+        return found[0]?.found ? suggestion : null;
+      },
+      SUGGEST_TIMEOUT_MS
+    );
+  } catch (error) {
+    // a suggestion is a nicety: a missing table or slow query never fails the search
+    console.warn("[search] no suggestion:", error instanceof Error ? error.message : error);
+    return null;
+  }
 }
 
 // ─── Vector / RAG Queries ────────────────────────────────────────

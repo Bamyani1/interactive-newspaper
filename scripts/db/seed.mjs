@@ -587,6 +587,12 @@ async function buildSearchVectors(scopedDate = "") {
   console.log("  Search vectors built.");
 }
 
+// search's "Did you mean …?" word list (migration 0019) follows the articles
+async function refreshSearchWords() {
+  await sql`REFRESH MATERIALIZED VIEW search_words`;
+  console.log("  Search suggestion words refreshed.");
+}
+
 // ─── Ensure Locked Editions ─────────────────────────────────────
 // Copies gold-standard edition files into public/editions/ if missing.
 // Called before seeding so locked editions always survive a --reset.
@@ -687,6 +693,7 @@ async function main() {
     console.log(`Skipping weather/music seed in date-scoped mode (${targetDate}).`);
   }
   await buildSearchVectors(targetDate);
+  await refreshSearchWords();
   // No embedding here: vectors come only from rag:index:build.
 
   // Run ANALYZE for query planner optimization
