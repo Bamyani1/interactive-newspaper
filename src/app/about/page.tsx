@@ -3,10 +3,12 @@ import type { Metadata } from "next";
 import { PageShell } from "@/shared";
 import { TimeControls } from "@/features/time-controls";
 import { SiteFooter } from "@/features/footer";
+import { readCorpusCounts } from "@/src/lib/corpus-counts";
 
 export const metadata: Metadata = { title: "About — The Transcript Archive" };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const corpus = await readCorpusCounts();
   return (
     <PageShell variant="default" hasHeader>
       <TimeControls />
@@ -51,11 +53,12 @@ export default function AboutPage() {
             an answer grounded in cited source articles rather than invented.
           </p>
           <p className="text-base text-[var(--color-text-secondary)] leading-relaxed mb-4">
-            Today the archive holds 367 editions (1950&ndash;2006), 12,183 articles, and 7,151
-            advertisements, alongside period-accurate weather (1950&ndash;2006) and US music-chart
-            (1958&ndash;2010) sidebars that place each edition in its moment. Retrieval is designed
-            around versioned, immutable index builds so results stay reproducible as the corpus
-            grows.
+            Today the archive holds {corpus.editionCount.toLocaleString("en-US")} editions (
+            {corpus.firstYear}&ndash;{corpus.lastYear}) and{" "}
+            {corpus.articleCount.toLocaleString("en-US")} articles with their advertisements,
+            alongside period-accurate weather (1950&ndash;2006) and US music-chart (1958&ndash;2010)
+            sidebars that place each edition in its moment. Retrieval is designed around versioned,
+            immutable index builds so results stay reproducible as the corpus grows.
           </p>
           <p className="text-base text-[var(--color-text-secondary)] leading-relaxed">
             The stack: Next.js 16 and React 19 on the front end; TypeScript throughout; a Python
