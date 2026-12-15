@@ -111,7 +111,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
 
   // ← → between stops, Esc to leave; not while typing, sliding or moving the map
   useEffect(() => {
-    if (!activeTour) return;
+    if (!activeTour) return undefined;
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey) return;
       const t = e.target instanceof Element ? e.target : null;

@@ -45,25 +45,28 @@ function Pin({
   className: string;
   children?: ReactNode;
 }) {
-  const [el, setEl] = useState<HTMLDivElement | null>(null);
-  useEffect(() => {
+  // made once (its class too): a pin only renders once the viewer exists, so
+  // always in the browser
+  const [el] = useState(() => {
     const div = document.createElement("div");
     div.className = className;
+    return div;
+  });
+  useEffect(() => {
     viewer.addOverlay({
-      element: div,
+      element: el,
       location: new OpenSeadragon.Point(x / IMAGE.width, y / IMAGE.width),
       placement: OpenSeadragon.Placement.CENTER,
     });
-    setEl(div);
     return () => {
       try {
-        viewer.removeOverlay(div);
+        viewer.removeOverlay(el);
       } catch {
         /* viewer already destroyed */
       }
     };
-  }, [viewer, x, y, className]);
-  return el ? createPortal(children, el) : null;
+  }, [viewer, x, y, el]);
+  return createPortal(children, el);
 }
 
 /** A gently bowed line from a to b, like a route inked by hand */
@@ -88,30 +91,31 @@ export function BuildingLayer({
   counts = null,
   route = null,
 }: BuildingLayerProps) {
-  const [host, setHost] = useState<HTMLDivElement | null>(null);
+  // one overlay element covering the whole sheet, made once (see Pin)
+  const [host] = useState(() => {
+    const el = document.createElement("div");
+    el.className = styles.layer;
+    return el;
+  });
   const [hovered, setHovered] = useState<string | null>(null);
   const [pennant, setPennant] = useState<Pennant | null>(null);
   // the spotlight stays on its last building while it fades out
   const [spotId, setSpotId] = useState<string | null>(selectedId);
   if (selectedId && selectedId !== spotId) setSpotId(selectedId);
 
-  // one overlay element covering the whole sheet
   useEffect(() => {
-    const el = document.createElement("div");
-    el.className = styles.layer;
     viewer.addOverlay({
-      element: el,
+      element: host,
       location: new OpenSeadragon.Rect(0, 0, 1, IMAGE.height / IMAGE.width),
     });
-    setHost(el);
     return () => {
       try {
-        viewer.removeOverlay(el);
+        viewer.removeOverlay(host);
       } catch {
         /* viewer already destroyed */
       }
     };
-  }, [viewer]);
+  }, [viewer, host]);
 
   // neighbouring buildings' counts part on screen instead of stacking
   useEffect(() => {
@@ -148,10 +152,12 @@ export function BuildingLayer({
 
   // keep the pennant over the hovered building while the map moves
   const place = useCallback(
-    (id: string | null) => {
-      if (!id) return setPennant(null);
+    (id: string) => {
       const b = buildings.find((x) => x.id === id);
-      if (!b) return setPennant(null);
+      if (!b) {
+        setPennant(null);
+        return;
+      }
       const top = new OpenSeadragon.Point(
         (b.box.x + b.box.w / 2) / IMAGE.width,
         b.box.y / IMAGE.width
@@ -163,9 +169,17 @@ export function BuildingLayer({
     [buildings, viewer]
   );
 
+  // placed when hovering starts (hover below), then moved with the map
+  const hover = useCallback(
+    (id: string) => {
+      setHovered(id);
+      place(id);
+    },
+    [place]
+  );
+
   useEffect(() => {
-    place(hovered);
-    if (!hovered) return;
+    if (!hovered) return undefined;
     const update = () => place(hovered);
     viewer.addHandler("update-viewport", update);
     return () => {
@@ -222,7 +236,9 @@ export function BuildingLayer({
     [buildings]
   );
 
-  const named = pennant ? buildings.find((b) => b.id === pennant.id) : null;
+  // the pennant shows only while its building is still hovered
+  const shown = pennant && pennant.id === hovered ? pennant : null;
+  const named = shown ? buildings.find((b) => b.id === shown.id) : null;
   const spot = spotId ? buildings.find((b) => b.id === spotId) : null;
 
   return (
@@ -288,9 +304,9 @@ export function BuildingLayer({
                 tabIndex={0}
                 aria-label={b.name}
                 aria-pressed={b.id === selectedId}
-                onPointerEnter={() => setHovered(b.id)}
+                onPointerEnter={() => hover(b.id)}
                 onPointerLeave={() => setHovered((h) => (h === b.id ? null : h))}
-                onFocus={() => setHovered(b.id)}
+                onFocus={() => hover(b.id)}
                 onBlur={() => setHovered((h) => (h === b.id ? null : h))}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
@@ -344,10 +360,10 @@ export function BuildingLayer({
             </span>
           </Pin>
         ))}
-      {named && pennant && named.id !== selectedId && (
+      {named && shown && named.id !== selectedId && (
         <div
           className={styles.pennant}
-          style={{ left: pennant.x, top: pennant.y }}
+          style={{ left: shown.x, top: shown.y }}
           aria-hidden="true"
         >
           <div className={styles.pennantFace}>
