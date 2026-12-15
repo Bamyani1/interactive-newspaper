@@ -499,7 +499,8 @@ function isSameOriginChromiumNoJsChunkCspFailure(failure: string, origin: string
     const url = new URL(match[1]);
     return (
       url.origin === new URL(origin).origin &&
-      /^\/_next\/static\/chunks\/.+\.js$/.test(url.pathname)
+      // Vercel serves chunks under /_next/static/immutable/chunks/
+      /^\/_next\/static\/(?:immutable\/)?chunks\/.+\.js$/.test(url.pathname)
     );
   } catch {
     return false;
