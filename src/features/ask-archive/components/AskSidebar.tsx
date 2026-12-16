@@ -49,8 +49,11 @@ export const AskSidebar: React.FC<AskSidebarProps> = ({
           aria-label="Start a new conversation"
         >
           <span className="ask-sidebar-newbtn-label">
-            <Plus size={14} aria-hidden="true" />
+            <Plus size={12} aria-hidden="true" />
             <span>New conversation</span>
+          </span>
+          <span className="ask-sidebar-newbtn-plus" aria-hidden="true">
+            +
           </span>
         </button>
         <button
@@ -60,8 +63,11 @@ export const AskSidebar: React.FC<AskSidebarProps> = ({
           disabled={!canExportConversation}
         >
           <span className="ask-sidebar-newbtn-label">
-            <Download size={14} aria-hidden="true" />
+            <Download size={12} aria-hidden="true" />
             <span>Export as PDF</span>
+          </span>
+          <span className="ask-sidebar-newbtn-plus" aria-hidden="true">
+            ↓
           </span>
         </button>
       </div>
@@ -91,8 +97,11 @@ export const AskSidebar: React.FC<AskSidebarProps> = ({
           aria-label="Clear all threads"
         >
           <span className="ask-sidebar-newbtn-label">
-            <Eraser size={14} aria-hidden="true" />
+            <Eraser size={12} aria-hidden="true" />
             <span>Clear all threads</span>
+          </span>
+          <span className="ask-sidebar-newbtn-plus" aria-hidden="true">
+            ×
           </span>
         </button>
       </div>

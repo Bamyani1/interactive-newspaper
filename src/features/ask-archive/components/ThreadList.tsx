@@ -150,8 +150,9 @@ export const ThreadList: React.FC<ThreadListProps> = ({
               <span className="ask-sidebar-thread-title">{truncateAtWord(label)}</span>
               <span className="ask-sidebar-thread-meta">
                 {thread.turnCount === 1 ? "1 turn" : `${thread.turnCount} turns`}
-                {", "}
-                {formatRelativeTime(thread.lastUpdatedAt).toLowerCase()}
+                {" · "}
+                {formatRelativeTime(thread.lastUpdatedAt)}
+                {isActive ? " · active" : null}
               </span>
             </button>
             <div className="ask-thread-tools">
