@@ -260,11 +260,38 @@ describe("live answers", () => {
 describe("plannedSearchWindow", () => {
   // The Flemming article about 1956 ran 1957-01-09; the 1985 Le Bijou
   // editor's reply to critics ran 1986-02-07.
-  it("adds four months after a lookup's stated year", () => {
+  it("adds three months before and four after a lookup's stated year", () => {
     const window = plannedSearchWindow(
       plan({ questionType: "lookup", startDate: "1985-01-01", endDate: "1985-12-31" }) as never
     );
-    expect(window).toEqual({ startDate: "1985-01-01", endDate: "1986-04-30" });
+    expect(window).toEqual({ startDate: "1984-10-01", endDate: "1986-04-30" });
+  });
+
+  // The spring-1984 English retirements were reported 1983-11-10.
+  it("adds three months before a broad question's single year", () => {
+    const window = plannedSearchWindow(
+      plan({ questionType: "broad", startDate: "1984-01-01", endDate: "1984-12-31" }) as never
+    );
+    expect(window).toEqual({ startDate: "1983-10-01", endDate: "1984-12-31" });
+  });
+
+  it("keeps a broad year exact when the answer reports archive counts", () => {
+    const window = plannedSearchWindow(
+      plan({
+        questionType: "broad",
+        coverageIntent: "count",
+        startDate: "1984-01-01",
+        endDate: "1984-12-31",
+      }) as never
+    );
+    expect(window).toEqual({ startDate: "1984-01-01", endDate: "1984-12-31" });
+  });
+
+  it("keeps a broad span of several years exact, so its decades stay whole", () => {
+    const window = plannedSearchWindow(
+      plan({ questionType: "broad", startDate: "1980-01-01", endDate: "1989-12-31" }) as never
+    );
+    expect(window).toEqual({ startDate: "1980-01-01", endDate: "1989-12-31" });
   });
 
   it("keeps a survey's year exact", () => {

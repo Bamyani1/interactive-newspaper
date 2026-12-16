@@ -134,24 +134,39 @@ export function resolveRetrievalFilters(
 }
 
 const LOOKUP_SPILLOVER_MONTHS = 4;
+const LOOKBACK_MONTHS = 3;
 
 /**
  * A lookup's stated year also covers the next four months: an early-January
  * issue often reports the year before ("Fleming's work in 1956" ran
  * 1957-01-09), and replies follow into spring (the 1985 Le Bijou editor
- * answered critics on 1986-02-07). Surveys of a year keep the exact year.
+ * answered critics on 1986-02-07). It also covers the three months before,
+ * for advance coverage (the spring-1984 English retirements ran 1983-11-10).
+ * A broad question about one year gets the same look-back. Surveys of a year,
+ * answers that report archive counts and spans searched decade by decade keep
+ * the stated years.
  */
 export function plannedSearchWindow(plan: ReformulatedQuery): {
   startDate?: string;
   endDate?: string;
 } {
-  if (plan.questionType !== "lookup" || !plan.endDate) {
-    return { startDate: plan.startDate, endDate: plan.endDate };
+  const { startDate, endDate } = plan;
+  const lookup = plan.questionType === "lookup";
+  const oneYearBroad =
+    plan.questionType === "broad" &&
+    plan.coverageIntent === "none" &&
+    !plan.periods?.length &&
+    startDate?.slice(0, 4) === endDate?.slice(0, 4);
+  let start = startDate;
+  if (startDate && endDate && (lookup || oneYearBroad)) {
+    const [year, month, day] = startDate.split("-").map(Number);
+    start = new Date(Date.UTC(year, month - 1 - LOOKBACK_MONTHS, day)).toISOString().slice(0, 10);
   }
-  const [year, month] = plan.endDate.split("-").map(Number);
+  if (!lookup || !endDate) return { startDate: start, endDate };
+  const [year, month] = endDate.split("-").map(Number);
   // Day 0 of the month after: the last day of the fourth month after the end.
   const end = new Date(Date.UTC(year, month + LOOKUP_SPILLOVER_MONTHS, 0));
-  return { startDate: plan.startDate, endDate: end.toISOString().slice(0, 10) };
+  return { startDate: start, endDate: end.toISOString().slice(0, 10) };
 }
 
 /** A comparison's periods come from the question, so explicit filter dates void them. */
@@ -466,7 +481,6 @@ export async function* gatherEvidenceForQuestion(
   });
   return { plan, filters, coverage, evidence: { ...evidence, articles } };
 }
-
 
 export async function* runAskPipeline(
   params: AskPipelineParams
