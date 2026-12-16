@@ -43,9 +43,11 @@
 }
 
 /* The ring is an outline, drawn at once; the border never changes. */
+/* The field often holds focus at rest, so its focus is one 2px red edge,
+   not a second frame around the first. */
 .ask-composer-row:focus-within {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 2px;
+  border-color: var(--color-focus-ring);
+  box-shadow: inset 0 0 0 1px var(--color-focus-ring);
 }
 
 .ask-composer-textarea {

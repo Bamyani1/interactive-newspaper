@@ -17,6 +17,7 @@
  */
 
 .ask-landing {
+  container: ask-landing / inline-size;
   width: 100%;
   margin: auto;
   padding-block: var(--space-6);
@@ -223,12 +224,15 @@
   }
 }
 
-/* Narrow: the stories stack, parted by hairlines instead of column rules. */
 @media (max-width: 720px) {
   .ask-landing {
     padding-block: var(--space-5);
   }
+}
 
+/* Narrow column (a phone, or a tablet beside the sidebar): the stories
+   stack, parted by hairlines instead of column rules. */
+@container ask-landing (max-width: 679px) {
   .ask-landing-suggestions {
     margin-top: var(--space-6);
     padding-top: var(--space-3);
@@ -241,7 +245,7 @@
   .ask-landing-suggestions li,
   .ask-landing-suggestions li:first-child,
   .ask-landing-suggestions li:last-child {
-    padding: var(--space-4) 0;
+    padding: var(--space-2) 0;
     border-left: 0;
     border-bottom: 1px solid var(--color-rule-hairline);
   }
@@ -251,6 +255,7 @@
   }
 
   .ask-landing-suggestion {
+    justify-content: center;
     gap: var(--space-2);
   }
 
@@ -259,9 +264,6 @@
   }
 }
 
-/* Broad ask-* net: several animations elsewhere in the feature
-   (.ask-answer-enter in transcript.css among them) have no local
-   reduced-motion rule and rely on this. Keep it wide. */
 @media (prefers-reduced-motion: reduce) {
   [class^="ask-"],
   [class*=" ask-"],
