@@ -34,28 +34,29 @@ export const AskLanding: React.FC<AskLandingProps> = ({
   return (
     <div className="ask-landing">
       <div className="ask-landing-intro">
-        <p className="ask-landing-kicker">
-          Primary-source research <span aria-hidden="true">·</span>{" "}
-          <span className="whitespace-nowrap">1950–2006</span>
-        </p>
-        <h1 className="ask-landing-title">
-          What did students <em>say?</em>
-        </h1>
-
+        <h1 className="ask-landing-title">What did students say?</h1>
         <p className="ask-landing-lede">
-          Search more than five decades of <em>The Transcript</em>. Compare eras, trace campus
-          debates, and uncover everyday student life.
+          Search more than five decades of <cite>The Transcript</cite>. Compare eras, trace
+          campus debates, and uncover everyday student life.
         </p>
-
         <p className="ask-landing-stats">
-          Answers cite primary sources. Always verify.
-          {corpus ? (
-            <>
-              {" · "}
-              {corpus.editionCount.toLocaleString("en-US")} editions{" · "}
-              {corpus.articleCount.toLocaleString("en-US")} articles
-            </>
-          ) : null}
+          <span>
+            Primary-source research from 1950 to 2006
+            {corpus ? (
+              <>
+                {": "}
+                <span className="ask-landing-figure">
+                  {corpus.editionCount.toLocaleString("en-US")} editions
+                </span>
+                {" and "}
+                <span className="ask-landing-figure">
+                  {corpus.articleCount.toLocaleString("en-US")} articles
+                </span>
+              </>
+            ) : null}
+            .
+          </span>{" "}
+          <span>Answers cite primary sources. Always verify.</span>
         </p>
       </div>
 
@@ -64,7 +65,7 @@ export const AskLanding: React.FC<AskLandingProps> = ({
         aria-label="Suggested questions, refreshed daily"
       >
         <ul>
-          {suggestions.map((question, index) => (
+          {suggestions.map((question) => (
             <li key={question}>
               <button
                 type="button"
@@ -72,17 +73,9 @@ export const AskLanding: React.FC<AskLandingProps> = ({
                 onClick={() => onPickQuestion(question)}
                 disabled={disabled}
               >
-                <span className="ask-landing-suggestion-index" aria-hidden="true">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span className="ask-landing-suggestion-copy">
-                  <span className="ask-landing-suggestion-lens">
-                    {getQuestionPrompt(question)?.lens ?? "Explore the archive"}
-                  </span>
-                  <span className="ask-landing-suggestion-question">{question}</span>
-                </span>
-                <span className="ask-landing-suggestion-arrow" aria-hidden="true">
-                  →
+                <span className="ask-landing-suggestion-question">{question}</span>
+                <span className="ask-landing-suggestion-lens">
+                  {getQuestionPrompt(question)?.lens ?? "Explore the archive"}
                 </span>
               </button>
             </li>
