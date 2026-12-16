@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { getEditionsList } from "@/src/lib/editions-server";
 import { SITE_URL } from "@/src/lib/site-url";
 
-const PAGES = ["/", "/ask", "/search", "/map", "/about", "/contact"];
+const PAGES = ["/", "/ask", "/search", "/map", "/class", "/about", "/contact"];
 
 // every page plus every edition, from the same cached list the date picker uses
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

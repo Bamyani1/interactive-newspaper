@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { PageShell } from "@/shared";
 import { TimeControls } from "@/features/time-controls";
@@ -18,14 +19,30 @@ export default async function AboutPage() {
             About
           </p>
           <h1 className="font-header text-3xl mb-4 text-balance">The Transcript Archive</h1>
+          <p className="text-lg text-[var(--color-text-primary)] leading-relaxed mb-4">
+            <em>The Transcript</em> has reported on Ohio Wesleyan since 1867. This archive puts its
+            pages from {corpus.firstYear} to {corpus.lastYear} back in front of the people who
+            lived them.
+          </p>
           <p className="text-base text-[var(--color-text-secondary)] leading-relaxed mb-4">
-            The Transcript Archive preserves decades of student reporting, campus life, and
-            community history. Browse by date, explore sections, and read each issue&rsquo;s
-            stories, photographs, and advertisements.
+            Alumni can{" "}
+            <Link
+              href="/class"
+              data-audit-inline-text-link="WCAG 2.5.8 exempts a link set inline in a sentence of body copy."
+              className="text-[var(--color-text-primary)] underline decoration-[var(--color-accent)]/40 underline-offset-4 hover:text-[var(--color-accent)] hover:decoration-[var(--color-accent)] transition-colors"
+            >
+              find their class year
+            </Link>{" "}
+            and read what campus was talking about while they were here. Students, faculty and
+            staff can research decades of campus life in plain language, with every answer tied to
+            the articles it came from. The university&rsquo;s own story is all here: its
+            presidents and championships, its protests and traditions, told as students reported
+            them at the time.
           </p>
           <p className="text-base text-[var(--color-text-secondary)] leading-relaxed">
-            This project celebrates the voices that shaped the paper and makes the archive
-            accessible for students, alumni, and researchers.
+            So far the archive holds {corpus.editionCount.toLocaleString("en-US")} issues and{" "}
+            {corpus.articleCount.toLocaleString("en-US")} articles. Every issue from the 1980s is
+            here; other decades have a few issues each, and more are added as they are digitised.
           </p>
 
           <hr className="my-10 border-0 border-t border-[var(--color-rule-hairline)]" />
@@ -37,8 +54,7 @@ export default async function AboutPage() {
             From bulk scans to a searchable, AI-augmented archive
           </h2>
           <p className="text-base text-[var(--color-text-secondary)] leading-relaxed mb-4">
-            Ohio Wesleyan University&rsquo;s student newspaper, <em>The Transcript</em>, has been
-            published since 1867. Decades of its print editions existed only as bulk scanned TIF
+            For decades, <em>The Transcript</em>&rsquo;s print editions existed only as bulk scanned TIF
             files in the OCLC CONTENTdm archive &mdash; unsearchable, unstructured, and effectively
             invisible to anyone who didn&rsquo;t already know the exact date they were looking for.
             The goal of this project was to turn half a century of that print history

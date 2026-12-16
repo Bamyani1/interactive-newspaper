@@ -14,6 +14,9 @@ import { headlines } from "@/shared/landing/data/headlines";
 import { markExplicitEditionNavigation } from "@/shared/navigation/editionNavigation";
 import { LandingAskTeaser } from "@/features/ask-archive/components/LandingAskTeaser";
 
+/** The 1988 NCAA Division III basketball championship issue. */
+const FEATURED_EDITION = "1988-03-23";
+
 export default function Home() {
   const { editions } = useArchive();
 
@@ -21,11 +24,17 @@ export default function Home() {
   // JavaScript, then gain ambient movement when motion is permitted.
   useTickerAnimation();
 
-  // Default to latest edition (last in sorted list); user can override via picker
+  // Open on the featured issue when the archive holds it, else the latest
+  // (last in the sorted list); the picker overrides either.
   const [userSelectedEdition, setUserSelectedEdition] = useState<string | null>(null);
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const selectedEdition =
-    userSelectedEdition ?? (editions.length > 0 ? editions[editions.length - 1] : null);
+    userSelectedEdition ??
+    (editions.includes(FEATURED_EDITION)
+      ? FEATURED_EDITION
+      : editions.length > 0
+        ? editions[editions.length - 1]
+        : null);
 
   return (
     <>
@@ -104,11 +113,14 @@ export default function Home() {
               </div>
             </div>
 
-            {/* a third way in, under both columns: the 1936 campus map */}
+            {/* more ways in, under both columns: your class year and the 1936 campus map */}
             {!isPickerOpen && (
               <div className="cinema-map-row">
+                <Link href="/class" className="cinema-map-link">
+                  Find your class year <span aria-hidden="true">→</span>
+                </Link>
                 <Link href="/map" className="cinema-map-link">
-                  Or walk the 1936 campus map <span aria-hidden="true">→</span>
+                  Walk the 1936 campus map <span aria-hidden="true">→</span>
                 </Link>
               </div>
             )}

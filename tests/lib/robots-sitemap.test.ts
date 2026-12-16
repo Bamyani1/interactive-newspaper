@@ -23,6 +23,7 @@ describe("sitemap.xml", () => {
       "/ask",
       "/search",
       "/map",
+      "/class",
       "/about",
       "/contact",
       "/edition/2006-04-20",

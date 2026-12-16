@@ -711,10 +711,17 @@
     display: none;
   }
 
+  /* tighter than desktop so the card, with both links under it, fits a
+     390x844 phone */
   .cinema-paper-grid {
     grid-template-columns: 1fr;
-    gap: var(--space-5) 0;
+    gap: var(--space-4) 0;
     max-width: none;
+  }
+
+  .cinema-col-brand,
+  .cinema-col-action {
+    gap: var(--space-5);
   }
 
   /* Mobile divider: horizontal rule with "or" label centered, standing in
@@ -769,7 +776,7 @@
   }
 
   .cinema-btn {
-    margin-top: var(--space-5);
+    margin-top: 0;
   }
 }
 
@@ -882,7 +889,12 @@
 
 /* the map's way in: one line under both columns, set like the picker's
    "Change" label; the padding makes a 44px target */
+/* each link owns half the row, so one widening on hover never moves the other */
 .cinema-map-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-items: center;
+  column-gap: var(--space-4);
   max-width: 576px;
   margin: var(--space-6) auto 0;
   border-top: 1px solid color-mix(in srgb, var(--color-accent) 25%, transparent);
@@ -919,6 +931,7 @@
 
 @media (max-width: 640px) {
   .cinema-map-row {
+    grid-template-columns: minmax(0, 1fr);
     max-width: none;
     margin-top: var(--space-5);
   }
