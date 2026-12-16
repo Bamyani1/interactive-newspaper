@@ -711,10 +711,17 @@
     display: none;
   }
 
+  /* tighter than desktop so the card, with both links under it, fits a
+     390x844 phone */
   .cinema-paper-grid {
     grid-template-columns: 1fr;
-    gap: var(--space-5) 0;
+    gap: var(--space-4) 0;
     max-width: none;
+  }
+
+  .cinema-col-brand,
+  .cinema-col-action {
+    gap: var(--space-5);
   }
 
   /* Mobile divider: horizontal rule with "or" label centered, standing in
@@ -769,7 +776,7 @@
   }
 
   .cinema-btn {
-    margin-top: var(--space-5);
+    margin-top: 0;
   }
 }
 
