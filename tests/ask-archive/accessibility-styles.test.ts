@@ -36,8 +36,6 @@ describe("Ask accessibility style contracts", () => {
 
   it("maps compact labels, captions, badges, and stats to the 12px token", () => {
     const contracts: Array<[string, string, string]> = [
-      [landing, ".ask-landing-suggestion-lens", "suggestion lens"],
-      [landing, ".ask-landing-stats", "landing stats"],
       [layout, ".ask-mobile-action", "mobile actions"],
       [layout, ".ask-clear-dialog-kicker", "clear warning kicker"],
       [layout, ".ask-export-kicker", "export kicker"],
@@ -68,7 +66,7 @@ describe("Ask accessibility style contracts", () => {
     // Both choices in the destructive confirmation must be equally
     // easy to hit — a cramped "Keep threads" is how people lose data.
     expect(rule(layout, ".ask-clear-dialog-button")).toContain("min-height: 44px;");
-    expect(rule(landing, ".ask-landing-suggestion")).toContain("min-height: 84px;");
+    expect(rule(landing, ".ask-landing-suggestion")).toContain("min-height: 44px;");
   });
 
   it("disables motion across the whole ask-* surface, not just the landing", () => {

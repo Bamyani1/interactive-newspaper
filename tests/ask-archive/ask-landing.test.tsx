@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, within } from "@testing-library/react";
 import { AskLanding } from "@/features/ask-archive/components/AskLanding";
 import { pickDailyQuestion } from "@/features/ask-archive/data/question-pool";
 
@@ -13,34 +13,28 @@ describe("AskLanding", () => {
     vi.restoreAllMocks();
   });
 
-  it("renders the kicker, hero, lede, and provenance strip", () => {
+  it("renders the hero and a one-sentence lede with the verification note", () => {
     render(<AskLanding onPickQuestion={vi.fn()} />);
 
     const heading = screen.getByRole("heading", { level: 1 });
     expect(heading).toHaveTextContent(/What did students say\?/);
 
-    // Kicker carries the archive's span.
-    expect(screen.getByText(/Primary-source research/i)).toBeInTheDocument();
+    // One lede carries the archive's span and the standing verification
+    // note: answers are generated over OCR'd historical text.
+    const lede = document.querySelector(".ask-landing-lede");
+    expect(lede?.textContent).toMatch(/The Transcript from 1950 to 2006\./);
+    expect(lede?.textContent).toMatch(/Every answer cites its sources, so\s+you can check them\./);
 
-    // Lede orients the reader without over-promising.
-    expect(screen.getByText(/Search more than five decades of/i)).toBeInTheDocument();
-
-    // Provenance strip: the standing verification disclaimer survives
-    // the redesign — answers are generated over OCR'd historical text.
-    // The counts are no longer part of it: they were hardcoded, so every
-    // edition added to the archive made this line quietly wrong. The route
-    // counts the corpus and passes it in.
-    expect(screen.getByText(/Answers cite primary sources\. Always verify\./)).toBeInTheDocument();
+    // The count is never hardcoded: without a measured corpus there is none.
     expect(screen.queryByText(/editions/)).not.toBeInTheDocument();
   });
 
-  it("states the corpus size the route measured", () => {
+  it("states the edition count the route measured", () => {
     render(
       <AskLanding onPickQuestion={() => {}} corpus={{ editionCount: 352, articleCount: 11_812 }} />
     );
-    const strip = document.querySelector(".ask-landing-stats");
-    expect(strip?.textContent).toContain("352 editions");
-    expect(strip?.textContent).toContain("11,812 articles");
+    const lede = document.querySelector(".ask-landing-lede");
+    expect(lede?.textContent).toContain("Search 352 editions of The Transcript");
   });
 
   it("does NOT render the demo card, dateline, or expired notice", () => {
@@ -72,10 +66,10 @@ describe("AskLanding", () => {
       expect(btn.textContent).not.toContain(daily);
     });
 
-    // Each row is labelled with the research lens it represents.
+    // Each row is the question alone, with no topic label above it.
     buttons.forEach((btn) => {
-      const lens = btn.querySelector(".ask-landing-suggestion-lens");
-      expect(lens?.textContent ?? "").not.toEqual("");
+      expect(btn.querySelector(".ask-landing-suggestion-lens")).toBeNull();
+      expect(btn.textContent).toMatch(/[?.]$/);
     });
 
     fireEvent.click(buttons[0]);
@@ -83,11 +77,32 @@ describe("AskLanding", () => {
     expect(onPick.mock.calls[0][0]).toEqual(expect.stringMatching(/.+\?|.+\./));
   });
 
+  it("reveals the beta note and the maker's contact behind Read more", () => {
+    render(<AskLanding onPickQuestion={vi.fn()} />);
+
+    const toggle = screen.getByRole("button", { name: "Read more" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    const note = document.getElementById(toggle.getAttribute("aria-controls") ?? "");
+    expect(note).not.toBeVisible();
+
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(toggle).toHaveTextContent("Show less");
+    expect(note).toBeVisible();
+    expect(note?.textContent).toMatch(/Only the 1980s are complete so far/);
+    expect(screen.getByRole("link", { name: "Mostafa Anwari" })).toHaveAttribute("href", "/about");
+    expect(screen.getByRole("link", { name: "anwari.works@gmail.com" })).toHaveAttribute(
+      "href",
+      "mailto:anwari.works@gmail.com"
+    );
+  });
+
   it("keeps suggestions visible but inert during session restoration", () => {
     const onPick = vi.fn();
     render(<AskLanding onPickQuestion={onPick} disabled />);
 
-    const suggestions = screen.getAllByRole("button");
+    const list = screen.getByLabelText(/suggested questions, refreshed daily/i);
+    const suggestions = within(list).getAllByRole("button");
     expect(suggestions).toHaveLength(3);
     suggestions.forEach((suggestion) => {
       expect(suggestion).toBeDisabled();
