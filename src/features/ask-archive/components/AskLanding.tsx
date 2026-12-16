@@ -39,6 +39,25 @@ export const AskLanding: React.FC<AskLandingProps> = ({
           Search more than five decades of <cite>The Transcript</cite>. Compare eras, trace
           campus debates, and uncover everyday student life.
         </p>
+        <p className="ask-landing-stats">
+          <span>
+            Primary-source research from 1950 to 2006
+            {corpus ? (
+              <>
+                {": "}
+                <span className="ask-landing-figure">
+                  {corpus.editionCount.toLocaleString("en-US")} editions
+                </span>
+                {" and "}
+                <span className="ask-landing-figure">
+                  {corpus.articleCount.toLocaleString("en-US")} articles
+                </span>
+              </>
+            ) : null}
+            .
+          </span>{" "}
+          <span>Answers cite primary sources. Always verify.</span>
+        </p>
       </div>
 
       <section
@@ -66,23 +85,6 @@ export const AskLanding: React.FC<AskLandingProps> = ({
           ))}
         </ul>
       </section>
-
-      <p className="ask-landing-stats">
-        Primary-source research from 1950 to 2006
-        {corpus ? (
-          <>
-            {": "}
-            <span className="ask-landing-figure">
-              {corpus.editionCount.toLocaleString("en-US")} editions
-            </span>
-            {" and "}
-            <span className="ask-landing-figure">
-              {corpus.articleCount.toLocaleString("en-US")} articles
-            </span>
-          </>
-        ) : null}
-        . Answers cite primary sources. Always verify.
-      </p>
     </div>
   );
 };

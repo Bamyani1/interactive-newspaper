@@ -162,15 +162,21 @@
   cursor: not-allowed;
 }
 
-/* Where the answers come from, said once, just above the question box. */
+/* Where the answers come from, said once, under the lede: it stays on the
+   first screen at every size, phones included. */
 .ask-landing-stats {
-  margin: var(--space-5) 0 0;
+  margin: var(--space-4) 0 0;
   text-wrap: pretty;
   font-family: var(--font-label);
   font-size: var(--text-xs);
   font-weight: var(--font-normal);
   line-height: 1.6;
   color: var(--color-text-secondary);
+}
+
+/* Two lines on purpose: what the archive holds, then how to read it. */
+.ask-landing-stats > span {
+  display: block;
 }
 
 .ask-landing-figure {

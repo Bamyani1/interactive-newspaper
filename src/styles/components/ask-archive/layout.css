@@ -802,8 +802,8 @@
   }
 
   body {
-    /* Print surface: force paper-white background and dark ink text.
-       Semantic tokens are runtime-variable; print needs fixed values. */
+    /* Print surface: paper-white and dark ink from the fixed print
+       tokens, which do not follow the screen's colour mode. */
     background: var(--print-paper) !important;
     color: var(--print-ink) !important;
   }
@@ -868,8 +868,7 @@
     margin-bottom: 1.25rem;
   }
 
-  /* Reset transcript colors for paper. Fixed ink values are intentional
-     — print drivers map these without variable resolution. */
+  /* Reset transcript colors for paper, from the fixed print tokens. */
   .ask-turn,
   .ask-turn-user-bubble,
   .ask-turn-answer,
