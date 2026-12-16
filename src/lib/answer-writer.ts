@@ -161,9 +161,13 @@ function evidenceText(article: EvidenceArticle, kind: EvidenceSet["kind"]): stri
     .filter((p): p is string => Boolean(p));
   const passages = [...dated, ...(article.matchedPassages ?? []).filter(Boolean)];
   const opening = body.slice(0, Math.max(800, limit - passages.join(" ").length));
-  const text = [opening, ...passages.filter((p) => !opening.includes(p.slice(0, 60)))].join(
-    "\n[…]\n"
-  );
+  // Drop only passages the opening already holds whole. One that starts at the
+  // top and runs past the opening (a first search chunk) replaces it instead.
+  const flat = (s: string) => s.replace(/\s+/g, " ").trim();
+  const head = flat(opening);
+  const extra = passages.filter((p) => !head.includes(flat(p)));
+  const replacesOpening = extra.some((p) => flat(p).startsWith(head.slice(0, 60)));
+  const text = [...(replacesOpening ? [] : [opening]), ...extra].join("\n[…]\n");
   return text.length <= limit ? text : `${text.slice(0, limit)}…`;
 }
 
