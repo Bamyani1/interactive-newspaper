@@ -119,6 +119,9 @@ body {
   left: var(--space-4);
   top: var(--space-4);
   z-index: var(--z-max);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   transform: translateY(calc(-100% - var(--space-8)));
 }
 .skip-link:focus-visible {
