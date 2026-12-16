@@ -176,6 +176,23 @@ describe("what the writer reads", () => {
     );
   });
 
+  it("keeps a matched passage that starts with the opening and runs past it", () => {
+    const body = `${words("Opening", 80)} The colloquium is a hallmark program. ${words("Later", 200)}`;
+    const long = article("1989-04-26-2", 0, {
+      headline: "Warren reflects",
+      bodyPlain: body,
+      matchedPassages: [body.slice(0, 3100), body.slice(3100)],
+    });
+    const request = buildWriterRequest({
+      question: "What did Warren say about the colloquium?",
+      questionType: "lookup",
+      visual: false,
+      evidence: evidence({ articles: [long] }),
+    });
+    const [result] = request.messages[0].content as Array<{ content: Array<{ text: string }> }>;
+    expect(result.content.map((b) => b.text).join(" ")).toContain("hallmark program");
+  });
+
   it("puts a salutation the body lacks in its own citable block", () => {
     const request = buildWriterRequest({
       question: "Q?",
