@@ -104,6 +104,14 @@ export default async function AboutPage() {
             >
               Source on GitHub
             </a>
+            <a
+              href="https://anwari.dev"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center min-h-[44px] text-base text-[var(--color-text-primary)] underline decoration-[var(--color-accent)]/40 underline-offset-4 hover:text-[var(--color-accent)] hover:decoration-[var(--color-accent)] transition-colors"
+            >
+              anwari.dev
+            </a>
           </div>
         </div>
       </main>

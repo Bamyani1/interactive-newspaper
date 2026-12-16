@@ -1,7 +1,10 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useId, useMemo, useState } from "react";
+import Link from "next/link";
 import { pickDailyQuestion, pickSuggestions } from "../data/question-pool";
+
+const INLINE_LINK = "WCAG 2.5.8 exempts a link set inline in a sentence of body copy.";
 
 interface AskLandingProps {
   /** Fire the given question against the live /api/ask flow. */
@@ -30,6 +33,8 @@ export const AskLanding: React.FC<AskLandingProps> = ({
     const date = new Date(`${suggestionDate}T12:00:00.000Z`);
     return pickSuggestions(date, pickDailyQuestion(date));
   }, [suggestionDate]);
+  const [showMore, setShowMore] = useState(false);
+  const moreId = useId();
 
   return (
     <div className="ask-landing">
@@ -39,8 +44,34 @@ export const AskLanding: React.FC<AskLandingProps> = ({
           Search{" "}
           {corpus ? `${corpus.editionCount.toLocaleString("en-US")} editions of ` : null}
           <cite>The Transcript</cite> from 1950 to 2006. Every answer cites its sources, so
-          you can check them.
+          you can check them.{" "}
+          <button
+            type="button"
+            className="ask-landing-more-toggle"
+            aria-expanded={showMore}
+            aria-controls={moreId}
+            onClick={() => setShowMore((open) => !open)}
+            disabled={disabled}
+          >
+            {showMore ? "Show less" : "Read more"}
+          </button>
         </p>
+        <div id={moreId} className="ask-landing-more" hidden={!showMore}>
+          <p>
+            Ask the Archive is a beta we are still testing. Only the 1980s are complete so far;
+            other decades have gaps. For the fullest answers, ask about the 1980s.
+          </p>
+          <p>
+            Built by{" "}
+            <Link href="/about" data-audit-inline-text-link={INLINE_LINK}>
+              Mostafa Anwari
+            </Link>
+            . Questions or feedback?{" "}
+            <a href="mailto:anwari.works@gmail.com" data-audit-inline-text-link={INLINE_LINK}>
+              anwari.works@gmail.com
+            </a>
+          </p>
+        </div>
       </div>
 
       <section

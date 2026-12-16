@@ -61,6 +61,83 @@
   color: var(--color-text-secondary);
 }
 
+/* Read more sits at the end of the lede as a word in the sentence. The
+   block padding gives it a 44px target; the matching negative margin
+   keeps the line from growing. */
+.ask-landing-more-toggle {
+  display: inline-block;
+  padding: var(--space-3) 0;
+  margin: calc(var(--space-3) * -1) 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--color-accent-text);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--color-accent) 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+  transition: text-decoration-color var(--duration-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .ask-landing-more-toggle:hover {
+    text-decoration-color: var(--color-accent);
+  }
+}
+
+.ask-landing-more-toggle:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ask-landing-more-toggle:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.ask-landing-more {
+  max-width: 34rem;
+  margin: var(--space-3) auto 0;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.55;
+  text-wrap: pretty;
+  color: var(--color-text-secondary);
+}
+
+.ask-landing-more p {
+  margin: 0;
+}
+
+.ask-landing-more p + p {
+  margin-top: var(--space-2);
+}
+
+.ask-landing-more a {
+  color: var(--color-text-primary);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--color-accent) 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  transition: text-decoration-color var(--duration-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .ask-landing-more a:hover {
+    text-decoration-color: var(--color-accent);
+  }
+}
+
+.ask-landing-more a:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.ask-landing-more[hidden] {
+  display: none;
+}
+
 /* The paper's name is a title, set the way titles are set in running text. */
 .ask-landing-lede cite {
   font-style: italic;
