@@ -32,12 +32,6 @@
   pointer-events: none;
 }
 
-/* Nothing scrolls under the composer on the empty page, and the fade's flat
-   paper read as a pale band across the bottom of the welcome. */
-.ask-column:has(.ask-landing) .ask-composer::before {
-  display: none;
-}
-
 .ask-composer-row {
   display: flex;
   align-items: stretch;
