@@ -35,6 +35,10 @@ export const FIRST_PAINT = {
     selector: "main h1",
     expectedText: "Found something we should revisit?",
   },
+  classYears: {
+    selector: "main h1",
+    expectedText: "Find your class year",
+  },
   notFound: {
     selector: "main h1",
     expectedText: "Page Not Found",
@@ -65,6 +69,7 @@ export const STATIC_AUDIT_ROUTES: AuditRoute[] = [
   },
   { name: "about", path: "/about", firstPaint: FIRST_PAINT.about },
   { name: "contact", path: "/contact", firstPaint: FIRST_PAINT.contact },
+  { name: "class-years", path: "/class", firstPaint: FIRST_PAINT.classYears },
   {
     name: "global-not-found",
     path: "/__audit-missing-route",
@@ -91,6 +96,8 @@ export interface TransitionCase {
   name: string;
   from: string;
   to: string;
+  /** Follow the link's own href: the destination depends on the database's editions. */
+  targetFromLink?: boolean;
   linkName: RegExp;
   fromFirstPaint: FirstPaintExpectation;
   toFirstPaint: FirstPaintExpectation;
@@ -108,7 +115,9 @@ export const PRIMARY_TRANSITIONS: TransitionCase[] = [
   {
     name: "landing-to-edition",
     from: "/",
-    to: "/edition/2006-04-20",
+    // the featured 1988 issue, or the latest when a database lacks it
+    to: "/edition/1988-03-23",
+    targetFromLink: true,
     linkName: /open this issue/i,
     fromFirstPaint: FIRST_PAINT.landing,
     toFirstPaint: FIRST_PAINT.edition,

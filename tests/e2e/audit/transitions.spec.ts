@@ -73,6 +73,12 @@ test.describe("primary navigation transition filmstrips", () => {
       );
       const link = page.getByRole("link", { name: transition.linkName }).first();
       await expect(link).toBeVisible();
+      const targetPath = transition.targetFromLink
+        ? new URL((await link.getAttribute("href")) ?? "", page.url()).pathname
+        : transition.to;
+      expect(targetPath.split("/")[1], `${transition.name} target route`).toBe(
+        transition.to.split("/")[1]
+      );
       await waitForSettledUi(page);
       await expect
         .poll(() =>
@@ -86,7 +92,7 @@ test.describe("primary navigation transition filmstrips", () => {
 
       await page.route("**/*", async (route) => {
         const request = route.request();
-        if (!isTargetRouteRequest(request, transition.to)) {
+        if (!isTargetRouteRequest(request, targetPath)) {
           await route.fallback();
           return;
         }
@@ -121,7 +127,7 @@ test.describe("primary navigation transition filmstrips", () => {
         .poll(() => new URL(page.url()).pathname, {
           message: `${transition.name} target pathname`,
         })
-        .toBe(transition.to);
+        .toBe(targetPath);
       await expectVisibleNonEmptyFirstPaint(
         page,
         transition.toFirstPaint,

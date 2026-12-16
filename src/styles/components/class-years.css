@@ -1,0 +1,223 @@
+/* Class years: /class (the year picker) and /class/[year] (one class's four years). */
+
+.class-years {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: var(--space-7) var(--space-6) var(--space-8);
+}
+
+.class-years-title {
+  margin: 0;
+  font-family: var(--font-header);
+  font-size: var(--text-2xl);
+  font-weight: var(--font-semibold);
+  line-height: var(--leading-2xl);
+  text-wrap: balance;
+  color: var(--color-text-primary);
+}
+
+.class-years-lede {
+  max-width: 36rem;
+  margin: var(--space-3) 0 0;
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  line-height: 1.55;
+  text-wrap: pretty;
+  color: var(--color-text-secondary);
+}
+
+.class-years-back,
+.class-years-pager-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--font-label);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label-md);
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.class-years-back {
+  margin-bottom: var(--space-2);
+}
+
+/* the year picker: one block per decade, years as a grid of tiles */
+.class-years-decade {
+  margin-top: var(--space-7);
+}
+
+.class-years-decade-title,
+.class-years-term-title {
+  margin: 0 0 var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-rule-hairline);
+  font-family: var(--font-label);
+  font-size: var(--text-xs);
+  font-weight: var(--font-normal);
+  letter-spacing: var(--tracking-label-md);
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.class-years-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.class-years-year {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-rule-hairline);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.class-years-year-number {
+  font-family: var(--font-header);
+  font-size: var(--text-lg);
+  line-height: 1.2;
+}
+
+.class-years-year-count {
+  font-family: var(--font-label);
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+/* a full four years reads darker and carries the red rule */
+.class-years-year--full {
+  border-color: color-mix(in oklab, var(--color-accent) 45%, var(--color-rule-hairline));
+  color: var(--color-text-primary);
+}
+
+/* one class's four years */
+.class-years-ask {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: var(--space-5);
+  padding: 0 var(--space-5);
+  border: 1px solid var(--color-text-primary);
+  font-family: var(--font-label);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label-md);
+  text-transform: uppercase;
+  color: var(--color-text-primary);
+  text-decoration: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.class-years-term {
+  margin-top: var(--space-7);
+}
+
+.class-years-issues {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.class-years-issues li + li {
+  border-top: 1px solid color-mix(in oklab, var(--color-rule-hairline) 70%, transparent);
+}
+
+.class-years-issue {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--space-4);
+  min-height: 44px;
+  padding: var(--space-3) 0;
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.class-years-issue-date {
+  font-family: var(--font-label);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary);
+}
+
+.class-years-issue-headline {
+  font-family: var(--font-header);
+  font-size: var(--text-md);
+  line-height: 1.35;
+  overflow-wrap: break-word;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  transition: text-decoration-color var(--duration-fast) var(--ease-out);
+}
+
+.class-years-empty {
+  margin: 0;
+  font-size: var(--text-base);
+  font-style: italic;
+  color: var(--color-text-secondary);
+}
+
+.class-years-pager {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--space-7);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-rule-hairline);
+}
+
+@media (hover: hover) {
+  .class-years-back:hover,
+  .class-years-pager-link:hover {
+    color: var(--color-accent-text);
+  }
+
+  .class-years-year:hover {
+    border-color: var(--color-accent);
+    color: var(--color-text-primary);
+  }
+
+  .class-years-ask:hover {
+    background: var(--color-text-primary);
+    color: var(--color-bg-paper);
+  }
+
+  .class-years-issue:hover .class-years-issue-headline {
+    text-decoration-color: var(--color-accent);
+  }
+}
+
+.class-years a:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 560px) {
+  .class-years {
+    padding-inline: var(--space-4);
+  }
+
+  .class-years-issue {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .class-years-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

@@ -5,7 +5,7 @@
 // chat submission flow.
 
 export const QUESTION_LENSES = [
-  "Compare eras",
+  "Big moments",
   "Student voices",
   "Campus life",
   "In the photographs",
@@ -18,102 +18,56 @@ export interface ArchiveQuestionPrompt {
   lens: QuestionLens;
 }
 
+// Every prompt sits in the 1980s, the one decade the archive holds in full,
+// and each has a claim-checked prepared answer, so a first question opens at once.
 export const QUESTION_PROMPTS = [
   {
-    lens: "Compare eras",
-    question: "How did students describe the cost of college in the 1950s compared with the 2000s?",
+    lens: "Big moments",
+    question: "How did OWU celebrate winning the 1988 national basketball championship?",
   },
   {
-    lens: "Compare eras",
-    question: "How did coverage of women’s athletics change after Title IX?",
+    lens: "Big moments",
+    question: "What did students expect when David Warren became OWU’s president in 1984?",
   },
   {
-    lens: "Compare eras",
-    question: "How did The Transcript’s language around mental health change over the decades?",
+    lens: "Big moments",
+    question: "How did OWU students campaign against apartheid in the 1980s?",
   },
   {
-    lens: "Compare eras",
-    question: "Compare student reactions to national elections in the 1960s and the 1990s.",
-  },
-  {
-    lens: "Compare eras",
-    question: "How did campus debates over race and equality change from the 1960s to the 1990s?",
-  },
-  {
-    lens: "Compare eras",
-    question: "Which campus traditions survived from 1950 to 2006—and which disappeared?",
+    lens: "Big moments",
+    question: "What changed for students when OWU moved to semesters in the 1980s?",
   },
   {
     lens: "Student voices",
-    question: "What did students praise—and criticize—about campus life in the 1970s?",
+    question: "What did students say about Ronald Reagan during his two terms?",
   },
   {
     lens: "Student voices",
-    question: "What arguments did students make for and against the Vietnam War?",
-  },
-  {
-    lens: "Student voices",
-    question: "How did students push back against dorm rules, curfews, and dress codes?",
-  },
-  {
-    lens: "Student voices",
-    question: "What did women students say about equality on campus after Title IX?",
-  },
-  {
-    lens: "Student voices",
-    question: "How did students respond to rising tuition and financial pressure?",
-  },
-  {
-    lens: "Student voices",
-    question: "What do letters to the editor reveal about the campus debates of their day?",
+    question: "How did students react when Ohio raised the drinking age in the 1980s?",
   },
   {
     lens: "Campus life",
-    question: "What did a typical Friday night look like for OWU students in the 1950s?",
+    question: "What did a typical weekend look like for OWU students in the 1980s?",
   },
   {
     lens: "Campus life",
-    question: "How did computers first enter campus life, and what did students think of them?",
-  },
-  {
-    lens: "Campus life",
-    question: "What were students eating, wearing, and listening to in the 1980s?",
-  },
-  {
-    lens: "Campus life",
-    question: "How did Homecoming change between the 1950s and the 1990s?",
-  },
-  {
-    lens: "Campus life",
-    question: "What did first-year students worry about across different decades?",
-  },
-  {
-    lens: "Campus life",
-    question: "Which Delaware businesses mattered most to students—and why?",
+    question: "How did fraternities and sororities shape campus life in the 1980s?",
   },
   {
     lens: "In the photographs",
-    question: "Show me photographs of student protests and explain what was happening.",
+    question: "Show me photographs from the 1988 national championship season.",
   },
   {
     lens: "In the photographs",
-    question: "Find photographs that capture everyday dorm life across the decades.",
+    question: "Find photographs of 1980s campus fashion and explain what students were wearing.",
   },
   {
     lens: "In the photographs",
-    question: "Show how campus fashion changed from the 1950s to the 1990s.",
+    question: "Show me photographs of student protests in the 1980s and what they were about.",
   },
   {
     lens: "In the photographs",
-    question: "Find images of Homecoming traditions that no longer exist.",
-  },
-  {
-    lens: "In the photographs",
-    question: "Show how sports photography changed as women’s varsity teams expanded.",
-  },
-  {
-    lens: "In the photographs",
-    question: "Find photographs of campus spaces that look very different today.",
+    question: "Find photographs of Homecoming in the 1980s.",
   },
 ] as const satisfies readonly ArchiveQuestionPrompt[];
 
@@ -146,7 +100,7 @@ export function pickDailyQuestion(date: Date): string {
  *
  * Drawing one prompt per lens is also what guarantees the three are distinct,
  * so `exclude` never has to be defended against emptying a lens: each holds
- * six prompts and `exclude` can remove at most one.
+ * at least two prompts and `exclude` can remove at most one.
  */
 export function pickSuggestions(date: Date, exclude?: string): string[] {
   const idx = dayIndex(date);
