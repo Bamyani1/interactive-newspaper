@@ -73,12 +73,9 @@ export const AskLanding: React.FC<AskLandingProps> = ({
                 onClick={() => onPickQuestion(question)}
                 disabled={disabled}
               >
+                <span className="ask-landing-suggestion-question">{question}</span>
                 <span className="ask-landing-suggestion-lens">
                   {getQuestionPrompt(question)?.lens ?? "Explore the archive"}
-                </span>
-                <span className="ask-landing-suggestion-question">{question}</span>
-                <span className="ask-landing-suggestion-verb" aria-hidden="true">
-                  Ask
                 </span>
               </button>
             </li>
