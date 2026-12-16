@@ -165,15 +165,7 @@ export const Composer: React.FC<ComposerProps> = ({
             ? `Your paste was cut to ${MAX_QUESTION_LENGTH.toLocaleString("en-US")} characters, the longest a question can be.`
             : `${MAX_QUESTION_LENGTH - value.length} characters left`}
         </p>
-      ) : (
-        // The keys are only discoverable if something says them. Hidden
-        // on coarse pointers, where there is no keyboard to press them
-        // on and the line would only cost vertical space.
-        <p className="ask-composer-hint">
-          <kbd>Enter</kbd> sends · <kbd>Shift</kbd>+<kbd>Enter</kbd> new line · <kbd>Esc</kbd> stops
-          · <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> new conversation
-        </p>
-      )}
+      ) : null}
     </div>
   );
 };
