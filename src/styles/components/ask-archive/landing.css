@@ -1,17 +1,16 @@
 /* Hallmark · shape: app screen · genre: editorial · theme: brand (design.md, locked) · redesign: full
  * paper: oklch(95.6% 0.012 85) · accent: oklch(50% 0.19 15) · display: Newsreader · body: Newsreader, labels Libre Franklin
- * nav: kept (site header, Ask sidebar restyled) · signature: today's three questions set as the front page, three columns under the paper's red double rule · states: empty, restoring (disabled), hover, focus, active
+ * nav: kept (site header, Ask sidebar restyled) · signature: today's three questions in three quiet columns under one red rule, each under its desk as a kicker · states: empty, restoring (disabled), hover, focus, active
  * axes: light/roman-serif/chromatic-red · posture: restrained · labels: the site's tracked caps (owner's override of 67, chosen from rendered stills) · contrast: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: P, the first pass stripped the paper's voice and read bland; the questions now carry it as headlines under the edition's own double rule */
-/* Hallmark · waive 39b · each question column holds a headline of up to five lines and its desk, taller than a control · a suggestion is a story on the front page, not a button-sized control */
-/* Hallmark · waive 3 · three text columns parted by column rules, no icons or tiles · the edition reader sets its stories the same way */
-/* Hallmark · waive 75 · the questions are bold headlines of two to five lines at 22px · headline leading of 1.22, as the edition sets its story heads, not running prose */
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: P; the bold front-page headlines overpowered the heading, so the questions are set roman at body size under their red kickers */
+/* Hallmark · waive 39b · each question column holds its desk and a question of up to four lines, taller than a control · a suggestion is an item in the paper's index, not a button-sized control */
+/* Hallmark · waive 3 · three text columns, no icons or tiles · the edition reader sets its stories in columns */
 
 /**
  * Ask the Archive: landing / empty state
  *
  * One column on the composer's axis: the question, one sentence, where the
- * answers come from, then today's three questions set as the front page.
+ * answers come from, then today's three questions under one red rule.
  * Present in the server document and visible while saved-session state
  * reconciles; only its actions are disabled so nothing jumps.
  */
@@ -64,45 +63,24 @@
   position: relative;
   min-width: 0;
   margin-top: var(--space-7);
-  /* The paper's own section divider, as the edition reader draws it:
-     a 2px rule, a 3px gap, a 1px rule. */
-  padding-top: var(--space-6);
-  border-top: 2px solid var(--color-accent);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-accent);
 }
 
-.ask-landing-suggestions::before {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  top: 3px;
-  border-top: 1px solid var(--color-accent-hover);
-}
-
-/* Today's questions set as the front page sets its stories: three
-   columns parted by column rules. */
+/* Today's questions in three quiet columns under one red rule. */
 .ask-landing-suggestions ul {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--space-6);
 }
 
 .ask-landing-suggestions li {
   display: flex;
   min-width: 0;
-  padding-inline: var(--space-5);
-  border-left: 1px solid var(--color-rule-hairline);
   animation: askSuggestionEnter 380ms var(--ease-out) both;
-}
-
-.ask-landing-suggestions li:first-child {
-  padding-inline-start: 0;
-  border-left: 0;
-}
-
-.ask-landing-suggestions li:last-child {
-  padding-inline-end: 0;
 }
 
 .ask-landing-suggestions li:nth-child(1) {
@@ -115,7 +93,7 @@
   animation-delay: 180ms;
 }
 
-/* Headline, then the desk it comes from, where a byline would sit. */
+/* The desk it comes from, as a kicker, then the question. */
 .ask-landing-suggestion {
   width: 100%;
   min-height: 84px;
@@ -123,7 +101,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-3);
+  gap: var(--space-2);
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -136,10 +114,9 @@
 .ask-landing-suggestion-question {
   min-width: 0;
   font-family: var(--font-header);
-  font-size: var(--text-lg);
-  font-weight: var(--font-semibold);
-  line-height: 1.22;
-  letter-spacing: -0.01em;
+  font-size: var(--text-md);
+  font-weight: var(--font-normal);
+  line-height: 1.4;
   text-wrap: pretty;
   color: var(--color-text-primary);
   text-decoration: underline;
@@ -230,8 +207,8 @@
   }
 }
 
-/* Narrow column (a phone, or a tablet beside the sidebar): the stories
-   stack, parted by hairlines instead of column rules. */
+/* Narrow column (a phone, or a tablet beside the sidebar): the questions
+   stack, parted by hairlines. */
 @container ask-landing (max-width: 679px) {
   .ask-landing-suggestions {
     margin-top: var(--space-6);
@@ -242,11 +219,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .ask-landing-suggestions li,
-  .ask-landing-suggestions li:first-child,
-  .ask-landing-suggestions li:last-child {
+  .ask-landing-suggestions li {
     padding: var(--space-2) 0;
-    border-left: 0;
     border-bottom: 1px solid var(--color-rule-hairline);
   }
 
@@ -256,11 +230,6 @@
 
   .ask-landing-suggestion {
     justify-content: center;
-    gap: var(--space-2);
-  }
-
-  .ask-landing-suggestion-question {
-    font-size: var(--text-md);
   }
 }
 
