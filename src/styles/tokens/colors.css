@@ -150,6 +150,19 @@
   --page-press-paper:       var(--newsprint-200);
   --page-press-ink:         var(--color-text-body);
   --page-press-rust:        color-mix(in srgb, var(--color-accent) 35%, var(--color-bg-paper));
+
+  /* Ask print and PDF export: fixed paper values that do not follow the
+     colour mode, because the page they land on is white paper. */
+  --print-paper:        #fff;
+  --print-ink:          #111;
+  --print-ink-2:        #333;
+  --print-muted:        #555;
+  --print-accent:       #8a1f2d;
+  --print-accent-wash:  #fff7f8;
+  --print-rule:         #d0d0d0;
+  --print-rule-soft:    #ddd;
+  --print-rule-mid:     #ccc;
+  --print-rule-accent:  #d8c3c7;
 }
 
 /* =========================================================================

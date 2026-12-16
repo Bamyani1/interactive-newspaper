@@ -112,14 +112,17 @@ body {
 }
 
 /* Skip link helper for keyboard users — used at the top of the page tree */
+/* Parked above the page rather than 9999px to its left, which ran past a
+   phone's edge and was hidden only by the page's clip. */
 .skip-link {
   position: absolute;
-  left: -9999px;
-  z-index: var(--z-max);
-}
-.skip-link:focus-visible {
   left: var(--space-4);
   top: var(--space-4);
+  z-index: var(--z-max);
+  transform: translateY(calc(-100% - var(--space-8)));
+}
+.skip-link:focus-visible {
+  transform: none;
   padding: var(--space-2) var(--space-4);
   background: var(--color-bg-paper);
   color: var(--color-text-body);

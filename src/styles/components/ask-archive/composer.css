@@ -16,7 +16,7 @@
   gap: 0.65rem;
   flex-shrink: 0;
   position: relative;
-  border-top: 1px dashed var(--stroke-accent-soft);
+  border-top: 1px solid var(--color-rule-hairline);
 }
 
 /* Soft fade above the composer so content scrolling underneath
@@ -32,23 +32,27 @@
   pointer-events: none;
 }
 
+/* Nothing scrolls under the composer on the empty page, and the fade's flat
+   paper read as a pale band across the bottom of the welcome. */
+.ask-column:has(.ask-landing) .ask-composer::before {
+  display: none;
+}
+
 .ask-composer-row {
   display: flex;
   align-items: stretch;
   gap: 0;
   background: var(--color-bg-secondary);
-  border: 1px solid color-mix(in oklab, var(--color-text-secondary) 24%, transparent);
+  /* the field's edge holds 3:1 against the paper */
+  border: 1px solid var(--color-text-faint);
   border-radius: var(--radius-default);
   overflow: hidden;
-  box-shadow: none;
-  transition:
-    border-color var(--duration-fast) ease,
-    box-shadow var(--duration-fast) ease;
 }
 
+/* The ring is an outline, drawn at once; the border never changes. */
 .ask-composer-row:focus-within {
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-accent) 15%, transparent);
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
 }
 
 .ask-composer-textarea {
@@ -58,7 +62,6 @@
   outline: none;
   color: var(--color-text-primary);
   font-family: var(--font-body);
-  font-style: italic;
   font-size: var(--text-base);
   line-height: var(--leading-normal);
   resize: none;
@@ -84,30 +87,32 @@
   gap: 0.45rem;
   padding: 0 1.1rem;
   border: 0;
-  border-left: 1px solid color-mix(in oklab, var(--color-text-secondary) 22%, transparent);
+  border-left: 1px solid var(--color-rule-hairline);
   border-radius: 0;
   background: transparent;
-  color: var(--color-text-secondary);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  font-weight: var(--font-medium);
-  letter-spacing: var(--tracking-label-md);
-  text-transform: uppercase;
+  /* Send is the page's primary action: the one control in red. */
+  color: var(--color-accent-text);
+  font-family: var(--font-label);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
   cursor: pointer;
   transition:
-    background 0.12s ease,
-    color 0.12s ease;
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
   flex-shrink: 0;
   min-width: 92px;
 }
 
 .ask-composer-send:hover:not(:disabled) {
-  background: color-mix(in oklab, var(--color-accent) 10%, transparent);
-  color: var(--color-accent);
+  background: var(--color-accent-wash);
+}
+
+.ask-composer-send:active:not(:disabled) {
+  background: color-mix(in oklab, var(--color-accent) 18%, var(--color-bg-secondary));
 }
 
 .ask-composer-send:disabled {
-  opacity: 0.5;
+  opacity: 0.55;
   color: var(--color-text-secondary);
   cursor: not-allowed;
 }
@@ -117,9 +122,8 @@
 .ask-composer-counter {
   margin: var(--space-1) 0 0;
   text-align: right;
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: var(--text-xs);
-  letter-spacing: var(--tracking-label-md);
   color: var(--color-text-secondary);
 }
 
