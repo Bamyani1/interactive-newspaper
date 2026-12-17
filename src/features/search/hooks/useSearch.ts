@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import type { SearchResult, PaginationInfo } from "@/src/types";
+import { track, trackingHeaders } from "@/src/lib/analytics/client";
 
 interface UseSearchOptions {
   debounceMs?: number;
@@ -98,7 +99,10 @@ export function useSearch(options: UseSearchOptions = {}): UseSearchResult {
         if (start) params.set("start_date", start);
         if (end) params.set("end_date", end);
 
-        const res = await fetch(`/api/search?${params}`, { signal: controller.signal });
+        const res = await fetch(`/api/search?${params}`, {
+          signal: controller.signal,
+          headers: trackingHeaders(),
+        });
         if (!res.ok) throw new Error(res.status === 429 ? TOO_MANY_SEARCHES : SEARCH_FAILED);
 
         const data = await res.json();
@@ -149,6 +153,7 @@ export function useSearch(options: UseSearchOptions = {}): UseSearchResult {
   // Page from what is loaded, so a failed page is asked for again, not skipped.
   const loadMore = useCallback(() => {
     if (!pagination?.hasMore || isLoading) return;
+    track("search_load_more", { q: query, offset: results.length });
     fetchResults(query, category, startDate, endDate, results.length);
   }, [pagination, isLoading, results.length, query, category, startDate, endDate, fetchResults]);
 

@@ -5,6 +5,7 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 import type { AskResponse } from "@/src/types";
 import { SourceCard } from "./SourceCard";
 import { SourceReader } from "./SourceReader";
+import { track } from "@/src/lib/analytics/client";
 
 type SourceArticle = AskResponse["sourceArticles"][number];
 
@@ -54,7 +55,18 @@ export const SourceList: React.FC<SourceListProps> = ({
               source={source}
               index={i}
               turnId={turnId}
-              onOpen={interactive ? () => setSelected(source) : undefined}
+              onOpen={
+                interactive
+                  ? () => {
+                      track("ask_source_open", {
+                        article: source.id,
+                        date: source.editionDate,
+                        rank: i + 1,
+                      });
+                      setSelected(source);
+                    }
+                  : undefined
+              }
             />
           ))}
         </div>

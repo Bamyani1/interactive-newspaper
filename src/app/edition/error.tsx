@@ -2,8 +2,10 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
+import { track } from "@/src/lib/analytics/client";
 
 export default function EditionError({
+  error,
   reset,
 }: {
   error: Error & { digest?: string };
@@ -14,6 +16,14 @@ export default function EditionError({
   useEffect(() => {
     headingRef.current?.focus();
   }, []);
+
+  useEffect(() => {
+    track("client_error", {
+      where: "edition",
+      message: error.message,
+      digest: error.digest ?? null,
+    });
+  }, [error]);
 
   return (
     <main

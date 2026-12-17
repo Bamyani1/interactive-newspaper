@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { useModalDialog } from "./useModalDialog";
+import { track } from "@/src/lib/analytics/client";
 
 // Gallery-image tiles occupy a ~90% feed-area row of N columns.
 const GALLERY_IMAGE_SIZES = "(max-width: 768px) 90vw, (max-width: 1280px) 40vw, 30vw";
@@ -112,6 +113,11 @@ export function Lightbox(props: LightboxProps) {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- re-anchor on open, as described above
     setIndex(initialIndex);
   }, [open, imagesKey, initialIndex]);
+
+  const openedSrc = open ? images[initialIndex]?.src : undefined;
+  React.useEffect(() => {
+    if (openedSrc) track("photo_open", { src: openedSrc, gallery: isGallery });
+  }, [openedSrc, isGallery]);
 
   const total = images.length;
   React.useEffect(() => {

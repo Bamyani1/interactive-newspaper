@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { NotFoundTracker } from "@/src/components/analytics/NotFoundTracker";
 
 export const metadata: Metadata = { title: "Page not found — The Transcript Archive" };
 
@@ -24,6 +25,7 @@ export default function NotFound() {
           </Link>
         </div>
       </div>
+      <NotFoundTracker />
     </main>
   );
 }

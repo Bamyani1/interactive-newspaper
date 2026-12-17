@@ -76,6 +76,8 @@ export const CANONICAL_TABLES: ReadonlyArray<{ name: string; kind: "reseedable" 
   // Model output paid for once (rag:facts --extract); a reseed leaves it, and
   // its body hash marks rows whose article text has changed.
   { name: "article_facts", kind: "runtime" },
+  // The site's own usage log, kept indefinitely (0020_site_events.sql).
+  { name: "site_events", kind: "runtime" },
 ];
 
 export interface MigrationFile {

@@ -57,6 +57,8 @@ import { RetrievalSignalsUnavailableError } from "@/src/lib/retrieval";
 import { AskPipelineError, runAskPipeline, type AskPipelineResult } from "@/src/lib/ask-pipeline";
 import { buildCitationSnapshots } from "@/src/lib/citation-snapshot";
 import { isValidSessionId } from "@/src/lib/session-id";
+import type { EventDetail } from "@/src/lib/analytics/events";
+import { trackServerEvent } from "@/src/lib/analytics/record";
 
 export { _clearAskDedupForTests, _askDedupInternalsForTests };
 
@@ -342,6 +344,17 @@ function logPipelineError(requestId: string, error: ClassifiedError, err: unknow
   );
 }
 
+/** The usage-log fields of a finished answer. */
+function answerDetail(result: AskPipelineResult): EventDetail {
+  return {
+    outcome: result.outcome,
+    prepared: Boolean(result.prepared),
+    mode: result.mode,
+    confidence: result.confidence,
+    citations: result.citations.length,
+  };
+}
+
 function pipelineParams(params: {
   question: string;
   filters: AskRequestBody["filters"];
@@ -394,9 +407,12 @@ async function handleStreamingAsk(params: {
    */
   globalController: AbortController;
   deadlineTimer: ReturnType<typeof setTimeout>;
+  /** Records the question in the usage log, once. */
+  logAsk: (detail: EventDetail) => void;
 }): Promise<NextResponse> {
   const { question, body, requestId, totalStart, sessionId, globalController, deadlineTimer } =
     params;
+  const { logAsk } = params;
   const encoder = new TextEncoder();
 
   const stream = new ReadableStream<Uint8Array>({
@@ -448,6 +464,7 @@ async function handleStreamingAsk(params: {
         // and the next prompt showed the model apologising for a failure it
         // never made.
         if (result.outcome === "error") {
+          logAsk({ outcome: "error", errorKind: result.errorKind ?? "server" });
           send({
             type: "error",
             kind: result.errorKind ?? "server",
@@ -459,6 +476,7 @@ async function handleStreamingAsk(params: {
         }
 
         await persistResult(sessionId, question, result);
+        logAsk(answerDetail(result));
         send({
           type: "done",
           answer: result.answer,
@@ -474,6 +492,7 @@ async function handleStreamingAsk(params: {
       } catch (err) {
         const error = classifyError(err, globalController.signal.aborted);
         logPipelineError(requestId, error, err);
+        logAsk({ outcome: "error", errorKind: error.kind });
         send({
           type: "error",
           kind: error.kind,
@@ -495,6 +514,7 @@ async function handleStreamingAsk(params: {
     },
     cancel() {
       // Client disconnected — abort the pipeline and clean up.
+      logAsk({ outcome: "cancelled" });
       globalController.abort();
       clearTimeout(deadlineTimer);
     },
@@ -617,6 +637,21 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   // turn it replaces, which must wait for the budget: refused, the reader
   // keeps the answer they had.
   const sessionId = body.sessionId ?? newSessionId();
+  // Usage log (site_events): one row per question, whatever its outcome.
+  let askLogged = false;
+  let priorTurns = 0;
+  const logAsk = (detail: EventDetail): void => {
+    if (askLogged || isRagEvaluationMode()) return;
+    askLogged = true;
+    trackServerEvent(request, "ask_question", {
+      question,
+      requestId,
+      ms: Date.now() - totalStart,
+      followUp: priorTurns > 0,
+      regenerate: Boolean(body.regenerate),
+      ...detail,
+    });
+  };
   const historyPromise =
     body.regenerate && body.sessionId
       ? undefined
@@ -637,6 +672,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
           budgetUsd: err.budgetUsd,
         })
       );
+      logAsk({ outcome: "budget" });
       return bail({
         status: 429,
         kind: "budget",
@@ -667,6 +703,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     await deleteLatestTurn(body.sessionId!, body.regenerate!.previousQuestion);
     conversationHistory = await readHistory(body.sessionId, requestId);
   }
+  priorTurns = conversationHistory.length;
 
   const url = new URL(request.url);
   if (url.searchParams.get("stream") === "1") {
@@ -679,6 +716,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       conversationHistory,
       globalController,
       deadlineTimer: globalTimer,
+      logAsk,
     });
   }
 
@@ -718,6 +756,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     // A canned apology is not an answer: return it typed, and never store it
     // as history for the next turn's prompt to read back.
     if (result.outcome === "error") {
+      logAsk({ outcome: "error", errorKind: result.errorKind ?? "server" });
       return askErrorJson({
         status: answerErrorStatus(result.errorKind),
         kind: result.errorKind ?? "server",
@@ -728,6 +767,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     }
 
     await persistResult(sessionId, question, result);
+    logAsk(answerDetail(result));
     const response: AskResponse = {
       question,
       answer: result.answer,
@@ -759,6 +799,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       err instanceof DeadlineExceededError || globalController.signal.aborted
     );
     logPipelineError(requestId, error, err);
+    logAsk({ outcome: "error", errorKind: error.kind });
     return askErrorJson({
       status: error.status,
       kind: error.kind,

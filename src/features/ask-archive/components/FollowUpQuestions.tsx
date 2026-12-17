@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { track } from "@/src/lib/analytics/client";
 
 interface FollowUpQuestionsProps {
   questions: string[];
@@ -24,7 +25,10 @@ export const FollowUpQuestions: React.FC<FollowUpQuestionsProps> = ({
             key={q}
             type="button"
             className="ask-example-chip"
-            onClick={() => onSelect(q)}
+            onClick={() => {
+              track("ask_suggestion", { question: q, followUp: true });
+              onSelect(q);
+            }}
             disabled={disabled}
           >
             {q}

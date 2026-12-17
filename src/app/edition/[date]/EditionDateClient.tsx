@@ -27,6 +27,7 @@ import { editionSwapVariants } from "@/shared/motion/motionTokens";
 
 import type { Article, VintageAd, SectionId } from "@/src/types";
 import { SECTION_ORDER } from "@/features/news-feed/components/NewsFeed";
+import { track } from "@/src/lib/analytics/client";
 
 interface EditionDateClientProps {
   currentDate: string;
@@ -59,6 +60,7 @@ export function EditionDateClient({
   const handleDateChange = useCallback(
     (newDate: string) => {
       if (newDate === currentDate) return;
+      track("edition_nav", { from: currentDate, to: newDate });
       markExplicitEditionNavigation(newDate);
       router.prefetch(`/edition/${newDate}`);
       startEditionNavigation(() => {
@@ -118,6 +120,8 @@ export function EditionDateClient({
   }, [articles, displayAds, classifiedAds]);
 
   const handleSectionChange = (sectionId: SectionId) => {
+    if (sectionId !== activeSection)
+      track("section_switch", { section: sectionId, date: currentDate });
     setActiveSection(sectionId);
   };
 
@@ -147,6 +151,8 @@ export function EditionDateClient({
   useEffect(() => {
     if (!focusArticleId) return undefined;
     const frame = requestAnimationFrame(() => {
+      // in the frame, so it lands after this page's page_view
+      track("article_open", { article: focusArticleId, date: currentDate });
       document.getElementById(editionArticleDomId(focusArticleId))?.scrollIntoView({ block: "start" });
     });
     return () => cancelAnimationFrame(frame);

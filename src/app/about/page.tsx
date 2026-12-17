@@ -129,6 +129,10 @@ export default async function AboutPage() {
               anwari.dev
             </a>
           </div>
+          <p className="mt-10 text-sm text-[var(--color-text-secondary)] leading-relaxed">
+            We keep anonymous visit statistics and the questions people ask, to improve the
+            archive. They hold no names or IP addresses.
+          </p>
         </div>
       </main>
       <SiteFooter />
