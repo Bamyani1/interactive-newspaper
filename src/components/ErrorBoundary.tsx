@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { track } from "@/src/lib/analytics/client";
 
 interface ErrorBoundaryProps {
   children: React.ReactNode;
@@ -26,6 +27,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     console.error("ErrorBoundary caught an error:", error, errorInfo);
+    track("client_error", { where: "boundary", message: error.message });
     this.errorHeadingRef.current?.focus();
   }
 

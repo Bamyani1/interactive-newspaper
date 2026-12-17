@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { searchArticles, suggestSearchQuery } from "@/src/lib/db";
 import { getHiddenCopyIds } from "@/src/lib/duplicate-copies";
+import { trackServerEvent } from "@/src/lib/analytics/record";
 
 const MAX_QUERY_LENGTH = 200;
 const SEARCH_TIMEOUT_MS = 8_000;
@@ -82,6 +83,18 @@ export async function GET(request: NextRequest) {
             timeoutPromise,
           ])
         : null;
+
+    // Usage log: new searches only; "Load more" is logged by the page.
+    if (offset === 0) {
+      trackServerEvent(request, "search", {
+        q,
+        category: category ?? null,
+        start: startDate ?? null,
+        end: endDate ?? null,
+        total,
+        suggestion: suggestion ?? null,
+      });
+    }
 
     return NextResponse.json({
       query: q,

@@ -125,7 +125,8 @@ async function askOnce(base, question, sessionId) {
   const startedAt = Date.now();
   const response = await fetch(`${base}/api/ask?stream=1`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    // marks these questions as automated in the site's usage log
+    headers: { "Content-Type": "application/json", "x-transcript-automation": "1" },
     body: JSON.stringify({ question, ...(sessionId ? { sessionId } : {}) }),
   });
 

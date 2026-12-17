@@ -50,6 +50,28 @@ export function TourProvider({ children }: { children: ReactNode }) {
   const [currentStopIndex, setCurrentStopIndex] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const viewerRef = useRef<OpenSeadragon.Viewer | null>(null);
+  const tourFinishedRef = useRef(false);
+  const stopReachedRef = useRef(0);
+
+  useEffect(() => {
+    stopReachedRef.current = Math.max(stopReachedRef.current, currentStopIndex);
+  }, [currentStopIndex]);
+
+  // A tour that ends any way but its last stop (Exit, Escape, a search, or
+  // leaving the page) is logged with how far the reader got.
+  useEffect(() => {
+    if (!activeTour) return undefined;
+    tourFinishedRef.current = false;
+    stopReachedRef.current = 0;
+    return () => {
+      if (tourFinishedRef.current) return;
+      track("map_tour_exit", {
+        tour: activeTour.id,
+        stop: stopReachedRef.current + 1,
+        stops: activeTour.stops.length,
+      });
+    };
+  }, [activeTour]);
 
   const fly = useCallback((box: { cx: number; cy: number; w: number; h: number }) => {
     const viewer = viewerRef.current;
@@ -96,6 +118,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
       return;
     }
     track("map_tour_finish", { tour: activeTour.id });
+    tourFinishedRef.current = true;
     exitTour();
     setMenuOpen(true);
   }, [activeTour, currentStopIndex, exitTour]);

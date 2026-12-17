@@ -3,11 +3,13 @@ import { headers } from "next/headers";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ArchiveProvider } from "@/features/archive";
 import { ThemePrepaintScript } from "@/features/theme/components/ThemePrepaintScript";
 import { MotionProvider } from "@/shared/motion/MotionProvider";
 import { ErrorBoundary } from "@/shared";
 import { getEditionsList } from "@/src/lib/editions-server";
+import { SiteTracker } from "@/src/components/analytics/SiteTracker";
 import { SITE_URL } from "@/src/lib/site-url";
 
 const isVercelDeployment = process.env.VERCEL === "1";
@@ -86,7 +88,9 @@ export default async function RootLayout({
             <ErrorBoundary>{children}</ErrorBoundary>
           </ArchiveProvider>
         </MotionProvider>
+        <SiteTracker />
         {isVercelDeployment ? <Analytics /> : null}
+        {isVercelDeployment ? <SpeedInsights /> : null}
       </body>
     </html>
   );

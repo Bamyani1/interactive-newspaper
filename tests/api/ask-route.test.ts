@@ -89,6 +89,7 @@ vi.mock("@/src/lib/conversation-store", () => ({
   addConversationTurn: vi.fn(),
   newSessionId: vi.fn(() => "test-session-id"),
 }));
+vi.mock("@/src/lib/analytics/record", () => ({ trackServerEvent: vi.fn() }));
 
 import {
   POST,
@@ -97,6 +98,7 @@ import {
   _askDedupInternalsForTests,
 } from "@/src/app/api/ask/route";
 import { runAskPipeline, type AskPipelineEvent } from "@/src/lib/ask-pipeline";
+import { trackServerEvent } from "@/src/lib/analytics/record";
 import { checkDailyBudget } from "@/src/lib/cost-tracker";
 import {
   addConversationTurn,
@@ -646,5 +648,75 @@ describe("streaming reply", () => {
       POST(makeRequest({ question: "Same?" }, { stream: true })).then(readSseEvents),
     ]);
     expect(runMock).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("usage log", () => {
+  const sessionId = "11111111-1111-4111-8111-111111111111";
+  const trackMock = trackServerEvent as unknown as ReturnType<typeof vi.fn>;
+  const logged = () => trackMock.mock.calls.map((call) => [call[1], call[2]]);
+
+  it("logs an answered question once, with how it was answered", async () => {
+    await POST(makeRequest({ question: "Who won?" }));
+    expect(logged()).toEqual([
+      [
+        "ask_question",
+        expect.objectContaining({
+          question: "Who won?",
+          outcome: "answered",
+          prepared: false,
+          citations: 1,
+          followUp: false,
+          regenerate: false,
+        }),
+      ],
+    ]);
+  });
+
+  it("marks a question asked after earlier turns as a follow-up", async () => {
+    (getConversationHistory as ReturnType<typeof vi.fn>).mockResolvedValue([
+      { question: "Earlier?", answer: "Earlier answer." },
+    ]);
+    await POST(makeRequest({ question: "And then?", sessionId }));
+    expect(logged()[0][1]).toMatchObject({ followUp: true });
+  });
+
+  it("does not call a session's first question a follow-up", async () => {
+    await POST(makeRequest({ question: "First?", sessionId }));
+    expect(logged()[0][1]).toMatchObject({ followUp: false });
+  });
+
+  it("logs a budget refusal", async () => {
+    (checkDailyBudget as ReturnType<typeof vi.fn>).mockRejectedValue(
+      new MockDailyBudgetExceededError(2.1, 2)
+    );
+    await POST(makeRequest({ question: "Anything?" }));
+    expect(logged()).toEqual([["ask_question", expect.objectContaining({ outcome: "budget" })]]);
+  });
+
+  it("logs a writer failure as an error with its kind", async () => {
+    pipelineYields([
+      {
+        type: "result",
+        result: result({ outcome: "error", errorKind: "timeout", answer: "Sorry." }),
+      } as unknown as AskPipelineEvent,
+    ]);
+    await POST(makeRequest({ question: "Slow?" }));
+    expect(logged()).toEqual([
+      ["ask_question", expect.objectContaining({ outcome: "error", errorKind: "timeout" })],
+    ]);
+  });
+
+  it("logs a streamed answer once", async () => {
+    const response = await POST(makeRequest({ question: "Streamed?" }, { stream: true }));
+    await readSseEvents(response);
+    expect(logged()).toEqual([["ask_question", expect.objectContaining({ outcome: "answered" })]]);
+  });
+
+  it("logs a stream that fails part way once, as an error", async () => {
+    pipelineYields(happyEvents().slice(0, 5), new Error("boom"));
+    const response = await POST(makeRequest({ question: "Breaks?" }, { stream: true }));
+    await readSseEvents(response);
+    expect(logged()).toEqual([["ask_question", expect.objectContaining({ outcome: "error" })]]);
   });
 });

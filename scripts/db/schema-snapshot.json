@@ -1616,6 +1616,141 @@
         "schema_migrations_pkey PRIMARY KEY (id)"
       ]
     },
+    "site_events": {
+      "columns": [
+        {
+          "name": "automated",
+          "dataType": "boolean",
+          "nullable": false,
+          "default": "false"
+        },
+        {
+          "name": "browser",
+          "dataType": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "city",
+          "dataType": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "country",
+          "dataType": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "created_at",
+          "dataType": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "detail",
+          "dataType": "jsonb",
+          "nullable": false,
+          "default": "'{}'::jsonb"
+        },
+        {
+          "name": "device",
+          "dataType": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "host",
+          "dataType": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "id",
+          "dataType": "bigint",
+          "nullable": false,
+          "default": "nextval('site_events_id_seq'::regclass)"
+        },
+        {
+          "name": "is_bot",
+          "dataType": "boolean",
+          "nullable": false,
+          "default": "false"
+        },
+        {
+          "name": "os",
+          "dataType": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "path",
+          "dataType": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "ref",
+          "dataType": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "referrer_host",
+          "dataType": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "region",
+          "dataType": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "scope",
+          "dataType": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "session_id",
+          "dataType": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "source",
+          "dataType": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "type",
+          "dataType": "text",
+          "nullable": false,
+          "default": null
+        },
+        {
+          "name": "view_id",
+          "dataType": "text",
+          "nullable": true,
+          "default": null
+        },
+        {
+          "name": "visitor_id",
+          "dataType": "text",
+          "nullable": true,
+          "default": null
+        }
+      ],
+      "constraints": [
+        "site_events_pkey PRIMARY KEY (id)",
+        "site_events_scope_check CHECK ((scope = ANY (ARRAY['production'::text, 'preview'::text, 'development'::text, 'local'::text])))",
+        "site_events_source_check CHECK ((source = ANY (ARRAY['client'::text, 'server'::text])))"
+      ]
+    },
     "source_records": {
       "columns": [
         {
@@ -1808,6 +1943,9 @@
     "idx_publication_run_events_run": "CREATE INDEX idx_publication_run_events_run ON public.publication_run_events USING btree (run_id)",
     "idx_publication_runs_issue": "CREATE INDEX idx_publication_runs_issue ON public.publication_runs USING btree (issue_id)",
     "idx_rag_index_builds_one_active_per_corpus": "CREATE UNIQUE INDEX idx_rag_index_builds_one_active_per_corpus ON public.rag_index_builds USING btree (corpus_version) WHERE (status = 'active'::text)",
+    "idx_site_events_created": "CREATE INDEX idx_site_events_created ON public.site_events USING btree (created_at DESC)",
+    "idx_site_events_type_created": "CREATE INDEX idx_site_events_type_created ON public.site_events USING btree (type, created_at DESC)",
+    "idx_site_events_visitor": "CREATE INDEX idx_site_events_visitor ON public.site_events USING btree (visitor_id, created_at DESC)",
     "issues_pkey": "CREATE UNIQUE INDEX issues_pkey ON public.issues USING btree (id)",
     "legacy_content_aliases_pkey": "CREATE UNIQUE INDEX legacy_content_aliases_pkey ON public.legacy_content_aliases USING btree (legacy_id)",
     "legacy_edition_aliases_pkey": "CREATE UNIQUE INDEX legacy_edition_aliases_pkey ON public.legacy_edition_aliases USING btree (date)",
@@ -1820,6 +1958,7 @@
     "schema_migrations_pkey": "CREATE UNIQUE INDEX schema_migrations_pkey ON public.schema_migrations USING btree (id)",
     "search_words_trgm_idx": "CREATE INDEX search_words_trgm_idx ON public.search_words USING gin (word gin_trgm_ops)",
     "search_words_word_idx": "CREATE UNIQUE INDEX search_words_word_idx ON public.search_words USING btree (word)",
+    "site_events_pkey": "CREATE UNIQUE INDEX site_events_pkey ON public.site_events USING btree (id)",
     "source_records_pkey": "CREATE UNIQUE INDEX source_records_pkey ON public.source_records USING btree (id)",
     "source_records_source_system_pointer_key": "CREATE UNIQUE INDEX source_records_source_system_pointer_key ON public.source_records USING btree (source_system, pointer)",
     "uq_article_chunks_build": "CREATE UNIQUE INDEX uq_article_chunks_build ON public.article_chunks USING btree (index_build_id, article_id, chunk_index) WHERE (index_build_id IS NOT NULL)",

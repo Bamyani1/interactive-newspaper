@@ -131,7 +131,8 @@ async function ask(base: string, q: EvalQuestion, sessionId?: string): Promise<R
   };
   const res = await fetch(`${base}/api/ask?stream=1`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    // marks these questions as automated in the site's usage log
+    headers: { "Content-Type": "application/json", "x-transcript-automation": "1" },
     body: JSON.stringify({ question: q.question, ...(sessionId ? { sessionId } : {}) }),
   });
   row.httpStatus = res.status;

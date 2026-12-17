@@ -9,6 +9,7 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useArchive } from "@/features/archive";
 import { markExplicitEditionNavigation } from "@/shared/navigation/editionNavigation";
 import { TRANSITIONS } from "@/shared/motion/motionTokens";
+import { track } from "@/src/lib/analytics/client";
 
 const formatDisplayDate = (dateStr: string): string => {
   const date = new Date(dateStr + "T12:00:00");
@@ -143,6 +144,7 @@ export const TimeControls: React.FC<TimeControlsProps> = ({ currentDate: routeDa
     }
     setPendingDate(date);
     closeDropdown();
+    track("edition_nav", { from: currentDate ?? null, to: date, via: "picker" });
     markExplicitEditionNavigation(date);
     router.prefetch(`/edition/${date}`);
     startNavigation(() => {

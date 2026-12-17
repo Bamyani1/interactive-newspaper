@@ -3,6 +3,7 @@
 import React, { useId, useMemo, useState } from "react";
 import Link from "next/link";
 import { pickDailyQuestion, pickSuggestions } from "../data/question-pool";
+import { track } from "@/src/lib/analytics/client";
 
 const INLINE_LINK = "WCAG 2.5.8 exempts a link set inline in a sentence of body copy.";
 
@@ -84,7 +85,10 @@ export const AskLanding: React.FC<AskLandingProps> = ({
               <button
                 type="button"
                 className="ask-landing-suggestion"
-                onClick={() => onPickQuestion(question)}
+                onClick={() => {
+                  track("ask_suggestion", { question });
+                  onPickQuestion(question);
+                }}
                 disabled={disabled}
               >
                 <span className="ask-landing-suggestion-question">{question}</span>

@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Check, Copy, RotateCcw, ThumbsDown, ThumbsUp } from "lucide-react";
 import { Button } from "@/src/components/ui/primitives";
+import { track } from "@/src/lib/analytics/client";
 
 interface TurnActionsProps {
   /**
@@ -68,6 +69,7 @@ export const TurnActions: React.FC<TurnActionsProps> = ({
   );
 
   const handleCopy = useCallback(() => {
+    track("ask_copy");
     const flash = () => {
       setCopied(true);
       if (resetTimer.current !== null) window.clearTimeout(resetTimer.current);

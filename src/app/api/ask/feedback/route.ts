@@ -23,6 +23,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createSql } from "@/src/lib/sql";
 import { createRateLimiter, getClientIp } from "@/src/lib/rate-limit";
 import { isRagEvaluationMode } from "@/src/lib/rag-evaluation";
+import { trackServerEvent } from "@/src/lib/analytics/record";
 
 const MAX_QUESTION_LENGTH = 1000;
 const MAX_ANSWER_LENGTH = 20_000;
@@ -197,5 +198,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     );
   }
 
+  trackServerEvent(request, "ask_feedback", {
+    vote: body.vote,
+    requestId: body.requestId,
+    question: body.question,
+    comment,
+  });
   return NextResponse.json({ ok: true }, { status: 201 });
 }

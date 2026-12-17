@@ -3,6 +3,7 @@
 import { useReducer, useRef, useCallback, useEffect } from "react";
 import type { AskResponse, AskErrorKind } from "@/src/types";
 import { parseAskStreamFrame, type AskStage } from "@/src/lib/ask-stream-events";
+import { track, trackingHeaders } from "@/src/lib/analytics/client";
 import {
   askReducer,
   INITIAL_STATE,
@@ -616,7 +617,7 @@ export function useAskArchive(): UseAskArchiveReturn {
       try {
         const res = await fetch("/api/ask?stream=1", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", ...trackingHeaders() },
           // Omit rather than send "" — the server mints a strong
           // id when the field is absent, but rejects an empty one.
           // `regenerate` names the turn being replaced so the server
@@ -873,7 +874,10 @@ export function useAskArchive(): UseAskArchiveReturn {
   const regenerate = useCallback(
     (turnId: string) => {
       const existing = state.turns.find((t) => t.id === turnId);
-      if (existing) rerunLast(turnId, existing.question);
+      if (existing) {
+        track("ask_regenerate", { question: existing.question });
+        rerunLast(turnId, existing.question);
+      }
     },
     [state.turns, rerunLast]
   );
@@ -881,6 +885,7 @@ export function useAskArchive(): UseAskArchiveReturn {
   /** Replace the last question with a reworded one and answer that instead. */
   const editAndResend = useCallback(
     (turnId: string, question: string) => {
+      track("ask_regenerate", { question, edited: true });
       rerunLast(turnId, question);
     },
     [rerunLast]
@@ -923,7 +928,7 @@ export function useAskArchive(): UseAskArchiveReturn {
         try {
           const res = await fetch("/api/ask/feedback", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", ...trackingHeaders() },
             body: JSON.stringify({
               requestId: turn.requestId,
               vote,
@@ -1049,6 +1054,7 @@ export function useAskArchive(): UseAskArchiveReturn {
   );
 
   const newConversation = useCallback(() => {
+    track("ask_new_chat", { turns: state.turns.length });
     interactionRevisionRef.current += 1;
     // Settle the abandoned answer before it is archived, so the stored
     // copy records that it was cut off rather than looking unfinished.
@@ -1072,6 +1078,7 @@ export function useAskArchive(): UseAskArchiveReturn {
   const switchThread = useCallback(
     (threadId: string) => {
       if (threadId === sessionIdRef.current) return; // no-op
+      track("ask_history_open");
       // Confirm the destination exists before touching anything. This
       // used to stop the live answer and archive the thread first, then
       // bail on a missing target — a stale sidebar click (a thread aged

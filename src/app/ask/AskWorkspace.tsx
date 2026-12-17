@@ -13,6 +13,7 @@ import { ClearThreadsDialog } from "@/features/ask-archive/components/ClearThrea
 import { ThreadDrawer } from "@/features/ask-archive/components/ThreadDrawer";
 import { threadLabel } from "@/features/ask-archive/components/ThreadList";
 import type { ThreadSummary } from "@/features/ask-archive/hooks/askReducer";
+import { track } from "@/src/lib/analytics/client";
 
 function DeepLinkBridge({
   isHydrating,
@@ -141,6 +142,7 @@ export default function AskWorkspace({ suggestionDate = "2000-01-01", corpus }: 
       const { exportConversationPdf } =
         await import("@/features/ask-archive/lib/export-conversation-pdf");
       await exportConversationPdf(turns);
+      track("ask_export", { turns: turns.length });
     } catch (error) {
       console.error("Failed to export conversation PDF", error);
       setExportError(true);

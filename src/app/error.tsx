@@ -3,18 +3,23 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { Button } from "@/shared/ui/primitives";
+import { track } from "@/src/lib/analytics/client";
 
 interface GlobalErrorProps {
   error: Error & { digest?: string };
   reset: () => void;
 }
 
-export default function GlobalError({ reset }: GlobalErrorProps) {
+export default function GlobalError({ error, reset }: GlobalErrorProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     headingRef.current?.focus();
   }, []);
+
+  useEffect(() => {
+    track("client_error", { where: "page", message: error.message, digest: error.digest ?? null });
+  }, [error]);
 
   return (
     <main

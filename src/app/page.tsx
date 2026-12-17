@@ -13,6 +13,7 @@ import {
 import { headlines } from "@/shared/landing/data/headlines";
 import { markExplicitEditionNavigation } from "@/shared/navigation/editionNavigation";
 import { LandingAskTeaser } from "@/features/ask-archive/components/LandingAskTeaser";
+import { track } from "@/src/lib/analytics/client";
 
 /** The 1988 NCAA Division III basketball championship issue. */
 const FEATURED_EDITION = "1988-03-23";
@@ -90,7 +91,10 @@ export default function Home() {
                 <EditionPicker
                   editions={editions}
                   selectedEdition={selectedEdition}
-                  onSelect={setUserSelectedEdition}
+                  onSelect={(date) => {
+                    track("home_change_edition", { date });
+                    setUserSelectedEdition(date);
+                  }}
                   onOpenChange={setIsPickerOpen}
                 />
                 {!isPickerOpen &&
@@ -98,7 +102,13 @@ export default function Home() {
                     <Link
                       href={`/edition/${selectedEdition}`}
                       className="cinema-btn"
-                      onClick={() => markExplicitEditionNavigation(selectedEdition)}
+                      onClick={() => {
+                        track("home_open_issue", {
+                          date: selectedEdition,
+                          chosen: userSelectedEdition !== null,
+                        });
+                        markExplicitEditionNavigation(selectedEdition);
+                      }}
                     >
                       <span>Open this issue</span>
                       <span className="cinema-btn-arrow" aria-hidden="true">
