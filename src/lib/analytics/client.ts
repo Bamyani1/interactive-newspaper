@@ -114,7 +114,11 @@ function send(events: QueuedEvent[], useBeacon: boolean): void {
   ) {
     return;
   }
-  void fetch(ENDPOINT, { method: "POST", body: blob, keepalive: true }).catch(() => {});
+  try {
+    void fetch(ENDPOINT, { method: "POST", body: blob, keepalive: true }).catch(() => {});
+  } catch {
+    // a wrapped or blocked fetch can throw instead of rejecting
+  }
 }
 
 export function flush(useBeacon = false): void {
