@@ -15,6 +15,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { createRateLimiter, getClientIp } from "@/src/lib/rate-limit";
+import type { QueryExecutor } from "../../../../../scripts/db/lib/migration-runner";
 
 /**
  * Constant-time string comparison — same guard as
@@ -71,18 +72,23 @@ async function handleRetentionSweep(request: NextRequest): Promise<NextResponse>
     );
   }
 
-  // Lazy imports keep module evaluation driver-free (mirrors the
-  // lazy-init pattern the ask routes use via src/lib/rate-limit.ts:
-  // no Neon client exists until DATABASE_URL is known to be set).
-  const [executorModule, retentionModule] = await Promise.all([
-    import("../../../../../scripts/db/lib/neon-executor"),
-    import("@/src/lib/retention"),
-  ]);
-
   try {
-    const counts = await retentionModule.runRetentionSweep(
-      executorModule.createNeonExecutor(databaseUrl)
-    );
+    // Lazy imports keep module evaluation driver-free. Use the app's own client,
+    // never scripts/db/lib/neon-executor: it loads the local shim, which needs
+    // pg, and production doesn't ship pg.
+    const [{ createSql }, retentionModule] = await Promise.all([
+      import("@/src/lib/sql"),
+      import("@/src/lib/retention"),
+    ]);
+    const sql = createSql(databaseUrl);
+    const executor: QueryExecutor = {
+      query: async (stmt) =>
+        (await sql.query(stmt.text, stmt.params ?? [])) as Record<string, unknown>[],
+      transactionBatch: async (stmts) => {
+        await sql.transaction(stmts.map((stmt) => sql.query(stmt.text, stmt.params ?? [])));
+      },
+    };
+    const counts = await retentionModule.runRetentionSweep(executor);
     return NextResponse.json(counts);
   } catch (err) {
     console.error(

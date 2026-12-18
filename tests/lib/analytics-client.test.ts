@@ -115,4 +115,12 @@ describe("analytics client", () => {
     client = await freshPage("/?notrack=0");
     expect(client.trackingDisabled()).toBe(false);
   });
+
+  it("swallows a fetch that throws instead of rejecting", () => {
+    fetchMock.mockImplementationOnce(() => {
+      throw new Error("blocked");
+    });
+    client.track("ask_copy");
+    expect(() => client.flush()).not.toThrow();
+  });
 });
