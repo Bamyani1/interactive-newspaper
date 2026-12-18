@@ -11,8 +11,8 @@
  * parameters — the DB clock is never consulted, so tests fully control
  * time. Rows exactly at a cutoff are retained (strict `<` comparison).
  *
- * This module is driver-free: callers supply a QueryExecutor (Neon in
- * production via scripts/db/lib/neon-executor, PGlite in tests).
+ * This module is driver-free: callers supply a QueryExecutor (the Neon
+ * client in /api/internal/retention, PGlite in tests).
  */
 
 import type { QueryExecutor } from "../../scripts/db/lib/migration-runner";

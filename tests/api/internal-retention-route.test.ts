@@ -2,21 +2,23 @@
 /**
  * Unit tests for /api/internal/retention (GET + POST).
  *
- * The retention module and the Neon executor factory are mocked so no
- * driver code runs; the tests exercise only the route's auth gating,
- * env guards, and response shapes.
+ * The retention module and the database client are mocked so no driver
+ * code runs; the tests exercise the route's auth gating, env guards,
+ * response shapes, and that it never loads the local shim (which needs pg,
+ * a dev dependency that production doesn't ship).
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-const { mockRateLimit, mockRunRetentionSweep, mockCreateNeonExecutor } = vi.hoisted(() => ({
-  mockRateLimit: vi.fn(),
-  mockRunRetentionSweep: vi.fn(),
-  mockCreateNeonExecutor: vi.fn(() => ({
-    query: vi.fn(),
-    transactionBatch: vi.fn(),
-  })),
-}));
+const { mockRateLimit, mockRunRetentionSweep, mockSqlQuery, mockCreateSql } = vi.hoisted(() => {
+  const mockSqlQuery = vi.fn(async () => []);
+  return {
+    mockRateLimit: vi.fn(),
+    mockRunRetentionSweep: vi.fn(),
+    mockSqlQuery,
+    mockCreateSql: vi.fn(() => ({ query: mockSqlQuery, transaction: vi.fn() })),
+  };
+});
 
 // The route builds its limiter from createRateLimiter at module load, so the
 // mock returns our controllable fn as that limiter. getClientIp is stubbed to a
@@ -31,11 +33,14 @@ vi.mock("@/src/lib/retention", () => ({
   runRetentionSweep: mockRunRetentionSweep,
 }));
 
-// The route imports this by relative path; Vitest matches mocks by
-// resolved module id, so mocking the same file here intercepts it.
-vi.mock("../../scripts/db/lib/neon-executor", () => ({
-  createNeonExecutor: mockCreateNeonExecutor,
-}));
+vi.mock("@/src/lib/sql", () => ({ createSql: mockCreateSql }));
+
+// In production pg isn't installed, so loading the local shim throws. It throws
+// here too: the sweep failed every night from 2026-10-28 because the route
+// loaded it through scripts/db/lib/neon-executor.
+vi.mock("../../scripts/db/lib/local-shim.mjs", () => {
+  throw new Error("Cannot find module 'pg'");
+});
 
 import * as route from "@/src/app/api/internal/retention/route";
 
@@ -124,7 +129,7 @@ describe("/api/internal/retention", () => {
     );
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual(COUNTS);
-    expect(mockCreateNeonExecutor).toHaveBeenCalledWith("postgres://mocked/never-connects");
+    expect(mockCreateSql).toHaveBeenCalledWith("postgres://mocked/never-connects");
     expect(mockRunRetentionSweep).toHaveBeenCalledTimes(1);
   });
 
@@ -145,6 +150,29 @@ describe("/api/internal/retention", () => {
     expect(response.status).toBe(503);
     const body = await response.json();
     expect(body.error).toMatch(/DATABASE_URL/);
+    expect(mockRunRetentionSweep).not.toHaveBeenCalled();
+  });
+
+  it("runs the sweep's statements through the app's database client", async () => {
+    mockRunRetentionSweep.mockImplementationOnce(async (executor) => {
+      await executor.query({ text: "DELETE FROM t WHERE c < $1 RETURNING 1", params: ["x"] });
+      return COUNTS;
+    });
+    const response = await route.GET(
+      makeRequest("GET", `Bearer ${SECRET}`) as unknown as RouteRequest
+    );
+    expect(response.status).toBe(200);
+    expect(mockSqlQuery).toHaveBeenCalledWith("DELETE FROM t WHERE c < $1 RETURNING 1", ["x"]);
+  });
+
+  it("returns 500 when the database client can't be created", async () => {
+    mockCreateSql.mockImplementationOnce(() => {
+      throw new Error("bad connection string");
+    });
+    const response = await route.POST(
+      makeRequest("POST", `Bearer ${SECRET}`) as unknown as RouteRequest
+    );
+    expect(response.status).toBe(500);
     expect(mockRunRetentionSweep).not.toHaveBeenCalled();
   });
 
