@@ -539,6 +539,7 @@ export function buildWriterBrief(params: {
   coverage?: ArchiveCoverage;
   conversationContext?: string;
   requestedEditionDate?: string;
+  classYear?: number;
 }): string {
   const { evidence } = params;
   const sections: string[] = [];
@@ -560,7 +561,13 @@ export function buildWriterBrief(params: {
       "THE ISSUE: the archive has no issue on the date asked for or within two weeks of it. Say so first, citing the Archive records; the articles come from a search of the whole archive instead."
     );
   }
-  if (evidence.kind === "front-pages") {
+  if (evidence.kind === "front-pages" && params.classYear) {
+    const year = params.classYear;
+    const photos = params.visual ? " A photograph from those years fits the question." : "";
+    sections.push(
+      `THE CLASS: the question means the class of ${year}'s years at Ohio Wesleyan, fall ${year - 4} to spring ${year}. The articles are lead stories from the front page of each issue in those years, plus any the paper ran on the class itself, in date order. Tell what happened on campus while the class was there, in time order. Leave out what the paper did not cover, including that it seldom wrote about a class as a group, and how many issues survive unless few do.${photos}`
+    );
+  } else if (evidence.kind === "front-pages") {
     sections.push(
       "THE ISSUES: the articles are lead stories from the front page of each issue in the period, in date order."
     );
@@ -584,6 +591,7 @@ export function buildWriterRequest(params: {
   coverage?: ArchiveCoverage;
   conversationContext?: string;
   requestedEditionDate?: string;
+  classYear?: number;
   profile?: WriterProfile;
 }): Anthropic.MessageCreateParamsNonStreaming {
   const profile = params.profile ?? RAG_MODEL_CONFIG.answer;
@@ -784,6 +792,7 @@ export async function* writeAnswerStream(params: {
   coverage?: ArchiveCoverage;
   conversationContext?: string;
   requestedEditionDate?: string;
+  classYear?: number;
   profile?: WriterProfile;
   signal: AbortSignal;
   requestId: string;

@@ -1267,6 +1267,8 @@ export async function fetchFrontPageArticles(
     endDate: string;
     perEdition: number;
     category?: string;
+    /** Only articles with photographs. */
+    withImages?: boolean;
     signal?: AbortSignal;
     timeoutMs?: number;
   }
@@ -1285,11 +1287,77 @@ export async function fetchFrontPageArticles(
             WHERE a.page = 1
               AND a.edition_date >= $1 AND a.edition_date <= $2
               AND ($4::text IS NULL OR a.category = $4)
+              AND ($5::boolean = false OR jsonb_array_length(a.image_urls) > 0)
          )
          SELECT * FROM ranked
           WHERE edition_rank <= $3
           ORDER BY edition_date, edition_rank`,
-        [options.startDate, options.endDate, options.perEdition, options.category ?? null],
+        [
+          options.startDate,
+          options.endDate,
+          options.perEdition,
+          options.category ?? null,
+          options.withImages ?? false,
+        ],
+        { fetchOptions: { signal } }
+      )) as PlacedRow[];
+      return rows.map(placedFromRow);
+    },
+    options.timeoutMs ?? HYBRID_SEARCH_TIMEOUT_MS,
+    options.signal
+  );
+}
+
+/** Headlines on a class's arrival, in the fall of its first year. */
+const ARRIVAL_HEADLINE = "\\m(orientation|freshm|new students|first-year|incoming)";
+/** Headlines on its commencement, in the spring of its last. */
+const COMMENCEMENT_HEADLINE = "\\m(commencement|graduation|baccalaureate)";
+
+/**
+ * A class's own stories, which the lead stories of its years seldom are:
+ * any naming the class, and headlines on its arrival and its commencement.
+ * Headlines, not text: "freshman" and "graduates" in article text matched
+ * sports and staff news.
+ */
+export async function fetchClassStories(options: {
+  classYear: number;
+  limit: number;
+  category?: string;
+  /** Only articles with photographs. */
+  withImages?: boolean;
+  signal?: AbortSignal;
+  timeoutMs?: number;
+}): Promise<PlacedArticle[]> {
+  const year = options.classYear;
+  return runWithDbTimeout(
+    "fetchClassStories",
+    async (signal) => {
+      const rows = (await sql.query(
+        `SELECT a.id, a.edition_date, a.category, a.headline, a.summary, a.byline,
+                a.body_plain, a.image_urls, a.image_captions, a.page, a.position, a.is_hero
+           FROM articles a
+          WHERE ((a.edition_date BETWEEN $1 AND $2
+                  AND a.search_vector @@ websearch_to_tsquery('english', $3))
+              OR (a.edition_date BETWEEN $4 AND $5 AND a.headline ~* $6)
+              OR (a.edition_date BETWEEN $7 AND $2 AND a.headline ~* $8))
+            AND ($9::text IS NULL OR a.category = $9)
+            AND ($10::boolean = false OR jsonb_array_length(a.image_urls) > 0)
+          ORDER BY a.edition_date, a.page, a.position, a.id
+          LIMIT $11`,
+        [
+          // Named from its acceptance, the spring before it arrives.
+          `${year - 4}-01-01`,
+          `${year}-06-30`,
+          `"class of ${year}" or "class of ${String(year).slice(2)}"`,
+          `${year - 4}-08-01`,
+          `${year - 4}-10-31`,
+          ARRIVAL_HEADLINE,
+          `${year}-01-01`,
+          COMMENCEMENT_HEADLINE,
+          options.category ?? null,
+          options.withImages ?? false,
+          options.limit,
+        ],
         { fetchOptions: { signal } }
       )) as PlacedRow[];
       return rows.map(placedFromRow);

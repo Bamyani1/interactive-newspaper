@@ -193,6 +193,35 @@ describe("live answers", () => {
     expect(result.sourceArticles.map((s) => s.id)).toEqual(["1955-03-01-1", "2004-03-01-2"]);
   });
 
+  it("reads a class's issues even when the reader asks for photographs", async () => {
+    mocks.reformulateQuery.mockResolvedValue(
+      plan({
+        questionType: "overview",
+        mode: "visual",
+        classYear: 1985,
+        startDate: "1981-08-01",
+        endDate: "1985-06-30",
+      })
+    );
+    mocks.gatherFrontPageEvidence.mockResolvedValue(evidence({ kind: "front-pages" }));
+    await run(params());
+
+    expect(mocks.gatherFrontPageEvidence.mock.calls[0][0]).toMatchObject({
+      classYear: 1985,
+      visual: true,
+      filters: { startDate: "1981-08-01", endDate: "1985-06-30" },
+    });
+    expect(mocks.collectCandidates).not.toHaveBeenCalled();
+    expect(mocks.writeAnswerStream.mock.calls[0][0]).toMatchObject({ classYear: 1985 });
+
+    vi.clearAllMocks();
+    mocks.reformulateQuery.mockResolvedValue(plan({ questionType: "overview", mode: "visual" }));
+    mocks.rankEvidence.mockResolvedValue(evidence());
+    mocks.collectCandidates.mockResolvedValue({ candidates: [], periods: [] });
+    await run(params());
+    expect(mocks.gatherFrontPageEvidence).not.toHaveBeenCalled();
+  });
+
   it("keeps the reader's filter dates over the planner's", async () => {
     mocks.reformulateQuery.mockResolvedValue(
       plan({ startDate: "1970-01-01", endDate: "1979-12-31" })

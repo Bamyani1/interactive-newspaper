@@ -425,9 +425,16 @@ export async function* gatherEvidenceForQuestion(
     if (plan.questionType === "edition" && plan.editionDate) {
       yield { type: "stage", name: "retrieve", detail: plan.editionDate };
       evidence = await gatherEditionEvidence({ editionDate: plan.editionDate, signal });
-    } else if (plan.questionType === "overview" && !visual) {
+    } else if (plan.questionType === "overview" && (!visual || plan.classYear)) {
+      // A class's photographs are its years' photographs, so those read the issues too.
       yield { type: "stage", name: "retrieve" };
-      evidence = await gatherFrontPageEvidence({ filters, signal, requestId });
+      evidence = await gatherFrontPageEvidence({
+        filters,
+        classYear: plan.classYear,
+        visual,
+        signal,
+        requestId,
+      });
     }
   } catch (err) {
     // The direct read failed; the ranked search below still answers.
@@ -622,6 +629,7 @@ export async function* runAskPipeline(
     coverage,
     conversationContext: history.length > 0 ? formatHistoryForPrompt(history) : undefined,
     requestedEditionDate: plan.editionDate,
+    classYear: plan.classYear,
     profile: params.writerProfile,
     signal,
     requestId,
